@@ -1,0 +1,18 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <PackageId>evil-kt.kWoW.AntDesign</PackageId>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeAntInterop</TargetsForTfmSpecificBuildOutput>
+    <Description>Kotlin DSL for WowUI.AntDesign on .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />
+    <ProjectReference Include="../WowUI.Kotlin.AntDesign.Interop/WowUI.Kotlin.AntDesign.Interop.csproj" PrivateAssets="all" />
+    <PackageReference Include="WowUI.AntDesign" Version="$(WowUIVersion)" />
+  </ItemGroup>
+  <Target Name="IncludeAntInterop" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)"
+                            Condition="'%(Filename)%(Extension)' == 'WowUI.Kotlin.AntDesign.Interop.dll'" />
+    </ItemGroup>
+  </Target>
+</Project>

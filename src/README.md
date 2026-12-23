@@ -1,0 +1,48 @@
+# kWoW
+
+A declarative Kotlin DSL for [WowUI](https://github.com/joesdu/wow-ui) on .NET 11, inspired by [kAwA](https://github.com/IceCream-QAQ/kAwA). DotKt builds the Kotlin sources into .NET assemblies. WowUI owns the retained nodes, signal graph, layout and rendering.
+
+Use DotKt.Sdk 0.9.37, the [DotKt feed](https://dotkt.utatane.dev/nuget/index.json) for `DotKt.*`, and NuGet.org for WowUI 0.1.3. The build requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch).
+
+| Package | Kotlin import | Features |
+| --- | --- | --- |
+| evil-kt.kWoW | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
+| evil-kt.kWoW.Hosting | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
+| evil-kt.kWoW.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.1.3, including forms, tables, overlays and hosts |
+| evil-kt.kWoW.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
+| evil-kt.kWoW.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
+| evil-kt.kWoW.Router | `wowui.kotlin.router.*` | Routes, links and outlets |
+
+With the core and hosting packages installed, create `Main.kt` in a DotKt executable project.
+
+```kotlin
+import wowui.kotlin.*
+import wowui.kotlin.hosting.*
+
+class Counter : View() {
+    private var count by state(0)
+
+    override fun body() = ui {
+        VStack(spacing = 16) {
+            Text { "Clicks: $count" }.font(Font.title).bold()
+            Button("Add one") { count++ }.height(40)
+                .foregroundColor(Color.white).background(Color.blue).cornerRadius(8)
+        }.padding(24).fillWidth()
+    }
+}
+
+fun main(args: Array<String>) {
+    application(args) {
+        window("kWoW") {
+            size(320, 160)
+            content { Counter() }
+        }
+    }
+}
+```
+
+Run with `dotnet run` or use `dotnet run -- --headless` for a three-frame smoke test. When embedding in a custom host, call `arena.enableKotlinLayouts()` before mounting views that use grid, overlay stacks or scrolling.
+
+For Ant Design, reference `evil-kt.kWoW.AntDesign`, import `wowui.kotlin.antdesign.*` and call `builder.antDesign()` inside `application`. This registers the native design system and connects overlays to the active window. Use `AntSlider(::level)` with a Float property delegated to `state`, or `AntProgress { level }` to track changes. The typed nodes expose `Configure`, `Bind`, `Ref` and slot APIs. The package includes a small CLR adapter for nullable date and time range callbacks.
+
+The core package supplies a build target for DotKt 0.9.37 that skips projecting the transitive Sdcb.SimdCodecs assemblies into Kotlin metadata. The CLR runtime dependencies remain intact.

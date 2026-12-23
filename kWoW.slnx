@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/WowUI.Kotlin/WowUI.Kotlin.csproj" />
+  <Project Path="src/WowUI.Kotlin.Hosting/WowUI.Kotlin.Hosting.csproj" />
+  <Project Path="src/WowUI.Kotlin.AntDesign/WowUI.Kotlin.AntDesign.csproj" />
+  <Project Path="src/WowUI.Kotlin.AntDesign.Interop/WowUI.Kotlin.AntDesign.Interop.csproj" />
+  <Project Path="src/WowUI.Kotlin.Icons/WowUI.Kotlin.Icons.csproj" />
+  <Project Path="src/WowUI.Kotlin.Router/WowUI.Kotlin.Router.csproj" />
+  <Project Path="src/WowUI.Kotlin.Localization/WowUI.Kotlin.Localization.csproj" />
+  <Project Path="samples/Samples.csproj" />
+  <Project Path="tests/Tests.csproj" />
+</Solution>

@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/WowUI.Kotlin/WowUI.Kotlin.csproj" />
+    <ProjectReference Include="../src/WowUI.Kotlin.Hosting/WowUI.Kotlin.Hosting.csproj" />
+    <ProjectReference Include="../src/WowUI.Kotlin.Icons/WowUI.Kotlin.Icons.csproj" />
+    <ProjectReference Include="../src/WowUI.Kotlin.AntDesign/WowUI.Kotlin.AntDesign.csproj" />
+    <ProjectReference Include="../src/WowUI.Kotlin.Router/WowUI.Kotlin.Router.csproj" />
+    <ProjectReference Include="../src/WowUI.Kotlin.Localization/WowUI.Kotlin.Localization.csproj" />
+  </ItemGroup>
+</Project>

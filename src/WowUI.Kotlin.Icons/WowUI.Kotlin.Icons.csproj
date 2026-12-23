@@ -1,0 +1,10 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <PackageId>evil-kt.kWoW.Icons</PackageId>
+    <Description>Kotlin DSL for WowUI.Lucide.Icons on .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />
+    <PackageReference Include="WowUI.Lucide.Icons" Version="$(WowUIVersion)" />
+  </ItemGroup>
+</Project>

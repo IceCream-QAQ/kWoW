@@ -1,0 +1,10 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <PackageId>evil-kt.kWoW.Router</PackageId>
+    <Description>Kotlin Router DSL for WowUI on .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />
+    <PackageReference Include="WowUI.Router" Version="$(WowUIVersion)" />
+  </ItemGroup>
+</Project>

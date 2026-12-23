@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="src/WowUI.Kotlin/buildTransitive/evil-kt.kWoW.targets" />
+  <!-- DotKt 0.9.37 hooks compilation into CoreCompile, which Rider also calls when
+       loading the project model. Import the overrides only for design-time builds. -->
+  <Import Project="scripts/DotKt.DesignTime.targets"
+          Condition="'$(DesignTimeBuild)' == 'true' and '$(DotKtVersion)' == '0.9.37'" />
+</Project>

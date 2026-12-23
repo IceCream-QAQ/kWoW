@@ -1,0 +1,127 @@
+# kWoW
+
+用 Kotlin 写 [WowUI](https://github.com/joesdu/wow-ui) 桌面应用。
+
+kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`View` 定义组件，`ui` 组合原生节点，`state` 和 `computed` 分别使用 WowUI 的 `Signal` 和 `Computed`。界面与事件处理用 Kotlin 编写，[DotKt](https://github.com/tmyt/dotkt) 将它们编译为 .NET 程序集，WowUI 负责布局、输入和绘制。
+
+## Ant Design 控件图鉴
+
+[16 个交互页面](samples/catalog)覆盖 WowUI.AntDesign 0.1.3 中全部 **102 个公开、可实例化的控件类型**。在侧栏输入「日期范围」或 `AntRangePicker`，选择搜索结果，页面会展示控件和 Kotlin 调用示例。也可以从每页下方的控件列表查看用法。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gallery/dark.png">
+  <img src="docs/gallery/light.png" alt="kWoW 控件图鉴，左侧为分组导航，右侧为可调整日落、帆船、太阳高度和天气的海岸工作室">
+</picture>
+
+| [选择与评分](samples/catalog/Choices.kt) | [导航与步骤](samples/catalog/Navigation.kt) |
+| :--- | :--- |
+| ![选择器、颜色、评分和级联选择](docs/gallery/choices.png) | ![菜单、锚点、步骤条和标签页](docs/gallery/navigation.png) |
+
+以上预览根据 WowUI 无窗口模式的绘制指令生成。可在应用内切换深浅主题、中英文、返回上一页或重置当前示例。
+
+[102 项控件索引和调用示例](docs/ant-design.md) · [开发指南](docs/guide.md) · [覆盖检查](tests/AntDesignChecks.kt)
+
+## 运行示例
+
+在项目根目录运行以下任一命令。脚本优先使用项目内的 `.tools/dotnet`，也支持已安装的 .NET SDK。
+
+```sh
+./scripts/run.sh catalog
+./scripts/run.sh catalog --route=/table
+./scripts/run.sh postcard
+./scripts/run.sh counter
+./scripts/run.sh todo
+```
+
+| 示例 | 可以试试 |
+| --- | --- |
+| [控件图鉴](samples/catalog/Gallery.kt) | 拖动分隔条、校验表单、排序万行表格或打开浮层。图片解码和上传示例使用本地数据。 |
+| [计数器](samples/Counter.kt) | 加减、清零。数字变成负数时文字变红，父组件只构建一次。 |
+| [今日清单](samples/Todo.kt) | 在输入框里按回车添加任务。打开一行的删除确认，再反转顺序，确认框会跟着那条任务移动。 |
+| [海岸来信](samples/Catalog.kt) | 编辑寄语、调整字号、切换[灯塔的日景和落日](samples/Coast.kt)。在图标页搜索邮戳，选择后回到明信片。语言可以随时切换。 |
+
+在新机器上安装 **.NET 11 SDK**、**.NET 10 运行时**（10.0.12 或更新的 10.0 补丁）和 **Java 21+**。DotKt 0.9.37 的编译工具使用 .NET 10 和 Java，应用目标是 `net11.0`。源码构建使用 [NuGet.Config](NuGet.Config) 中的 DotKt 源和 NuGet.org，版本由 [global.json](global.json)、[Directory.Build.props](Directory.Build.props) 和各工程的锁文件确定。
+
+已有 `dotnet` 环境也可直接运行，包括 Windows。去掉 `--headless` 可打开桌面窗口。
+
+```sh
+dotnet restore kWoW.slnx --locked-mode
+dotnet run --project samples -- catalog --headless
+```
+
+## 写一个计数器
+
+```kotlin
+import wowui.kotlin.*
+import wowui.kotlin.hosting.*
+
+class Counter : View() {
+    private var count by state(0)
+
+    override fun body() = ui {
+        VStack(spacing = 16) {
+            Text { "已点击 $count 次" }.font(Font.title).bold()
+            Button("加一") { count++ }.height(40)
+                .foregroundColor(Color.white).background(Color.blue).cornerRadius(8)
+        }.padding(24).fillWidth()
+    }
+}
+
+fun main(args: Array<String>) {
+    application(args) {
+        window("kWoW 计数器") {
+            size(320, 160)
+            content { Counter() }
+        }
+    }
+}
+```
+
+`body()` 在挂载时构建界面。`Text { ... }` 在 WowUI 的绑定中读取计数，点击按钮后原地更新文字。`Text("已点击 $count 次")` 只读取构建时的值。要动态增删子树，用 `If`、`ForEachReactive` 或 `Dynamic`。[开发指南](docs/guide.md) 说明了这些写法的更新范围。
+
+## 模块
+
+目前提供本地开发包 `0.1.0-dev`，目标版本为 WowUI **0.1.3**。桌面应用引用 Hosting 即可传递引入核心库。其余模块按需引用。
+
+| NuGet 包 | Kotlin 导入 | 主要功能 |
+| --- | --- | --- |
+| [evil-kt.kWoW](src/WowUI.Kotlin) | `wowui.kotlin.*` | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
+| [evil-kt.kWoW.Hosting](src/WowUI.Kotlin.Hosting) | `wowui.kotlin.hosting.*` | 桌面窗口、多窗口和无窗口测试 |
+| [evil-kt.kWoW.AntDesign](src/WowUI.Kotlin.AntDesign) | `wowui.kotlin.antdesign.*` | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
+| [evil-kt.kWoW.Icons](src/WowUI.Kotlin.Icons) | `wowui.kotlin.icons.*` | Lucide 原生图标、名称查询和响应式替换 |
+| [evil-kt.kWoW.Router](src/WowUI.Kotlin.Router) | `wowui.kotlin.router.*` | 路由表、参数、重定向、链接和页面出口 |
+| [evil-kt.kWoW.Localization](src/WowUI.Kotlin.Localization) | `wowui.kotlin.localization.*` | 语言回退、命名参数、复数和动态切换 |
+
+## 本地打包与使用
+
+```sh
+./scripts/verify.sh
+```
+
+脚本以 Release 配置运行[交互测试](tests)、四个无窗口示例并把六个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
+
+在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
+
+```xml
+<!-- packageSources -->
+<add key="kwow" value="/path/to/kWoW/artifacts/packages" />
+
+<!-- packageSourceMapping -->
+<packageSource key="kwow"><package pattern="evil-kt.kWoW*" /></packageSource>
+```
+
+新建 `CounterApp.csproj`，将上面的 Kotlin 示例保存为同目录的 `Main.kt`，运行 `dotnet run`。
+
+```xml
+<Project Sdk="DotKt.Sdk/0.9.37">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="evil-kt.kWoW.Hosting" Version="[0.1.0-dev]" />
+  </ItemGroup>
+</Project>
+```
+
+[开发指南](docs/guide.md) · [构建与验证范围](docs/verification.md) · [Apache 2.0](LICENSE)

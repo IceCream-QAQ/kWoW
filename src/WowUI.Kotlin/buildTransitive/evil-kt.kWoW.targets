@@ -1,0 +1,15 @@
+<Project>
+  <!-- DotKt 0.9.37 cannot project the C# extension block in this transitive image
+       codec. Skip its Kotlin metadata only. Keep the CLR compile and runtime assets. -->
+  <Target Name="KWoWFilterCodecMetadata" AfterTargets="DotKtResolveReferenceSets"
+          Condition="'$(DotKtVersion)' == '0.9.37'">
+    <ItemGroup>
+      <_DotKtKlibReference Remove="@(_DotKtKlibReference)" Condition="$([System.String]::Copy('%(_DotKtKlibReference.Filename)').StartsWith('Sdcb.SimdCodecs.'))" />
+      <_DotKtFrontendMetadataInput Remove="@(_DotKtFrontendMetadataInput)" Condition="$([System.String]::Copy('%(_DotKtFrontendMetadataInput.Filename)').StartsWith('Sdcb.SimdCodecs.'))" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_DotKtAllKlibReferences>@(_DotKtKlibReference->'%(FullPath)', ';');@(_DotKtDelegateCatalogReference->'%(FullPath)', ';')</_DotKtAllKlibReferences>
+      <_DotKtAllKlibReferenceCount>@(_DotKtKlibReference->Count())</_DotKtAllKlibReferenceCount>
+    </PropertyGroup>
+  </Target>
+</Project>

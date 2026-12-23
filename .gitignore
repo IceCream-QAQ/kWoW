@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+.tools/
+.idea/
+.vs/
+*.user
+*.nupkg
+*.snupkg
+.DS_Store
