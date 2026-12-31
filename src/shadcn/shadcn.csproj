@@ -1,15 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Kotlin/**;Contracts/**</DefaultItemExcludes>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeShadcnImplementation</TargetsForTfmSpecificBuildOutput>
     <PackageId>WowUI.Shadcn</PackageId>
     <Title>WowUI Shadcn</Title>
-    <Description>78 native shadcn-style component groups, Lucide icons and light and dark themes for WowUI. Use directly from C# without a Kotlin runtime.</Description>
-    <PackageTags>kwow;wowui;shadcn;ui;controls;themes;lucide;csharp</PackageTags>
+    <Description>78 native shadcn-style component groups, Lucide icons and light and dark themes for WowUI. Kotlin implementation with a native C# API.</Description>
+    <PackageTags>kwow;wowui;shadcn;ui;controls;themes;lucide;csharp;kotlin;dotkt</PackageTags>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <None Update="SHADCN-LICENSE.txt" Pack="true" PackagePath="/" />
+    <ProjectReference Include="Kotlin/Shadcn.Kotlin.csproj" PrivateAssets="all" />
+    <PackageReference Include="DotKt.Stdlib" Version="0.9.44" />
     <PackageReference Include="WowUI.Hosting" Version="$(WowUIVersion)" />
     <PackageReference Include="WowUI.Lucide.Icons" Version="$(WowUIVersion)" />
   </ItemGroup>
+  <Target Name="IncludeShadcnImplementation" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)"
+                            Condition="'%(Filename)%(Extension)' == 'shadcn.impl.dll'" />
+    </ItemGroup>
+  </Target>
 </Project>

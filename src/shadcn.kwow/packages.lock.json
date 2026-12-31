@@ -195,6 +195,7 @@
       "WowUI.Shadcn": {
         "type": "Project",
         "dependencies": {
+          "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Hosting": "[0.2.1, 0.2.1]",
           "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
         }

@@ -1,5 +1,5 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using WowUI.Core;
 using WowUI.Hosting;
 using WowUI.Reactive;
@@ -74,14 +74,7 @@ public sealed partial record ShadTheme
 
     public ShadTheme WithCharts(ShadColor color) => this with { Charts = ChartPalette(color) };
 
-    public ColorRgba Status(Variant variant) => variant switch
-    {
-        Variant.Success => new(22, 135, 79),
-        Variant.Warning => new(184, 103, 4),
-        Variant.Info => new(36, 99, 216),
-        Variant.Destructive or Variant.Exception => Destructive,
-        _ => Primary
-    };
+    public ColorRgba Status(Variant variant) => impl.StylesKt.status(this, variant);
 }
 
 public static class ShadHosting

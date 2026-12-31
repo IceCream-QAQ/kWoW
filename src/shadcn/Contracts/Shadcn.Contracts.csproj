@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A metadata-only view of the same public types. The Kotlin implementation can
+       call back into its C# host without a build cycle. Never ship this assembly. -->
+  <PropertyGroup>
+    <PackageId>Shadcn.Contracts</PackageId>
+    <AssemblyName>shadcn</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <ProduceOnlyReferenceAssembly>true</ProduceOnlyReferenceAssembly>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WowUI.Hosting" Version="$(WowUIVersion)" />
+    <PackageReference Include="WowUI.Lucide.Icons" Version="$(WowUIVersion)" />
+    <ApiSource Include="../*.cs" />
+  </ItemGroup>
+  <!-- dll2klib projects public members only. The real assembly grants access
+       to the implementation through InternalsVisibleTo. -->
+  <UsingTask TaskName="PrepareShadcnContract" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Destination Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var source in Sources) {
+            var path = source.GetMetadata("FullPath");
+            var target = System.IO.Path.Combine(Destination, System.IO.Path.GetFileName(path));
+            var view = System.Text.RegularExpressions.Regex.Replace(
+                System.IO.File.ReadAllText(path), @"(?m)^([ \t]*)internal[ \t]+",
+                match => match.Groups[1].Value + "public ");
+            view = view.Replace("get; internal set;", "get; set;");
+            if (!System.IO.File.Exists(target) || System.IO.File.ReadAllText(target) != view)
+                System.IO.File.WriteAllText(target, view);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="ProjectInterop" BeforeTargets="CoreCompile">
+    <PrepareShadcnContract Sources="@(ApiSource)" Destination="$(IntermediateOutputPath)" />
+    <ItemGroup>
+      <Compile Include="@(ApiSource->'$(IntermediateOutputPath)%(Filename).cs')" />
+    </ItemGroup>
+  </Target>
+</Project>

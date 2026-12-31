@@ -63,6 +63,10 @@ EOF
         echo "Unexpected DotKt build dependency from $package" >&2
         exit 1
     fi
+    grep -Fq "\"DotKt.Stdlib/$dotkt_version\"" obj/project.assets.json
+    for assembly in shadcn shadcn.impl DotKt.Stdlib; do
+        test -s "bin/Release/net11.0/$assembly.dll"
+    done
 )
 readme_example WowUI.Shadcn csharp > "$work/native.cs"
 # Exercise the C# inheritance boundary in addition to the README happy path.
@@ -95,14 +99,13 @@ sealed class CustomCheck : ShadCheckable
 }
 EOF
 run_csharp_consumer native WowUI.Shadcn
-if grep -Eiq '"(DotKt\.[^"/]+|WowUI\.Kotlin(\.[^"/]+)?)/' "$work/native/obj/project.assets.json"; then
-    echo "The native shadcn package must stay independent of Kotlin" >&2
+if grep -Eiq '"WowUI\.Kotlin(\.[^"/]+)?/' "$work/native/obj/project.assets.json"; then
+    echo "The native shadcn package must stay independent of the kWoW DSL" >&2
     exit 1
 fi
-test ! -e "$work/native/bin/Release/net11.0/DotKt.Stdlib.dll"
 awk '/^```csharp/ { copy=1; next } /^```/ { copy=0 } copy' docs/shadcn.md > "$work/native-docs.cs"
 run_csharp_consumer native-docs WowUI.Shadcn
-echo "C# WowUI.Shadcn passed without DotKt"
+echo "C# WowUI.Shadcn passed with DotKt.Stdlib $dotkt_version and no kWoW DSL"
 
 cat > "$work/binding.cs" <<'EOF'
 using System;
@@ -116,8 +119,6 @@ run_csharp_consumer binding WowUI.Kotlin.Shadcn
 for package in WowUI.Kotlin WowUI.Shadcn; do
     grep -Fq "\"$package/$version\"" "$work/binding/obj/project.assets.json"
 done
-grep -Fq "\"DotKt.Stdlib/$dotkt_version\"" "$work/binding/obj/project.assets.json"
-test -s "$work/binding/bin/Release/net11.0/DotKt.Stdlib.dll"
 echo "C# WowUI.Kotlin.Shadcn passed with DotKt.Stdlib $dotkt_version"
 
 cp global.json "$work/"

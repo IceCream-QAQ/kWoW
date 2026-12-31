@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
+      "DotKt.Stdlib": {
+        "type": "Direct",
+        "requested": "[0.9.44, )",
+        "resolved": "0.9.44",
+        "contentHash": "4M2mrwhmSTss5zZ0APwjxYm1vwXqsn04FnGSwqpXHh+9akznbeVJMJFsLl1YibkA2n2vCS2vF9uuzzNMASHS2A=="
+      },
       "WowUI.Hosting": {
         "type": "Direct",
         "requested": "[0.2.1, 0.2.1]",
@@ -173,6 +179,12 @@
         "contentHash": "H+HWIHoZNZJUPcJR3RQ7mE4bsWJKAYPPc+vzSP6jdxnbhnZp61sXMEJhZM0h58Pngeckf5PIjJoa6DPHnc8+hw==",
         "dependencies": {
           "WowUI.Core": "0.2.1"
+        }
+      },
+      "Shadcn.Implementation": {
+        "type": "Project",
+        "dependencies": {
+          "DotKt.Stdlib": "[0.9.44, )"
         }
       }
     }

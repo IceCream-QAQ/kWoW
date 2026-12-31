@@ -87,10 +87,12 @@ def expected_dependencies(package, dotkt, version):
     require(xml.findtext(".//PackageId") == package, f"PackageId mismatch in {project.name}")
     deps = {}
     for ref in xml.findall(".//PackageReference"):
+        if package == "WowUI.Shadcn" and ref.get("Include") == "DotKt.Stdlib":
+            require(ref.get("Version") == dotkt, "The shadcn runtime must match global.json's DotKt SDK")
+            continue
         require(ref.get("Version") == "$(WowUIVersion)", f"Unexpected reference in {project.name}")
         deps[ref.get("Include")] = PROPS.findtext(".//WowUIVersion")
-    if package != "WowUI.Shadcn":
-        deps["DotKt.Stdlib"] = dotkt
+    deps["DotKt.Stdlib"] = dotkt
     if package not in ("WowUI.Kotlin", "WowUI.Shadcn"):
         deps["WowUI.Kotlin"] = version
     if package == "WowUI.Kotlin.Shadcn":
@@ -114,6 +116,7 @@ def check_archive(path, package, version, commit, dotkt):
         files[target] = project / target
     if package == "WowUI.Shadcn":
         files["SHADCN-LICENSE.txt"] = project / "SHADCN-LICENSE.txt"
+        assemblies.append("shadcn.impl.dll")
     if package == "WowUI.Kotlin.AntDesign":
         assemblies.append("WowUI.Kotlin.AntDesign.Interop.dll")
 
@@ -125,6 +128,7 @@ def check_archive(path, package, version, commit, dotkt):
         for dll in assemblies:
             entry = f"lib/{framework}/{dll}"
             allowed.add(entry)
+            require(entry in names, f"Missing assembly in {package}: {entry}")
             blob = archive.read(entry)
             info = version + ("+" + commit if commit else "")
             require(info.encode() in blob, f"Rebuild {dll} with version {info}")

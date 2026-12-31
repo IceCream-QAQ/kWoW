@@ -21,7 +21,8 @@ public sealed class PartAttributes
     public Action<NodeArena, NodeId>? Mounted { get; set; }
     public Action? Unmounted { get; set; }
     private readonly List<(EventKind Kind, Action<RoutedEvent> Handler, bool Capture)> _events = [];
-    public void On(EventKind kind, Action<RoutedEvent> handler, bool capture = false) => _events.Add((kind, handler, capture));
+    public void On(EventKind kind, Action<RoutedEvent> handler, bool capture = false) =>
+        _events.Add((kind, handler, capture));
     internal void Attach(NodeArena arena, NodeId node, ref DisposableBag bag)
     {
         foreach (var name in (ClassName ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -64,36 +65,8 @@ public abstract partial class ShadComponent
     internal ConfigProvider? Provider { get; set; }
     protected ShadTheme Palette => Theme ?? WindowTheme;
     protected string Key(string part) => $"{Id ?? GetType().Name}-{part}";
-    protected void FocusControl(string id)
-    {
-        if (Window == null) return;
-        foreach (var child in Arena.MountedComponents.OfType<ShadComponent>())
-        {
-            if (child.Id != id || child.RootNode.IsNone) continue;
-            var target = child.EventTarget;
-            if (!Window.Focus.Focus(target, FocusOrigin.PointerInput)) return;
-            if (child is ShadCheckable) Arena.DispatchEvent(target, EventKind.Click);
-            return;
-        }
-    }
-    protected string Local(string zh, string en, string? key = null) => Provider?.Resolve(key ?? TranslationKey(en), en) ??
-        ((Locale ?? Provider?.Locale)?.StartsWith("en", StringComparison.OrdinalIgnoreCase) == true ? en : zh);
-
-    private string TranslationKey(string en) => en switch
-    {
-        "Next month" => "calendarNext", "Previous month" => "calendarPrev", "Calendar" => "calendarLabel",
-        "Previous year" => "monthPickerPrev", "Next year" => "monthPickerNext",
-        "Increase" => "numberFieldIncrement", "Decrease" => "numberFieldDecrement",
-        "Next page" => "paginationNext", "Previous page" => "paginationPrev",
-        "First page" => "paginationFirst", "Last page" => "paginationLast", "Page size" => "itemsPerPage",
-        "Choose file" => "chooseFiles", "Clear" => this is Select ? "clearSelection" : "clearInput",
-        "Notification" => "toastLabel", "Scroll to bottom" => "scrollEnd", "Pick a date" => "pickDate",
-        "Next" when this is Questionnaire => "nextQuestion", "Back" when this is Questionnaire => "previousQuestion",
-        "Previous" when this is Carousel => "carouselPrev", "Next" when this is Carousel => "carouselNext",
-        "Rotate clockwise" => "rotateRight", "Please answer this question" => "answerRequired",
-        _ => string.Concat(en.TrimEnd('…', '.').Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select((word,i) => (i == 0 ? char.ToLowerInvariant(word[0]) : char.ToUpperInvariant(word[0])) + word[1..]))
-    };
+    protected void FocusControl(string id) => impl.PrimitivesKt.focusControl(this, id);
+    protected string Local(string zh, string en, string? key = null) => impl.PrimitivesKt.local(this, zh, en, key);
 
     protected void Show(NodeId node, bool visible)
     {
@@ -111,12 +84,9 @@ public abstract partial class ShadComponent
     }
 
     protected void Region(NodeId node, ShadTheme t, float gap = 8) =>
-        Style(node, s => s.FlexColumn().Gap(gap).FontSize(t.Metrics.Text).Color(t.Foreground));
-
-    protected void TextStyle(NodeId node, ColorRgba foreground, float size, int weight = 400)
-    {
-        if (!node.IsNone) Style(node, s => s.FontSize(size).FontWeight(weight).Color(foreground));
-    }
+        impl.PrimitivesKt.region(this, node, t, gap);
+    protected void TextStyle(NodeId node, ColorRgba foreground, float size, int weight = 400) =>
+        impl.PrimitivesKt.textStyle(this, node, foreground, size, weight);
 
     protected void WatchFrames(Action<double> tick, Func<bool>? active = null)
     {
@@ -136,18 +106,8 @@ public abstract partial class ShadComponent
 
 public abstract partial class ShadControl
 {
-    protected void CheckBoxStyle(NodeId box, NodeId trigger, ShadTheme theme, bool selected)
-    {
-        var size = theme.Editorial ? 18 : 16;
-        Style(box, s =>
-        {
-            s.Width(size).Height(size).FlexRow().AlignCenter().JustifyCenter().BorderRadius(theme.Metrics.CheckRadius)
-                .Border(1, selected ? theme.Primary : Hovered(trigger) ? theme.Ring : theme.Input)
-                .Background(selected ? theme.Primary : theme.TintInput(theme.Filled ? 0.9f : theme.IsDark ? 0.3f : 0))
-                .Color(theme.PrimaryForeground).FontWeight(700).FontSize(12);
-            if (!IsDisabled(trigger)) FocusRing(s, theme, trigger);
-        });
-    }
+    protected void CheckBoxStyle(NodeId box, NodeId trigger, ShadTheme theme, bool selected) =>
+        impl.PrimitivesKt.checkBoxStyle(this, box, trigger, theme, selected);
 
     protected NodeId ActionNode(ref ComponentMountContext ctx, NodeId parent, string part, string text, Action click)
     {
@@ -158,23 +118,6 @@ public abstract partial class ShadControl
     }
 
     protected void ActionStyle(NodeId node, bool selected = false, bool outline = false, bool grow = false,
-                               bool disabled = false, string? name = null, SemanticsRole role = SemanticsRole.Button)
-    {
-        var t = Palette;
-        var blocked = disabled || IsDisabled(node);
-        Arena.SetStateFlag(node, ElementStateFlags.Disabled, blocked);
-        Arena.SetStateFlag(node, ElementStateFlags.Selected, selected);
-        SemanticsTree.SetSemantics(Arena, node, new SemanticsOverride(role, name ?? Arena.GetText(node)));
-        Style(node, s =>
-        {
-            s.FlexRow().AlignCenter().JustifyCenter().Gap(6).Padding(0, 9).Height(t.Metrics.Heights.Default)
-                .FontSize(t.LabelSize).FontWeight(t.LabelWeight).BorderRadius(t.ControlRadius)
-                .Background(selected ? t.Primary : Hovered(node) && !blocked ? t.Accent : default)
-                .Color(selected ? t.PrimaryForeground : t.Foreground);
-            if (grow) s.FlexGrow(1);
-            if (outline) s.Border(1, selected ? t.Primary : t.Border);
-            if (blocked) s.Opacity(0.5f);
-            else FocusRing(s, t, node);
-        });
-    }
+                               bool disabled = false, string? name = null, SemanticsRole role = SemanticsRole.Button) =>
+        impl.PrimitivesKt.actionStyle(this, node, selected, outline, grow, disabled, name, role);
 }
