@@ -63,11 +63,18 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [ShadcnMemberChecks.kt](../tests/ShadcnMemberChecks.kt) | 范围滑块、表单校验、取消清空、标签粘贴、浮层首帧定位、问卷回退和重置、跨月、合并单元格、图表悬停、异步上传重试与取消 |
 | [ShadcnRender.kt](../tests/ShadcnRender.kt) | 按[复测说明](../scripts/shadcn/README.md)另行取帧。与实际 Vue 组件做 156 对[明暗画面对比](shadcn-render.md)，并验证浮层尺寸和图片解码 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
-| [verify-package.sh](../scripts/verify-package.sh) | 在独立目录和新缓存中通过 Hosting 传递引入核心包，再加入其余包，分别运行最小计数器和完整控件示例。外部依赖复用已还原的本机 NuGet 包源。 |
+| [verify-package.sh](../scripts/verify-package.sh) | 用两个标准 C# 工程分别引用原生包和绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
 
 ## 本次验证记录
 
 macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。
+
+DotKt 0.9.44 升级验证使用两个独立的 `Microsoft.NET.Sdk` 项目。它们从本地目录读取 kWoW 产物，用空缓存从 NuGet.org 获取第三方依赖，都没有配置 DotKt SDK。原生包测试实际挂载并点击 `Switch`。绑定包测试在 C# 中读取 `ProgressScope.percent` 并校验结果。
+
+| 唯一的直接包引用 | 还原的 DotKt 包 | 输出目录中的 Kotlin 标准库 |
+| --- | --- | --- |
+| `evil-kt.shadcn` | 无 | 无 |
+| `evil-kt.shadcn.kwow` | `DotKt.Stdlib 0.9.44` | `DotKt.Stdlib.dll` |
 
 | 示例 | 无窗口后端 | WowUI.Gpu Metal 双线程 | 首帧节点数 |
 | --- | --- | --- | ---: |

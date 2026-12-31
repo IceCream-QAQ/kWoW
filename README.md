@@ -132,9 +132,9 @@ Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核
 ./scripts/verify.sh
 ```
 
-脚本以 Release 配置运行[交互测试](tests)、六个无窗口示例入口并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
+脚本以 Release 配置运行[交互测试](tests)、六个无窗口示例入口并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存验证两个标准 C# 工程、[最小 Kotlin 应用](src/README.md)、[shadcn 绑定](docs/shadcn.md)及完整示例。打包后可另行运行 `./scripts/verify-package.sh --nuget-org`，让隔离工程只从本地产物目录获取本仓库的包，从 NuGet.org 还原所有外部依赖。两条命令都不会发布包。
 
-在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。
+在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。加上 `--nuget-org` 可在同一轮中从官方源验证外部依赖。
 
 在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
 

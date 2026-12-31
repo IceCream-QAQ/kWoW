@@ -319,6 +319,8 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
 
 直接使用原生控件时，依赖图中没有 `DotKt.Stdlib`。如果 C# 项目还需要 Kotlin 绑定中的公开类型，可以改为引用 `evil-kt.shadcn.kwow`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。
 
+[隔离安装测试](../scripts/verify-package.sh)还从 C# 调用了 Kotlin 类的计算属性。引用绑定包后，表达式 `new shadcn.kwow.ProgressScope(12f, 48f, shadcn.Variant.Default).percent` 返回 `25f`。C# 应用通常直接用原生控件的属性和事件即可。
+
 桌面应用在宿主构建时调用 `builder.UseShadcn()`，或使用 `builder.UseShadcn(() => ShadTheme.Create(ShadStyle.Vega, ShadColor.Blue))`。下面的独立示例在没有桌面宿主的情况下挂载开关并派发点击。
 
 ```csharp
