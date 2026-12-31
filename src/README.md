@@ -36,7 +36,7 @@ Console.WriteLine(toggle.Checked);
 toggle.Unmount(arena);
 ```
 
-The published `0.1.0-preview.1` native package has no DotKt dependency. The current source tree implements all 78 component groups in [Kotlin](shadcn/Kotlin), with the original C# API in `shadcn.dll`. Local builds of `WowUI.Shadcn` now pull in `DotKt.Stdlib` 0.9.44 automatically. To access [Kotlin binding types from C#](../docs/nuget.md#c-调用-kotlin-绑定), reference `WowUI.Kotlin.Shadcn`. Both C# projects build with `Microsoft.NET.Sdk` without Java or the Kotlin compiler.
+The published `0.1.0-preview.1` native package has no DotKt dependency. The source tree now exports all 78 [Kotlin components](shadcn/Kotlin) directly from `shadcn.dll`. Rebuild applications and check the [C# migration notes](../docs/shadcn.md#组件实现与兼容性) when switching from the published preview. Local builds of `WowUI.Shadcn` now pull in `DotKt.Stdlib` 0.9.44 automatically. To access [Kotlin binding types from C#](../docs/nuget.md#c-调用-kotlin-绑定), reference `WowUI.Kotlin.Shadcn`. Both C# projects build with `Microsoft.NET.Sdk` without Java or the Kotlin compiler.
 
 ## Kotlin desktop application
 

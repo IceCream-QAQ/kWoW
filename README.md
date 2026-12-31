@@ -70,7 +70,7 @@ Console.WriteLine(toggle.Checked);
 toggle.Unmount(arena);
 ```
 
-**源码版的运行时依赖**　当前仓库的 [78 组组件](src/shadcn/Kotlin) 由 Kotlin 实现，继续使用 `using shadcn;`。本地构建的 `WowUI.Shadcn` 会由 NuGet 自动引入 `DotKt.Stdlib` 0.9.44。上面安装的公开版 `0.1.0-preview.1` 仍使用原有的 C# 实现。
+**源码版的运行时依赖**　当前仓库的 [78 组组件](src/shadcn/Kotlin) 由 Kotlin 直接导出到 `shadcn.dll`，C# 继续使用 `using shadcn;`。从公开版升级时请重新编译应用，并按[迁移说明](docs/shadcn.md#组件实现与兼容性)调整主题和回调。本地构建的 `WowUI.Shadcn` 会由 NuGet 自动引入 `DotKt.Stdlib` 0.9.44。上面安装的公开版 `0.1.0-preview.1` 仍使用原有的 C# 实现。
 
 如果 C# 需要访问 Kotlin 绑定层的公开类型，请改用 [WowUI.Kotlin.Shadcn](docs/nuget.md#c-调用-kotlin-绑定)。它会传递引入 `DotKt.Stdlib` 0.9.44，C# 项目仍使用 `Microsoft.NET.Sdk`。
 

@@ -55,9 +55,9 @@ arena.DispatchEvent(node, EventKind.Click);
 save.Unmount(arena);
 ```
 
-上面安装的 `WowUI.Shadcn` 公开版 `0.1.0-preview.1` 不依赖 Kotlin 标准库。当前[源码版](shadcn.md#组件实现与兼容性)已迁到 Kotlin，使用本地包时 NuGet 会自动安装 `DotKt.Stdlib` 0.9.44。两者的 C# 用法相同。
+上面安装的 `WowUI.Shadcn` 公开版 `0.1.0-preview.1` 不依赖 Kotlin 标准库。当前[源码版](shadcn.md#组件实现与兼容性)已迁到 Kotlin，使用本地包时 NuGet 会自动安装 `DotKt.Stdlib` 0.9.44。开关示例适用于两个版本。从公开版升级需要重新编译应用。
 
-已有 WowUI 桌面宿主的应用可调用 `builder.UseShadcn()` 注册默认主题。更多用法见[开关事件和主题设置](shadcn.md#直接使用-c)。
+在 `0.1.0-preview.1` 中，已有 WowUI 桌面宿主的应用可调用 `builder.UseShadcn()` 注册默认主题。源码版使用 `ShadHosting.INSTANCE.UseShadcn(builder)`。更多用法见[开关事件和主题设置](shadcn.md#直接使用-c)。
 
 ## C# 调用 Kotlin 绑定
 

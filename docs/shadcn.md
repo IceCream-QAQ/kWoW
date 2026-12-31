@@ -13,7 +13,7 @@
 
 两个包都已在 NuGet.org 发布 `0.1.0-preview.1`，目标为 .NET 11 和 WowUI 0.2.1。该版本的原生包可以单独安装，无需 Kotlin 运行时。当前源码版的原生包和绑定包都依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`。
 
-内置图标由 [WowUI.Lucide.Icons](../src/shadcn/Icons.cs) 绘制。图标跟随主题颜色，尺寸使用逻辑像素。按钮负责焦点、点击和可访问名称。自定义 `indicator`、`close-icon`、`calendar-prev-icon` 等插槽会替换对应的默认图标。Kotlin 调用方可以继续显式传入自定义分隔符和按钮文字。
+内置图标由 [WowUI.Lucide.Icons](../src/shadcn/Kotlin/Lifecycle.kt) 绘制。图标跟随主题颜色，尺寸使用逻辑像素。按钮负责焦点、点击和可访问名称。自定义 `indicator`、`close-icon`、`calendar-prev-icon` 等插槽会替换对应的默认图标。Kotlin 调用方可以继续显式传入自定义分隔符和按钮文字。
 
 ## 内置图标
 
@@ -131,7 +131,7 @@ Collapsible(defaultOpen = true) {
 - 7 种基础色为 Neutral、Stone、Zinc、Mauve、Olive、Mist、Taupe。每种都能作为完整配色使用。
 - 17 种彩色主题为 Amber、Blue、Cyan、Emerald、Fuchsia、Green、Indigo、Lime、Orange、Pink、Purple、Red、Rose、Sky、Teal、Violet、Yellow。选择彩色主题时，会在指定基础色上覆盖相应的色值。
 - 例如 `shadTheme(ShadStyle.Mira, ShadColor.Blue, dark = true, baseColor = ShadColor.Mist)`。示例中可以先点 Mist 再点 Blue。默认图表颜色跟随配色，也可用 `.WithCharts(ShadColor.Orange)` 单独指定。
-- `ShadTheme.Light` 和 `ShadTheme.Dark` 都使用 Nova 与 Neutral。给单个组件设置 `Theme` 可以覆盖窗口主题。原生 C# 支持通过 `with` 修改颜色或基础圆角 `Radius`。
+- `ShadTheme.Light` 和 `ShadTheme.Dark` 都使用 Nova 与 Neutral。给单个组件设置 `Theme` 可以覆盖窗口主题。源码版可通过 `WithColor` 修改颜色、通过 `WithRadius` 调整基础圆角。
 
 ## 常用控件
 
@@ -345,7 +345,7 @@ Console.WriteLine($"回调={enabled}, 开关={control.Checked}");
 control.Unmount(arena);
 ```
 
-桌面应用在宿主构建时调用 `builder.UseShadcn()`，或使用 `builder.UseShadcn(() => ShadTheme.Create(ShadStyle.Vega, ShadColor.Blue))`。
+使用上面的 `0.1.0-preview.1` 时，桌面应用在宿主构建时调用 `builder.UseShadcn()`。当前源码版的入口见[迁移说明](#组件实现与兼容性)。
 
 如果 C# 还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。参见 [C# 读取 Kotlin 计算属性](nuget.md#c-调用-kotlin-绑定)。
 
@@ -353,11 +353,23 @@ control.Unmount(arena);
 
 ## 组件实现与兼容性
 
-当前源码将 [78 组组件](shadcn-components.md) 的节点构建、交互、状态及样式计算放在 [Kotlin](../src/shadcn/Kotlin) 中。`WowUI.Shadcn` 仍是独立的原生组件包。C# 使用 `shadcn` 命名空间，kWoW 的 [`shadcn.kwow` 绑定](../src/shadcn.kwow) 继续通过同一套公开 API 访问组件。
+源码版由 DotKt 将 [78 组组件](shadcn-components.md) 的 Kotlin 声明和实现直接编译到 `shadcn.dll`。C# 仍然使用 `using shadcn;`。kWoW 仍然导入 [`shadcn.kwow`](../src/shadcn.kwow) 中的 DSL，已有示例可以原样重新编译。
 
-- `shadcn.dll` 保留原有类型、继承关系、属性、委托和虚方法。C# 负责 CLR 互操作，包括按引用写入 WowUI 布局、调用受保护的虚方法、处理 `Task` 与取消令牌，以及宿主注册。
-- `shadcn.impl.dll` 由 DotKt 编译，和 `shadcn.dll` 一起装入同一个包。NuGet 会还原 `DotKt.Stdlib` 0.9.44。手工部署时也要复制这些运行时依赖。
-- [Contracts](../src/shadcn/Contracts/Shadcn.Contracts.csproj) 从同一份 C# 声明生成仅用于编译的引用程序集，让 Kotlin 能访问宿主。实际的 `shadcn.dll` 只向实现程序集开放内部成员。引用程序集不进入 NuGet 包。
+**从 `0.1.0-preview.1` 升级时，重新编译应用及依赖这些类型的库。** 此预览版调整了 CLR 元数据。普通属性、对象初始化器、事件回调及挂载方式仍然可用。C# 调用方需要留意以下变化。
+
+| 操作 | 源码版 C# 写法 |
+| --- | --- |
+| 注册设计系统 | `ShadHosting.INSTANCE.UseShadcn(builder)` |
+| 默认主题 | `ShadTheme.Companion.Light` 和 `ShadTheme.Companion.Dark` |
+| 创建主题 | `var theme = ShadTheme.Companion.Create(ShadStyle.Vega, ShadColor.Blue, false, ShadColor.Neutral);` |
+| 自定义主题 | `theme.WithColor(ColorToken.Primary, color).WithRadius(8f).WithCharts(ShadColor.Orange)` |
+| 窗口主题回调 | `ShadHosting.INSTANCE.UseShadcn(builder, () => theme)` |
+| 其他原静态工厂 | `Field.Companion.CreateSet(...)`、`Field.Companion.CheckRule(...)`、`ScrollPosition.Companion.At(50f)` |
+| 日期和面板委托 | `DateChanged`、`DateRangeChanged`、`PanelSizeReader` 保留可空值。可直接传 lambda，持有旧 `Action` 或 `Func` 的代码可用 lambda 转接。 |
+
+`ChartScale`、`ChartPoint`、`ScrollPosition` 和 `ShadChartColors` 改为 Kotlin 数据类。`ShadChartColors` 现在是引用类型。使用构造函数或上表中的主题方法创建副本，原有 C# record 的 `with` 和自动解构语法需要调整。
+
+`WowUI.Shadcn` 自动还原 `DotKt.Stdlib` 0.9.44，同包带有 [`shadcn.interop.dll`](../src/shadcn/Interop/Clr.cs)，负责带可空值的 CLR 委托、宿主注册、结构体和数值转换、异步取消和帧调度。直接复制 DLL 时要同时部署这些文件。若在仓库中使用 `ProjectReference` 直接访问组件的委托类型，也需像[绑定工程](../src/shadcn.kwow/shadcn.kwow.csproj)一样引用 `Shadcn.Interop.csproj`。通过 NuGet 消费时只需一个组件包。
 
 ## 来源与范围
 
@@ -365,4 +377,4 @@ control.Unmount(arena);
 
 [Styles.kt](../src/shadcn/Kotlin/Styles.kt) 和各控件把相应样式表映射为原生布局与样式。字体由系统提供，实际字形、抗锯齿、动效等与浏览器会有差别。组件范围以 Vue 参考库 0.7.1 的 78 组为准，参见[桌面实现的约定](shadcn-components.md#桌面实现的约定)。
 
-[颜色生成脚本](../scripts/generate-shadcn-colors.mjs) 把官方 OKLCH 值转换为 8 位 sRGB，超出范围的通道会裁剪。同步时将上游 `apps/v4/registry/themes.ts` 保存到本机，运行 `node scripts/generate-shadcn-colors.mjs /path/to/themes.ts`，检查 [Palettes.g.cs](../src/shadcn/Palettes.g.cs) 的差异。生成结果随仓库提交，常规构建无需 Node.js。随原生包分发的 [MIT 许可](../src/shadcn/SHADCN-LICENSE.txt) 适用于源自 shadcn/ui 的部分。
+[颜色生成脚本](../scripts/generate-shadcn-colors.mjs) 把官方 OKLCH 值转换为 8 位 sRGB，超出范围的通道会裁剪。同步时将上游 `apps/v4/registry/themes.ts` 保存到本机，运行 `node scripts/generate-shadcn-colors.mjs /path/to/themes.ts`，检查 [Palettes.g.kt](../src/shadcn/Kotlin/Palettes.g.kt) 的差异。生成结果随仓库提交，常规构建无需 Node.js。随原生包分发的 [MIT 许可](../src/shadcn/SHADCN-LICENSE.txt) 适用于源自 shadcn/ui 的部分。
