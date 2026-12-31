@@ -64,8 +64,10 @@ internal fun UiScope.tool(p: Look, icon: String, label: String, id: String, acti
     }.id(id).centered().padding(12, 7).cornerRadius(8).border(p.edge).background(p.panel)
 
 private val wowVersion = (UiElement::class as Type).Assembly.GetName().Version!!.ToString(3)
+private const val codeFonts = "Menlo, Consolas, DejaVu Sans Mono, monospace"
 
-class AntCatalog(private val start: String = "/studio") : View() {
+class AntCatalog(private val start: String = "/studio", initialDark: Boolean = false,
+                 private val compact: Boolean = false) : View() {
     private val groups = sections()
     internal val pages: List<Demo> get() = groups.flatMap { it.pages }
     val destinations: List<String> get() = pages.map { it.path }
@@ -76,7 +78,7 @@ class AntCatalog(private val start: String = "/studio") : View() {
         check(inventory.toSet() == references.keys) { "Ant Design gallery index is out of date" }
     }
     private var english by state(false)
-    private var dark by state(false)
+    private var dark by state(initialDark)
     private var search by state("")
     private var revision by state(0)
     private var focused by state("")
@@ -85,7 +87,10 @@ class AntCatalog(private val start: String = "/studio") : View() {
     private lateinit var router: WowRouter
 
     fun install(builder: IWowUIBuilder) {
-        builder.antDesign { Locale = AntLocale.FromCulture("zh-CN") }
+        builder.antDesign {
+            Locale = AntLocale.FromCulture("zh-CN")
+            Theme = antTheme(dark, compact)
+        }
         builder.router(start) {
             redirect("/", "/studio")
             for (page in pages) {
@@ -180,7 +185,7 @@ class AntCatalog(private val start: String = "/studio") : View() {
             tool(p, if (dark) "sun" else "moon", if (dark) p.t("浅色", "Light") else p.t("深色", "Dark"), "theme") {
                 dark = !dark
                 val provider = antProvider()
-                if (provider != null) provider.UpdateTheme(antTheme(dark), provider.ButtonOverride)
+                if (provider != null) provider.UpdateTheme(antTheme(dark, compact), provider.ButtonOverride)
             }
             tool(p, "languages", p.t("English", "简体中文"), "language") { english = !english }
         }.height(62).padding(22, 12).background(p.panel)
@@ -198,7 +203,7 @@ class AntCatalog(private val start: String = "/studio") : View() {
                         Spacer()
                         Button(action = { focused = "" }) { Icon("x", 16, p.ink) }.id("dismiss-api").size(24).centered()
                     }
-                    Text(item.code).id("selected-code").style { FontFamily("Menlo") }.fontSize(13).foregroundColor(p.ink)
+                    Text(item.code).id("selected-code").fontFamily(codeFonts).fontSize(13).foregroundColor(p.ink)
                 }.padding(16, 10).cornerRadius(10).background(p.tint)
             }
         }
@@ -238,7 +243,7 @@ class AntCatalog(private val start: String = "/studio") : View() {
                         If({ codeVisible }) {
                             VStack(spacing = 4) {
                                 for (line in page.example.trimIndent().lines()) {
-                                    Text(line).style { FontFamily("Menlo") }.fontSize(13).foregroundColor(p.ink)
+                                    Text(line).fontFamily(codeFonts).fontSize(13).lineHeight(1.45f).foregroundColor(p.ink)
                                 }
                             }.id("code")
                         }
@@ -252,7 +257,9 @@ class AntCatalog(private val start: String = "/studio") : View() {
                                     HStack(spacing = 6) {
                                         Text(name).fontSize(13).foregroundColor(p.accent)
                                         Spacer()
-                                        if (!p.english) Text(references.getValue(name).label).fontSize(12).foregroundColor(p.muted)
+                                        if (!p.english) {
+                                            Text(references.getValue(name).label).fontSize(12).foregroundColor(p.muted)
+                                        }
                                     }.fillWidth()
                                 }.id("api-$name").height(34).padding(10, 6).cornerRadius(7)
                                     .border(p.edge).background { if (focused == name) p.tint else p.panel }

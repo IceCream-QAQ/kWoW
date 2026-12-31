@@ -24,11 +24,31 @@
 
 在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。
 
+在有图形桌面和 GPU 的机器上，使用 `./scripts/verify.sh --desktop` 同时检查真实窗口。完成 Release 构建后可以分别复测两种后端。
+
+```sh
+source scripts/env.sh
+dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer gpu
+dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
+```
+
+只想验证一个页面并保存图像时，可使用以下命令。
+
+```sh
+./scripts/run.sh catalog --smoke-test 4 --screenshot artifacts/light.bmp
+./scripts/run.sh catalog --dark --smoke-test 4 --screenshot artifacts/dark.bmp
+./scripts/run.sh catalog --route=/choices --smoke-test 4 --screenshot artifacts/choices.bmp
+./scripts/run.sh catalog --route=/navigation --smoke-test 4 --screenshot artifacts/navigation.bmp
+```
+
+以上命令使用 [WowUI 的渲染表面读取接口](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.Desktop/WowUIDesktopSession.cs#L883-L956)。后端须支持取帧，无窗口模式无法导出 BMP。请求截图会再渲染一帧，故指定 4 帧时本次实际显示了 5 帧。README 使用这些渲染帧转存的 PNG。
+
 | 检查入口 | 覆盖范围 |
 | --- | --- |
 | [Checks.kt](../tests/Checks.kt) | 鼠标命中、键盘输入、回车提交、负数样式、原地更新、按稳定键保留行状态、分支删除 |
 | [ComponentChecks.kt](../tests/ComponentChecks.kt) | 默认与命名插槽、原生节点、叠层布局、批量写入、动态重建、取消订阅、双窗口调度器 |
 | [LayoutChecks.kt](../tests/LayoutChecks.kt) | 视口尺寸、扩展 CSS、字体继承、动态背景模糊、滚动范围和内容收缩后的偏移修正 |
+| [DesktopGalleryChecks.kt](../tests/DesktopGalleryChecks.kt) | 可选原生 GPU 测试，检查实际启用的渲染器，在同一窗口逐页切换并核对挂载页面与绘制命令 |
 | [CatalogChecks.kt](../tests/CatalogChecks.kt) | SVG 图层、Ant 输入和开关、样式绑定、语言切换、路由往返、图标筛选与翻页 |
 | [ModuleChecks.kt](../tests/ModuleChecks.kt) | Ant 表单与进度联动、语言回退和复数、路由类型约束、查询参数、重定向和未找到页面 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
@@ -36,15 +56,15 @@
 
 ## 本次验证记录
 
-macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。锁定还原、Release 构建、交互检查、六个 NuGet 包及独立消费项目均通过。macOS 沙盒还原期间系统输出过 `CSSM_ModuleLoad()` 诊断，MSBuild 结果为 0 个警告、0 个错误。
+macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。9 份锁文件中涉及的 17 个 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。
 
-| 示例 | 无窗口后端 | NImpeller Metal 双线程 | 首帧节点数 |
+| 示例 | 无窗口后端 | WowUI.Gpu Metal 双线程 | 首帧节点数 |
 | --- | --- | --- | ---: |
 | counter | 3 帧通过 | 4 帧提交并显示 | 14 |
 | todo | 3 帧通过 | 4 帧提交并显示 | 31 |
 | postcard | 3 帧通过 | 4 帧提交并显示 | 52 |
-| catalog | 首页 3 帧通过，测试遍历 16 页 | 16 页各 3 帧，共 48 帧提交并显示 | 231 |
+| catalog | 首页 3 帧通过，测试遍历 16 页 | 16 页各 3 帧，共 48 帧提交并显示 | 235 |
 
-带桌面环境时可用 `./scripts/run.sh catalog --smoke-test 4` 验证首页，或加 `--route=/table` 验证指定页面。帧数取自 WowUI 的后端报告。图鉴预览从无窗口模式的 `DisplayList` 导出，复用了原始布局、文字和矢量路径。预览省略了部分阴影，字体栅格化也可能和原生窗口不同。没有进行操作系统截屏或像素级比对。
+默认启动、显式选择 WowUI.Gpu 和显式选择 Impeller 三轮测试均遍历了图鉴的 16 页，每轮 48 帧全部显示。选择页和日期页的绘制命令数在不同轮次间有 2 条的波动。直接打开这两页对照截图，两种后端的字重和行高略有差异，控件均正常显示。帧数取自 WowUI 后端报告。
 
-当前交付聚焦桌面应用，尚未验证 Windows、Linux、移动端、WebAssembly 或 Native AOT。[完整控件清单](ant-design.md)对应桌面包 `WowUI.AntDesign`。控件挂载和用法索引全部覆盖，交互测试选择代表性路径，没有穷举每个原生参数组合。没有向远程仓库或 NuGet.org 发布。
+当前交付聚焦桌面应用，尚未验证 Windows、Linux、移动端、WebAssembly 或 Native AOT。[完整控件清单](ant-design.md)对应桌面包 `WowUI.AntDesign`。控件挂载和用法索引全部覆盖，交互测试选择代表性路径，没有穷举每个原生参数组合。

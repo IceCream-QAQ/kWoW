@@ -200,4 +200,10 @@ application {
 
 kWoW 在所有桌面平台上默认使用 WowUI.Gpu。在 `application` 块里调用 `gpu { MaxTextureCacheBytes = 32L * 1024 * 1024 }` 可配置纹理缓存，调用 `impeller()` 可切换到 Impeller。两种渲染器在 macOS 上都使用 Metal，详见[验证记录](verification.md)。
 
+所有示例均接受 `--renderer impeller` 和 `--renderer gpu`，也支持上游别名 `--engine`。图鉴支持 `--theme light`、`--theme dark` 和 `--theme dark-compact`。保留了 `--dark` 简写。切换明暗时保留紧凑布局。可组合参数直接检查某一页。
+
+```sh
+./scripts/run.sh catalog --renderer impeller --theme dark-compact --route=/table
+```
+
 `headless` 会挂载组件并运行首帧，测试结束或抛出异常时释放会话与应用。可以在测试块内使用 `Input` 派发事件，用 `RenderFrame(16.0)` 推进一帧，再从 `Arena` 读取节点。具体见 [Checks.kt](../tests/Checks.kt) 和 [CatalogChecks.kt](../tests/CatalogChecks.kt)。

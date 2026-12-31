@@ -1,14 +1,60 @@
 package samples
 
-import wowui.kotlin.hosting.*
 import samples.catalog.AntCatalog
+import wowui.kotlin.hosting.*
+
+// Consume the gallery switches before passing host options (FPS, smoke test, etc.) to WowUI.
+private class SampleOptions(args: Array<String>) {
+    val demo = args.firstOrNull()?.takeUnless { it.startsWith("--") }
+    val host = mutableListOf<String>()
+    var renderer: String? = null
+    var route: String? = null
+    var dark = false
+    var compact = false
+
+    init {
+        var index = if (demo == null) 0 else 1
+        while (index < args.size) {
+            val arg = args[index++]
+            val key = arg.substringBefore('=')
+            if (arg == "--dark") {
+                dark = true
+                continue
+            }
+            if (key != "--renderer" && key != "--engine" && key != "--route" && key != "--theme") {
+                host.add(arg)
+                continue
+            }
+            val value = if ('=' in arg) arg.substringAfter('=') else args.getOrNull(index++)
+            require(!value.isNullOrBlank() && !value.startsWith("--")) { "Missing value for $key" }
+            when (key) {
+                "--renderer", "--engine" -> renderer = when (value.lowercase()) {
+                    "gpu", "default" -> "gpu"
+                    "impeller", "nimpeller" -> "impeller"
+                    else -> error("Unknown renderer '$value'. Use gpu or impeller.")
+                }
+                "--route" -> route = value
+                "--theme" -> {
+                    val theme = value.lowercase()
+                    compact = theme == "compact" || theme == "dark-compact"
+                    require(compact || theme == "light" || theme == "dark") {
+                        "Unknown theme '$value'. Use light, dark or dark-compact."
+                    }
+                    dark = theme == "dark" || compact
+                }
+            }
+        }
+    }
+}
 
 fun main(args: Array<String>) {
-    val demo = args.firstOrNull()?.takeUnless { it.startsWith("--") }
-    val route = args.firstOrNull { it.startsWith("--route=") }?.substringAfter('=')
-    val options = args.drop(if (demo == null) 0 else 1).filterNot { it.startsWith("--route=") }.toTypedArray()
-    check(application(options) {
-        when (demo ?: "counter") {
+    val options = SampleOptions(args)
+    check(application(options.host.toTypedArray()) {
+        when (options.renderer) {
+            "gpu" -> gpu()
+            "impeller" -> impeller()
+        }
+        when (options.demo ?: "counter") {
             "counter" -> window("kWoW · 计数器") {
                 size(380, 320)
                 minSize(300, 280)
@@ -20,7 +66,8 @@ fun main(args: Array<String>) {
                 content { Todo() }
             }
             "catalog" -> {
-                val catalog = AntCatalog(route ?: "/studio")
+                val route = options.route
+                val catalog = AntCatalog(route ?: "/studio", initialDark = options.dark, compact = options.compact)
                 require(route == null || route in catalog.destinations) { "Routes: ${catalog.destinations}" }
                 catalog.install(builder)
                 window("kWoW · Ant Design 控件图鉴") {
@@ -38,7 +85,7 @@ fun main(args: Array<String>) {
                     content { catalog }
                 }
             }
-            else -> error("用法：Samples [counter|todo|catalog|postcard] [--route=/studio] [--headless]")
+            else -> error("用法：Samples [counter|todo|catalog|postcard] [--renderer gpu|impeller] [--route=/studio] [--dark] [--headless]")
         }
     } == 0)
 }

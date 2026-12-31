@@ -94,7 +94,13 @@ private fun todo() {
     }
 }
 
-fun main() {
+fun main(args: Array<String>) {
+    if (args.firstOrNull() == "--desktop") {
+        require(args.size == 1 || (args.size == 3 && args[1] == "--renderer"))
+        desktopGalleryChecks(args.getOrNull(2))
+        return
+    }
+    require(args.isEmpty()) { "Usage: Tests [--desktop [--renderer gpu|impeller]]" }
     counter()
     todo()
     componentChecks()

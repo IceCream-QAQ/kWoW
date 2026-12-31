@@ -17,7 +17,7 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 | :--- | :--- |
 | ![选择器、颜色、评分和级联选择](docs/gallery/choices.png) | ![菜单、锚点、步骤条和标签页](docs/gallery/navigation.png) |
 
-以上预览根据 WowUI 无窗口模式的绘制指令生成。可在应用内切换深浅主题、中英文、返回上一页或重置当前示例。
+以上四张预览由 [WowUI 0.2.1](https://github.com/joesdu/wow-ui/releases/tag/v0.2.1) 的 WowUI.Gpu 后端直接从 macOS 窗口的 Metal 渲染表面导出。可在应用内切换深浅主题、中英文、返回上一页或重置当前示例。
 
 [102 项控件索引和调用示例](docs/ant-design.md) · [开发指南](docs/guide.md) · [覆盖检查](tests/AntDesignChecks.kt)
 
@@ -27,6 +27,8 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ```sh
 ./scripts/run.sh catalog
+./scripts/run.sh catalog --dark
+./scripts/run.sh catalog --renderer impeller --theme dark-compact
 ./scripts/run.sh catalog --route=/table
 ./scripts/run.sh postcard
 ./scripts/run.sh counter
@@ -48,6 +50,8 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 dotnet restore kWoW.slnx --locked-mode
 dotnet run --project samples -- catalog --headless
 ```
+
+所有桌面平台默认使用 WowUI.Gpu。WowUI 0.2.1 已修复 macOS 上的中文换行和字形问题。需要 Impeller 时可传入 `--renderer impeller`。详见[渲染器选择与验证](docs/verification.md)。
 
 ## 写一个计数器
 

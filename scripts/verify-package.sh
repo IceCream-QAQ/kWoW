@@ -55,6 +55,6 @@ run_consumer
 # Replace the minimal program with the full sample app to check the optional modules.
 cp samples/*.kt "$work/consumer/"
 cp -R samples/catalog "$work/consumer/"
-run_consumer catalog
+run_consumer catalog --renderer impeller --theme dark
 # Exercise the interop dependency from the NuGet package, away from project references.
-dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --route=/dates --headless
+dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --engine=gpu --route=/dates --headless
