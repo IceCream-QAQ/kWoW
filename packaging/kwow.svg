@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>kWoW</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#262449"/>
+      <stop offset="1" stop-color="#121329"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#8C75FF"/>
+      <stop offset="1" stop-color="#54E2EF"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7762FD"/>
+      <stop offset="1" stop-color="#FF7EAF"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
+  <path d="M29 28H48V100H29Z" fill="#FAFAFF"/>
+  <path d="M48 64 79 28H103L72 64Z" fill="url(#top)"/>
+  <path d="M48 64H72L103 100H79Z" fill="url(#base)"/>
+  <circle cx="94" cy="64" r="8" fill="#FFBE70"/>
+</svg>

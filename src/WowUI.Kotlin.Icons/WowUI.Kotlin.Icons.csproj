@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.Icons</PackageId>
-    <Description>Kotlin DSL for WowUI.Lucide.Icons on .NET.</Description>
+    <Title>kWoW Lucide Icons</Title>
+    <Description>Display Lucide icons in WowUI Kotlin views with typed icon data, catalog lookup and reactive icon names.</Description>
+    <PackageTags>$(PackageTags);icons;lucide;svg</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />

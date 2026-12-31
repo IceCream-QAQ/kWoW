@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.Router</PackageId>
-    <Description>Kotlin Router DSL for WowUI on .NET.</Description>
+    <Title>kWoW Router</Title>
+    <Description>Define WowUI routes in Kotlin with typed path parameters, redirects, navigation links and router outlets.</Description>
+    <PackageTags>$(PackageTags);router;navigation;routing</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />

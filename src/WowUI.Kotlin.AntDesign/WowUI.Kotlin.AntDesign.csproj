@@ -2,7 +2,9 @@
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.AntDesign</PackageId>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeAntInterop</TargetsForTfmSpecificBuildOutput>
-    <Description>Kotlin DSL for WowUI.AntDesign on .NET.</Description>
+    <Title>kWoW Ant Design bindings</Title>
+    <Description>Typed Kotlin bindings for 102 WowUI.AntDesign desktop controls including forms, tables, date pickers and overlays.</Description>
+    <PackageTags>$(PackageTags);antdesign;controls;forms;tables</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />

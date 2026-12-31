@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin</PackageId>
-    <Description>Declarative Kotlin views, reactive bindings and layout for WowUI on .NET.</Description>
+    <Title>kWoW for WowUI</Title>
+    <Description>Build WowUI views with a declarative Kotlin DSL, reactive state, typed bindings, layouts and keyed lists on .NET.</Description>
+    <PackageTags>$(PackageTags);reactive;layout;bindings</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <None Update="buildTransitive/WowUI.Kotlin.targets" Pack="true" PackagePath="buildTransitive/WowUI.Kotlin.targets" />

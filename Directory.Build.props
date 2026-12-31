@@ -3,14 +3,25 @@
     <TargetFramework>net11.0</TargetFramework>
     <WowUIVersion>[0.2.1]</WowUIVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.1.0-dev</Version>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix Condition="'$(VersionSuffix)' == ''">dev</VersionSuffix>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <Authors>IceCream</Authors>
+    <Copyright>Copyright (c) 2026 IceCream</Copyright>
+    <PackageProjectUrl>https://github.com/IceCream-QAQ/kWoW</PackageProjectUrl>
+    <RepositoryUrl>$(PackageProjectUrl).git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>kotlin;dotkt;wowui;ui;dsl</PackageTags>
+    <PackageIcon>kwow.png</PackageIcon>
+    <PackageReleaseNotes>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)packaging/RELEASE_NOTES.md').Trim())</PackageReleaseNotes>
+    <PackageTags>kwow;kotlin;dotkt;wowui;ui;dsl</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)src/README.md" Pack="true" PackagePath="/"
-          Condition="'$(MSBuildProjectName)' != 'shadcn'" />
+    <None Include="$(MSBuildThisFileDirectory)packaging/kwow.png" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

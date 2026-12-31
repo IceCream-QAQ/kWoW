@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Shadcn</PackageId>
-    <Description>Native shadcn-style controls and themes for WowUI.</Description>
-    <PackageTags>wowui;shadcn;ui;controls</PackageTags>
+    <Title>WowUI Shadcn</Title>
+    <Description>78 native shadcn-style component groups, Lucide icons and light and dark themes for WowUI. Use directly from C# without a Kotlin runtime.</Description>
+    <PackageTags>kwow;wowui;shadcn;ui;controls;themes;lucide;csharp</PackageTags>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="README.md" Pack="true" PackagePath="/" />
     <None Update="SHADCN-LICENSE.txt" Pack="true" PackagePath="/" />
     <PackageReference Include="WowUI.Hosting" Version="$(WowUIVersion)" />
     <PackageReference Include="WowUI.Lucide.Icons" Version="$(WowUIVersion)" />

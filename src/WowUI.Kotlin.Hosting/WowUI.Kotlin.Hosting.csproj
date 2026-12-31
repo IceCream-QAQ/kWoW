@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.Hosting</PackageId>
-    <Description>Kotlin DSL for WowUI.Desktop on .NET.</Description>
+    <Title>kWoW Desktop Hosting</Title>
+    <Description>Host Kotlin views in WowUI desktop windows. Configure GPU or Impeller rendering, manage multiple windows and run headless UI tests.</Description>
+    <PackageTags>$(PackageTags);desktop;hosting;gpu;impeller;headless</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />

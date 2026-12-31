@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.Shadcn</PackageId>
-    <Description>kWoW Kotlin DSL bindings for the native shadcn controls.</Description>
+    <Title>kWoW Shadcn bindings</Title>
+    <Description>Use WowUI.Shadcn from Kotlin with typed bindings, named slots, themes and event handlers for 78 component groups.</Description>
+    <PackageTags>$(PackageTags);shadcn;controls;themes;bindings</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../shadcn/shadcn.csproj" />

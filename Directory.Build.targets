@@ -1,4 +1,7 @@
 <Project>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <Import Project="src/WowUI.Kotlin/buildTransitive/WowUI.Kotlin.targets" />
   <!-- DotKt hooks compilation into CoreCompile, which Rider also calls when
        loading the project model. Import the overrides only for design-time builds. -->

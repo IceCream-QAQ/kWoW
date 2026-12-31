@@ -1,7 +1,9 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
     <PackageId>WowUI.Kotlin.Localization</PackageId>
-    <Description>Kotlin Localization DSL for WowUI on .NET.</Description>
+    <Title>kWoW Localization</Title>
+    <Description>Localize WowUI Kotlin views with reactive language changes, translation catalogs, named parameters, plural forms and fallbacks.</Description>
+    <PackageTags>$(PackageTags);localization;i18n;translations</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />

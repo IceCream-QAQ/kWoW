@@ -18,6 +18,7 @@ using var toggle = new Switch { Label = "Notifications" };
 var node = toggle.Mount(arena, NodeId.None);
 arena.DispatchEvent(node, EventKind.Click);
 Console.WriteLine(toggle.Checked);
+if (!toggle.Checked) throw new InvalidOperationException();
 toggle.Unmount(arena);
 ```
 
