@@ -29,112 +29,39 @@ public sealed class ToastMessage
     public Action<InlineStyleBuilder>? TitleStyle { get; set; }
     public Action<InlineStyleBuilder>? DescriptionStyle { get; set; }
     public object? Data { get; set; }
-    public bool Open { get; private set; } = true;
-    public bool Paused { get; private set; }
+    public bool Open { get; internal set; } = true;
+    public bool Paused { get; internal set; }
     public double Remaining { get; internal set; }
-    public int UpdateKey { get; private set; }
+    public int UpdateKey { get; internal set; }
     internal event Action? Changed;
-    internal bool Removed { get; private set; }
-    public void Update()
-    {
-        if (Removed) return;
-        ++UpdateKey;
-        Changed?.Invoke();
-    }
-    public void Pause() { if (!Paused && Open) { Paused = true; Changed?.Invoke(); } }
-    public void Resume() { if (Paused && Open) { Paused = false; Changed?.Invoke(); } }
-    public void Dismiss()
-    {
-        if (!Open) return;
-        Open = false;
-        OnClose?.Invoke();
-        Changed?.Invoke();
-    }
-    internal void Remove()
-    {
-        if (Removed) return;
-        Removed = true;
-        Dismiss();
-        OnRemove?.Invoke();
-    }
-    internal void Merge(ToastMessage next)
-    {
-        if (!ReferenceEquals(this, next))
-        {
-            Title = next.Title;
-            Description = next.Description;
-            Loading = next.Loading;
-            Variant = next.Variant ?? Variant;
-            Duration = next.Duration ?? Duration;
-            CloseButton = next.CloseButton ?? CloseButton;
-            Swipe = next.Swipe ?? Swipe;
-            ActionLabel = next.ActionLabel ?? ActionLabel;
-            ActionAlt = next.ActionAlt ?? ActionAlt;
-            CancelLabel = next.CancelLabel ?? CancelLabel;
-            CloseOnAction = next.CloseOnAction;
-            OnAction = next.OnAction ?? OnAction;
-            OnCancel = next.OnCancel ?? OnCancel;
-            OnClose = next.OnClose ?? OnClose;
-            OnRemove = next.OnRemove ?? OnRemove;
-            Style = next.Style ?? Style;
-            TitleStyle = next.TitleStyle ?? TitleStyle;
-            DescriptionStyle = next.DescriptionStyle ?? DescriptionStyle;
-            ActionStyle = next.ActionStyle ?? ActionStyle;
-            CancelStyle = next.CancelStyle ?? CancelStyle;
-            Data = next.Data ?? Data;
-        }
-        Update();
-    }
+    internal bool Removed { get; set; }
+    internal void SignalChanged() => Changed?.Invoke();
+    public void Update() => impl.NotificationsKt.updateMessage(this);
+    public void Pause() => impl.NotificationsKt.pause(this);
+    public void Resume() => impl.NotificationsKt.resume(this);
+    public void Dismiss() => impl.NotificationsKt.dismiss(this);
+    internal void Remove() => impl.NotificationsKt.remove(this);
+    internal void Merge(ToastMessage next) => impl.NotificationsKt.merge(this, next);
 }
 
-public sealed class ToastManager
+public sealed partial class ToastManager
 {
-    private readonly List<ToastMessage> _pending = [];
-    private Toaster? _host;
     public void Notify(string title, string? description = null, Variant variant = Variant.Default) =>
-        Add(new ToastMessage(title) { Description = description, Variant = variant });
-    public ToastMessage Add(ToastMessage message)
-    {
-        if (_host != null) return _host.Add(message);
-        if (_pending.FirstOrDefault(m => m.Id == message.Id && m.Open) is { } found) { found.Merge(message); return found; }
-        _pending.Add(message);
-        return message;
-    }
+        logic.notify(this, title, description, variant);
+    public ToastMessage Add(ToastMessage message) => logic.add(this, message);
+    public void Dismiss(string? id = null) => logic.dismiss(this, id);
+    internal void Attach(Toaster host) => logic.attach(this, host);
+    internal void Detach(Toaster host) => logic.detach(this, host);
+
     /// <summary>Track a background operation without replacing a newer update to the same notification.</summary>
-    public ToastMessage Track(ToastMessage message, Task operation, string success, string error)
+    public ToastMessage Track(ToastMessage message, Task operation, string success, string error) =>
+        logic.track(this, message, operation, success, error);
+
+    internal static async Task Observe(Task operation, ReactiveScheduler scheduler, Action<bool, bool> complete)
     {
-        var scheduler = _host?.Window?.Scheduler ?? ReactiveScheduler.Current;
-        message.Loading = true;
-        var active = Add(message);
-        var version = active.UpdateKey;
-        _ = Complete();
-        return active;
-        async Task Complete()
-        {
-            Exception? failure = null;
-            try { await operation.ConfigureAwait(false); }
-            catch (Exception ex) { failure = ex; }
-            scheduler.PostToFrame(() =>
-            {
-                if (!active.Open || active.UpdateKey != version) return;
-                if (operation.IsCanceled) { active.Dismiss(); return; }
-                active.Loading = false;
-                active.Variant = failure == null ? Variant.Success : Variant.Destructive;
-                active.Title = failure == null ? success : error;
-                active.Update();
-            });
-        }
+        bool succeeded;
+        try { await operation.ConfigureAwait(false); succeeded = true; }
+        catch (Exception) { succeeded = false; }
+        scheduler.PostToFrame(() => complete(operation.IsCanceled, succeeded));
     }
-    public void Dismiss(string? id = null)
-    {
-        foreach (var m in _pending.Where(m => id == null || m.Id == id).ToArray()) { _pending.Remove(m); m.Remove(); }
-        _host?.Dismiss(id);
-    }
-    internal void Attach(Toaster host)
-    {
-        _host = host;
-        foreach (var item in _pending.ToArray()) host.Add(item);
-        _pending.Clear();
-    }
-    internal void Detach(Toaster host) { if (_host == host) _host = null; }
 }
