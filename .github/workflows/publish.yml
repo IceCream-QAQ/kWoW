@@ -24,7 +24,7 @@ env:
 jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
       version: ${{ steps.plan.outputs.version }}
@@ -76,7 +76,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Test, pack and install in isolated consumers
+      - name: Run headless checks, pack and test isolated consumers
         id: verify
         shell: bash
         env:
@@ -88,7 +88,7 @@ jobs:
           python3 -B packaging/test_nuget.py --version "$VERSION" --packages "$feed"
           git diff --exit-code HEAD --
           python3 packaging/nuget.py check "$feed" --version "$VERSION"
-          printf 'sums=%s\n' "$(shasum -a 256 "$feed/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          printf 'sums=%s\n' "$(sha256sum "$feed/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           sed 's/^/    /' "$feed/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the tested packages
         id: upload

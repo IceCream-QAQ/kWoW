@@ -136,13 +136,13 @@ cp -R samples/catalog "$work/consumer/"
 for module in AntDesign Icons Localization Router; do
     readme_example "WowUI.Kotlin.$module" kotlin > "$work/consumer/Example$module.kt"
 done
-run_consumer catalog --renderer impeller --theme dark
+run_consumer catalog --theme dark
 while IFS= read -r package; do
     grep -Fq "\"$package/$version\"" "$work/consumer/obj/project.assets.json" ||
         { echo "Consumer did not restore $package $version" >&2; exit 1; }
 done < "$work/packages.txt"
 # Exercise the interop dependency from the NuGet package, away from project references.
-dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --engine=gpu --route=/dates --headless
+dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --route=/dates --headless
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --dark --route=/themes --headless
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --route=/components/tables --headless
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --route=/components/overlays --headless

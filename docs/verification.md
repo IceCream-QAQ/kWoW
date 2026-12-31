@@ -22,7 +22,7 @@
 
 ## 复现
 
-在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。指定版本、隔离输出目录和标签发布演练见 [NuGet 发布指南](releasing.md)。
+在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。NuGet 工作流在 Ubuntu 上只运行无窗口检查，验证组件声明、挂载后的数据和交互状态，以及打包和隔离安装。指定版本、隔离输出目录和标签发布演练见 [NuGet 发布指南](releasing.md)。
 
 在有图形桌面和 GPU 的机器上，使用 `./scripts/verify.sh --desktop` 同时检查真实窗口。完成 Release 构建后可以分别复测两种后端。
 
@@ -90,4 +90,4 @@ DotKt 0.9.44 升级验证使用两个独立的 `Microsoft.NET.Sdk` 项目。它�
 
 默认启动、显式选择 WowUI.Gpu 和显式选择 Impeller 三轮测试均遍历了图鉴的 16 页，每轮 48 帧全部显示。选择页和日期页的绘制命令数在不同轮次间有 2 条的波动。直接打开这两页对照截图，两种后端的字重和行高略有差异，控件均正常显示。帧数取自 WowUI 后端报告。
 
-当前交付聚焦桌面应用，尚未验证 Windows、Linux、移动端、WebAssembly 或 Native AOT。[完整控件清单](ant-design.md)对应桌面包 `WowUI.AntDesign`。控件挂载和用法索引全部覆盖，交互测试选择代表性路径，没有穷举每个原生参数组合。
+真实窗口的验证记录仅覆盖 macOS，尚未验证 Windows 和 Linux 的桌面渲染、移动端、WebAssembly 或 Native AOT。[完整控件清单](ant-design.md)对应桌面包 `WowUI.AntDesign`。控件挂载和用法索引全部覆盖，交互测试选择代表性路径，没有穷举每个原生参数组合。
