@@ -3,32 +3,29 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
-feed="$PWD/artifacts/packages"
-version="$(dotnet msbuild src/WowUI.Kotlin/WowUI.Kotlin.csproj -getProperty:Version -nologo -m:1)"
+source scripts/package-options.sh
+parse_package_options consumer "$@"
+python3 packaging/nuget.py check "$feed" --version "$version"
 dotkt_version="$(dotnet msbuild src/WowUI.Kotlin/WowUI.Kotlin.csproj -getProperty:DotKtVersion -nologo -m:1)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/kwow-consumer.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 dependencies="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
-if [[ $# == 1 && "$1" == --nuget-org ]]; then
+if [[ "$package_source" == --nuget-org ]]; then
     dependencies="https://api.nuget.org/v3/index.json"
     export NUGET_HTTP_CACHE_PATH="$work/http"
-elif [[ $# != 0 ]]; then
-    echo "Usage: $0 [--nuget-org]" >&2
-    exit 2
 fi
-packages=(
-    WowUI.Kotlin WowUI.Kotlin.Hosting WowUI.Kotlin.AntDesign
-    WowUI.Kotlin.Icons WowUI.Kotlin.Localization WowUI.Kotlin.Router
-    WowUI.Shadcn WowUI.Kotlin.Shadcn
-)
-for package in "${packages[@]}"; do
-    test -s "$feed/$package.$version.nupkg" || { echo "Missing $package $version" >&2; exit 1; }
-done
+python3 packaging/nuget.py ids > "$work/packages.txt"
+readme_example() {
+    unzip -p "$feed/$1.$version.nupkg" README.md |
+        awk -v lang="$2" '$0 == ("```" lang) { copy=1; next } /^```/ { copy=0 } copy { print; lines++ } END { if (!lines) exit 1 }'
+}
+# Escape the local path for NuGet.Config, including spaces and ampersands in CI workspaces.
+feed_xml="$(python3 -c 'import html,sys; print(html.escape(sys.argv[1]))' "$feed")"
 cat > "$work/NuGet.Config" <<EOF
 <configuration>
   <packageSources>
     <clear />
-    <add key="local" value="$feed" />
+    <add key="local" value="$feed_xml" />
     <add key="dependencies" value="$dependencies" />
   </packageSources>
   <packageSourceMapping>
@@ -67,13 +64,15 @@ EOF
         exit 1
     fi
 )
-awk '/^```csharp/ { copy=1; next } /^```/ { copy=0 } copy' docs/shadcn.md > "$work/native.cs"
+readme_example WowUI.Shadcn csharp > "$work/native.cs"
 run_csharp_consumer native WowUI.Shadcn
 if grep -Eiq '"(DotKt\.[^"/]+|WowUI\.Kotlin(\.[^"/]+)?)/' "$work/native/obj/project.assets.json"; then
     echo "The native shadcn package must stay independent of Kotlin" >&2
     exit 1
 fi
 test ! -e "$work/native/bin/Release/net11.0/DotKt.Stdlib.dll"
+awk '/^```csharp/ { copy=1; next } /^```/ { copy=0 } copy' docs/shadcn.md > "$work/native-docs.cs"
+run_csharp_consumer native-docs WowUI.Shadcn
 echo "C# WowUI.Shadcn passed without DotKt"
 
 cat > "$work/binding.cs" <<'EOF'
@@ -121,19 +120,27 @@ run_consumer() (
 )
 awk '/^```kotlin/ { copy=1; next } /^```/ { copy=0 } copy' src/README.md > "$work/consumer/Main.kt"
 run_consumer
+readme_example WowUI.Kotlin.Hosting kotlin > "$work/consumer/Main.kt"
+readme_example WowUI.Kotlin kotlin > "$work/consumer/ClickCounter.kt"
+run_consumer
 # The standalone DSL example should need only Hosting and the binding package.
 mv "$work/consumer/Main.kt" "$work/Counter.kt"
 awk '/^```kotlin/ { copy=1; next } /^```/ && copy { exit } copy' docs/shadcn.md > "$work/consumer/Preferences.kt"
+run_consumer
+readme_example WowUI.Kotlin.Shadcn kotlin > "$work/consumer/Preferences.kt"
 run_consumer
 mv "$work/consumer/Preferences.kt" "$work/Preferences.kt"
 # Replace the minimal program with the full sample app to check the optional modules.
 cp samples/*.kt "$work/consumer/"
 cp -R samples/catalog "$work/consumer/"
+for module in AntDesign Icons Localization Router; do
+    readme_example "WowUI.Kotlin.$module" kotlin > "$work/consumer/Example$module.kt"
+done
 run_consumer catalog --renderer impeller --theme dark
-for package in "${packages[@]}"; do
+while IFS= read -r package; do
     grep -Fq "\"$package/$version\"" "$work/consumer/obj/project.assets.json" ||
         { echo "Consumer did not restore $package $version" >&2; exit 1; }
-done
+done < "$work/packages.txt"
 # Exercise the interop dependency from the NuGet package, away from project references.
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --engine=gpu --route=/dates --headless
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --dark --route=/themes --headless
