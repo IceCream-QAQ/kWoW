@@ -177,6 +177,8 @@ val messages = translations("zh-CN", fallback = "en") {
 
 在 `Text { messages.plural("items", count) }` 里读取，修改 `messages.language` 即可切换显示。普通文案可用 `LocalizedText(messages, "title")`。命名占位符使用 `messages.format("welcome", "name", userName)`。
 
+核心库的 `Button` 已从 `UiScope` 成员移到同包的扩展函数。已有 `import wowui.kotlin.*` 的代码重新编译即可。使用逐项导入时，请补上 `import wowui.kotlin.Button`。同时使用两种按钮时可以给其中一个导入取别名。
+
 ## 桌面与测试
 
 第一个 `window` 是主窗口，后续窗口由 WowUI 窗口管理器创建，主循环结束时一起清理。每个次窗口有独立的调度器，请在各自的 `content` 里创建组件和信号。需要铺满客户区时在根上使用 `.fillWidth().fillHeight()`。

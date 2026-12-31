@@ -56,7 +56,7 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 
 ## 本次验证记录
 
-macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。10 份锁文件中涉及的 17 个 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。
+macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。
 
 | 示例 | 无窗口后端 | WowUI.Gpu Metal 双线程 | 首帧节点数 |
 | --- | --- | --- | ---: |

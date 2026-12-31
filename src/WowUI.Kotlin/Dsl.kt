@@ -41,7 +41,7 @@ class UiScope internal constructor() {
 
     fun element(native: UiElement) = Element(node(native))
 
-    private fun container(parent: UiElement, content: UiScope.() -> Unit): Element {
+    internal fun container(parent: UiElement, content: UiScope.() -> Unit): Element {
         for (child in collect(content)) parent.Child(child)
         return element(parent)
     }
@@ -62,15 +62,6 @@ class UiScope internal constructor() {
     fun Text(value: () -> String): Element = element(Ui.Text { value() })
     fun Text(value: WowUI.Reactive.IReadOnlySignal<String>): Element = element(Ui.Text<String>(value))
 
-    fun Button(label: String, action: () -> Unit): Element =
-        element(Ui.Button(label).OnClick { action() }).centered()
-
-    fun Button(label: () -> String, action: () -> Unit): Element =
-        element(Ui.Button { -> label() }.OnClick { action() }).centered()
-
-    fun Button(action: () -> Unit, content: UiScope.() -> Unit): Element =
-        container(Ui.Button().OnClick { action() }, content)
-
     fun TextField(value: () -> String, onInput: (String) -> Unit): Element =
         element(Ui.Input({ value() }, { onInput(it) }))
 
@@ -80,6 +71,16 @@ class UiScope internal constructor() {
     fun Svg(markup: String, size: Int = 24, color: Color? = null): Element =
         element(Ui.Svg(markup, size.toFloat(), color?.native))
 }
+
+// Keep these as extensions so an explicit design-system import can select its own Button.
+fun UiScope.Button(label: String, action: () -> Unit): Element =
+    element(Ui.Button(label).OnClick { action() }).centered()
+
+fun UiScope.Button(label: () -> String, action: () -> Unit): Element =
+    element(Ui.Button { -> label() }.OnClick { action() }).centered()
+
+fun UiScope.Button(action: () -> Unit, content: UiScope.() -> Unit): Element =
+    container(Ui.Button().OnClick { action() }, content)
 
 internal fun collect(content: UiScope.() -> Unit): List<UiNode> {
     val previous = currentScope.Value
