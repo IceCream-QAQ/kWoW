@@ -1,8 +1,10 @@
 # kWoW 的 NuGet 发布流程
 
-[项目首页](../README.md) · [发布工作流](../.github/workflows/publish.yml) · [包元数据](../Directory.Build.props) · [发布说明](../packaging/RELEASE_NOTES.md)
+[项目首页](../README.md) · [从 NuGet.org 安装](nuget.md) · [发布工作流](../.github/workflows/publish.yml) · [包元数据](../Directory.Build.props) · [发布说明](../packaging/RELEASE_NOTES.md)
 
-**默认只验证。** 本地脚本没有上传命令。GitHub Actions 手动运行也只构建、测试和保存 GitHub 构建产物。只有向原仓库推送新的版本标签，并且管理员已显式启用对应发布模式，才会进入 NuGet 上传任务。
+公开预览版 `0.1.0-preview.1` 已在 NuGet.org 上架。下面的流程供维护者构建、验证和发布新版本。
+
+本地脚本没有上传命令。GitHub Actions 手动运行也只构建、测试和保存 GitHub 构建产物。只有向原仓库推送新的版本标签，并且管理员已显式启用对应发布模式，才会进入 NuGet 上传任务。
 
 ## 八个包共用一个版本
 
@@ -42,7 +44,7 @@
 python3 -B packaging/test_nuget.py --version 0.1.0-preview.1 \
   --packages artifacts/releases/0.1.0-preview.1
 
-# 只读检查公开索引是否已有相同 ID 和版本
+# 只读冲突检查。此版本已发布，预期会报告冲突并以非零状态退出
 python3 packaging/nuget.py availability --version 0.1.0-preview.1
 ```
 
@@ -51,6 +53,30 @@ python3 packaging/nuget.py availability --version 0.1.0-preview.1
 检查覆盖 SDK 包验证、8 个文件名和包 ID、9 个程序集、内部依赖版本、README、图标、许可证、上游 MIT 声明、MSBuild 目标、仓库地址和提交号。脚本按批次生成 `SHA256SUMS`，重新安装时会检查文件内容。C# 工程分别验证原生组件和 Kotlin 绑定，Kotlin 工程编译包内示例并运行完整图鉴。
 
 本轮只发布主包。DotKt 0.9.44 生成的 Kotlin 调试符号仍存在源路径及 PDB 校验和兼容问题。启用符号包前先核对 [NuGet.org 符号包要求](https://learn.microsoft.com/en-us/nuget/create-packages/symbol-packages-snupkg#nugetorg-symbol-package-constraints)，再同步调整校验器和工作流。
+
+## 使用本地开发包
+
+`./scripts/verify.sh` 默认生成 `0.1.0-dev`。使用 `--nuget-org` 时，隔离项目仍从本地目录读取 kWoW 包，只有第三方依赖从 NuGet.org 还原。要验证已上架的包，直接按[公开安装指南](nuget.md)创建独立项目。
+
+将仓库的 [NuGet.Config](../NuGet.Config) 复制到独立的测试项目目录，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入以下规则。只将本项目的包映射到本地目录，让 `WowUI.Controls` 等上游依赖继续从 NuGet.org 还原。将示例路径替换为实际的绝对路径。
+
+```xml
+<!-- packageSources -->
+<add key="kwow" value="/path/to/kWoW/artifacts/packages" />
+
+<!-- packageSourceMapping -->
+<packageSource key="kwow">
+  <package pattern="WowUI.Kotlin" />
+  <package pattern="WowUI.Kotlin.*" />
+  <package pattern="WowUI.Shadcn" />
+</packageSource>
+```
+
+例如，运行 [Kotlin 计数器](../README.md#写一个计数器) 时，将 `CounterApp.csproj` 中的 Hosting 引用改为下面的开发版本。
+
+```xml
+<PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-dev]" />
+```
 
 ## GitHub Actions 模式
 

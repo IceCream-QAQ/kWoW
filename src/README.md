@@ -4,18 +4,57 @@ A declarative Kotlin DSL for [WowUI](https://github.com/joesdu/wow-ui) on .NET 1
 
 Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) and WowUI 0.2.1 from NuGet.org. Rebuild Kotlin libraries and their consumers together when upgrading. Compiling Kotlin requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch). NuGet supplies `DotKt.Stdlib` transitively. The compiler toolchain stays in the build environment.
 
+## Install from NuGet.org
+
+The eight packages below are available as `0.1.0-preview.1` for `net11.0`. Select **Include prerelease** in your IDE or specify the version on the command line. See the [installation guide](../docs/nuget.md) for all eight commands and examples.
+
 | NuGet package | Import | Features |
 | --- | --- | --- |
-| WowUI.Kotlin | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
-| WowUI.Kotlin.Hosting | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
-| WowUI.Kotlin.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.2.1, including forms, tables, overlays and hosts |
-| WowUI.Kotlin.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
-| WowUI.Kotlin.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
-| WowUI.Kotlin.Router | `wowui.kotlin.router.*` | Routes, links and outlets |
-| WowUI.Shadcn | C# `using shadcn;` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
-| WowUI.Kotlin.Shadcn | `shadcn.kwow.*` | Kotlin bindings for 78 groups, named slots, value models, keyboard and pointer events |
+| [WowUI.Kotlin](https://www.nuget.org/packages/WowUI.Kotlin/0.1.0-preview.1) | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
+| [WowUI.Kotlin.Hosting](https://www.nuget.org/packages/WowUI.Kotlin.Hosting/0.1.0-preview.1) | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
+| [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.1) | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.2.1, including forms, tables, overlays and hosts |
+| [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.1) | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
+| [WowUI.Kotlin.Localization](https://www.nuget.org/packages/WowUI.Kotlin.Localization/0.1.0-preview.1) | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
+| [WowUI.Kotlin.Router](https://www.nuget.org/packages/WowUI.Kotlin.Router/0.1.0-preview.1) | `wowui.kotlin.router.*` | Routes, links and outlets |
+| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# `using shadcn;` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
+| [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | `shadcn.kwow.*` | Kotlin bindings for 78 groups, named slots, value models, keyboard and pointer events |
 
-With the core and hosting packages installed, create `Main.kt` in a DotKt executable project.
+## C# with native shadcn controls
+
+In a standard .NET 11 console project, run `dotnet package add WowUI.Shadcn --version 0.1.0-preview.1`. Replace `Program.cs` with this example and run `dotnet run`. It prints `True` after a click.
+
+```csharp
+using System;
+using WowUI.Core;
+using shadcn;
+
+var arena = new NodeArena();
+using var toggle = new Switch { Label = "Notifications" };
+var node = toggle.Mount(arena, NodeId.None);
+arena.DispatchEvent(node, EventKind.Click);
+Console.WriteLine(toggle.Checked);
+toggle.Unmount(arena);
+```
+
+The native package has no DotKt dependency. To access [Kotlin binding types from C#](../docs/nuget.md#c-调用-kotlin-绑定), reference `WowUI.Kotlin.Shadcn`. NuGet brings in `DotKt.Stdlib` 0.9.44. Both C# projects build with `Microsoft.NET.Sdk` without Java or the Kotlin compiler.
+
+## Kotlin desktop application
+
+Create `CounterApp.csproj` in an empty directory. Hosting brings in the core DSL.
+
+```xml
+<Project Sdk="DotKt.Sdk/0.9.44">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-preview.1]" />
+  </ItemGroup>
+</Project>
+```
+
+Save this code as `Main.kt` next to the project file.
 
 ```kotlin
 import wowui.kotlin.*

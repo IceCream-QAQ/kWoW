@@ -1,6 +1,8 @@
 # kWoW
 
-用 Kotlin 写 [WowUI](https://github.com/joesdu/wow-ui) 桌面应用。
+用 Kotlin 写 [WowUI](https://github.com/joesdu/wow-ui) 桌面应用。C# 项目也可以独立使用原生 shadcn 控件。
+
+**[从 NuGet.org 安装 0.1.0-preview.1](docs/nuget.md)** · [C# 快速开始](#c-快速开始) · [Kotlin 计数器](#写一个计数器) · [8 个包](#模块) · [运行源码示例](#运行示例)
 
 kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`View` 定义组件，`ui` 组合原生节点，`state` 和 `computed` 分别使用 WowUI 的 `Signal` 和 `Computed`。界面与事件处理用 Kotlin 编写，[DotKt](https://github.com/tmyt/dotkt) 将它们编译为 .NET 程序集，WowUI 负责布局、输入和绘制。
 
@@ -39,9 +41,103 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 [102 项控件索引和调用示例](docs/ant-design.md) · [开发指南](docs/guide.md) · [覆盖检查](tests/AntDesignChecks.kt)
 
+## 从 NuGet.org 安装
+
+8 个包的公开预览版为 **`0.1.0-preview.1`**，面向 `net11.0`，依赖 WowUI 0.2.1。可以在仓库外直接创建项目。从 IDE 安装时勾选「包括预发行版」。[安装指南](docs/nuget.md)列出了每个包的命令和依赖关系。
+
+### C# 快速开始
+
+只需 .NET 11 SDK。标准 C# 项目直接引用 [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1)，无需安装 Kotlin、DotKt 或 Java。
+
+```sh
+dotnet new console -n SwitchDemo -f net11.0
+cd SwitchDemo
+dotnet package add WowUI.Shadcn --version 0.1.0-preview.1
+```
+
+用下面的代码替换 `Program.cs`，运行 `dotnet run`。程序在内存中挂载开关，模拟一次点击后输出 `True`。
+
+```csharp
+using System;
+using WowUI.Core;
+using shadcn;
+
+var arena = new NodeArena();
+using var toggle = new Switch { Label = "接收提醒" };
+var node = toggle.Mount(arena, NodeId.None);
+arena.DispatchEvent(node, EventKind.Click);
+Console.WriteLine(toggle.Checked);
+toggle.Unmount(arena);
+```
+
+如果 C# 需要访问 Kotlin 绑定层的公开类型，请改用 [WowUI.Kotlin.Shadcn](docs/nuget.md#c-调用-kotlin-绑定)。它会传递引入 `DotKt.Stdlib` 0.9.44，C# 项目仍使用 `Microsoft.NET.Sdk`。
+
+### 写一个计数器
+
+编译 Kotlin 需要 .NET 11 SDK、.NET 10 运行时（10.0.12 或更新的 10.0 补丁）和 Java 21+。在空目录创建 `CounterApp.csproj`。`WowUI.Kotlin.Hosting` 会自动引入核心库 `WowUI.Kotlin`。
+
+```xml
+<Project Sdk="DotKt.Sdk/0.9.44">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-preview.1]" />
+  </ItemGroup>
+</Project>
+```
+
+将以下内容保存为同目录的 `Main.kt`，运行 `dotnet run` 打开窗口。没有桌面环境时可用 `dotnet run -- --headless` 运行三帧。
+
+```kotlin
+import wowui.kotlin.*
+import wowui.kotlin.hosting.*
+
+class Counter : View() {
+    private var count by state(0)
+
+    override fun body() = ui {
+        VStack(spacing = 16) {
+            Text { "已点击 $count 次" }.font(Font.title).bold()
+            Button("加一") { count++ }.height(40)
+                .foregroundColor(Color.white).background(Color.blue).cornerRadius(8)
+        }.padding(24).fillWidth()
+    }
+}
+
+fun main(args: Array<String>) {
+    application(args) {
+        window("kWoW 计数器") {
+            size(320, 160)
+            content { Counter() }
+        }
+    }
+}
+```
+
+`body()` 在挂载时构建界面。`Text { ... }` 在 WowUI 的绑定中读取计数，点击按钮后原地更新文字。`Text("已点击 $count 次")` 只读取构建时的值。要动态增删子树，用 `If`、`ForEachReactive` 或 `Dynamic`。[开发指南](docs/guide.md) 说明了这些写法的更新范围。
+
+要换成 shadcn 控件，保留 Hosting，另加 `WowUI.Kotlin.Shadcn` 并在应用入口调用 `builder.shadcn()`。参见[可直接运行的 Kotlin 提醒设置示例](docs/nuget.md#kotlin-桌面应用)。
+
+## 模块
+
+在项目目录中[按需添加包](docs/nuget.md#按需安装)。要给上面的计数器添加图标支持，可运行 `dotnet package add WowUI.Kotlin.Icons --version 0.1.0-preview.1`。下表的包名链接到 NuGet.org，导入语句链接到源码。
+
+| NuGet 包 | 导入与源码 | 主要功能 |
+| --- | --- | --- |
+| [WowUI.Kotlin](https://www.nuget.org/packages/WowUI.Kotlin/0.1.0-preview.1) | [`wowui.kotlin.*`](src/WowUI.Kotlin) | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
+| [WowUI.Kotlin.Hosting](https://www.nuget.org/packages/WowUI.Kotlin.Hosting/0.1.0-preview.1) | [`wowui.kotlin.hosting.*`](src/WowUI.Kotlin.Hosting) | 桌面窗口、多窗口和无窗口测试 |
+| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | [C# `using shadcn;`](src/shadcn) | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
+| [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | [`shadcn.kwow.*`](src/shadcn.kwow) | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
+| [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.1) | [`wowui.kotlin.antdesign.*`](src/WowUI.Kotlin.AntDesign) | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
+| [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.1) | [`wowui.kotlin.icons.*`](src/WowUI.Kotlin.Icons) | Lucide 原生图标、名称查询和响应式替换 |
+| [WowUI.Kotlin.Router](https://www.nuget.org/packages/WowUI.Kotlin.Router/0.1.0-preview.1) | [`wowui.kotlin.router.*`](src/WowUI.Kotlin.Router) | 路由表、参数、重定向、链接和页面出口 |
+| [WowUI.Kotlin.Localization](https://www.nuget.org/packages/WowUI.Kotlin.Localization/0.1.0-preview.1) | [`wowui.kotlin.localization.*`](src/WowUI.Kotlin.Localization) | 语言回退、命名参数、复数和动态切换 |
+
 ## 运行示例
 
-在项目根目录运行以下任一命令。脚本优先使用项目内的 `.tools/dotnet`，也支持已安装的 .NET SDK。
+克隆本仓库后，在仓库根目录运行以下任一命令。脚本优先使用项目内的 `.tools/dotnet`，也支持已安装的 .NET SDK。
 
 ```sh
 ./scripts/run.sh shadcn
@@ -77,94 +173,8 @@ dotnet run --project samples -- catalog --headless
 
 所有桌面平台默认使用 WowUI.Gpu。WowUI 0.2.1 已修复 macOS 上的中文换行和字形问题。需要 Impeller 时可传入 `--renderer impeller`。详见[渲染器选择与验证](docs/verification.md)。
 
-## 写一个计数器
-
-```kotlin
-import wowui.kotlin.*
-import wowui.kotlin.hosting.*
-
-class Counter : View() {
-    private var count by state(0)
-
-    override fun body() = ui {
-        VStack(spacing = 16) {
-            Text { "已点击 $count 次" }.font(Font.title).bold()
-            Button("加一") { count++ }.height(40)
-                .foregroundColor(Color.white).background(Color.blue).cornerRadius(8)
-        }.padding(24).fillWidth()
-    }
-}
-
-fun main(args: Array<String>) {
-    application(args) {
-        window("kWoW 计数器") {
-            size(320, 160)
-            content { Counter() }
-        }
-    }
-}
-```
-
-`body()` 在挂载时构建界面。`Text { ... }` 在 WowUI 的绑定中读取计数，点击按钮后原地更新文字。`Text("已点击 $count 次")` 只读取构建时的值。要动态增删子树，用 `If`、`ForEachReactive` 或 `Dynamic`。[开发指南](docs/guide.md) 说明了这些写法的更新范围。
-
-## 模块
-
-kWoW 的 8 个 NuGet 包使用 `WowUI.Kotlin` 系列和 `WowUI.Shadcn` 这两组名称。当前本地开发版为 `0.1.0-dev`，依赖 WowUI **0.2.1**。桌面应用引用 `WowUI.Kotlin.Hosting` 即可传递引入核心库。
-
-| NuGet 包 | 导入 | 主要功能 |
-| --- | --- | --- |
-| [WowUI.Kotlin](src/WowUI.Kotlin) | `wowui.kotlin.*` | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
-| [WowUI.Kotlin.Hosting](src/WowUI.Kotlin.Hosting) | `wowui.kotlin.hosting.*` | 桌面窗口、多窗口和无窗口测试 |
-| [WowUI.Shadcn](src/shadcn) | C# `using shadcn;` | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
-| [WowUI.Kotlin.Shadcn](src/shadcn.kwow) | `shadcn.kwow.*` | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
-| [WowUI.Kotlin.AntDesign](src/WowUI.Kotlin.AntDesign) | `wowui.kotlin.antdesign.*` | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
-| [WowUI.Kotlin.Icons](src/WowUI.Kotlin.Icons) | `wowui.kotlin.icons.*` | Lucide 原生图标、名称查询和响应式替换 |
-| [WowUI.Kotlin.Router](src/WowUI.Kotlin.Router) | `wowui.kotlin.router.*` | 路由表、参数、重定向、链接和页面出口 |
-| [WowUI.Kotlin.Localization](src/WowUI.Kotlin.Localization) | `wowui.kotlin.localization.*` | 语言回退、命名参数、复数和动态切换 |
-
 ## 本地打包与使用
 
-[NuGet 发布指南](docs/releasing.md)说明版本号、隔离安装、校验清单和 GitHub Actions 的配置。默认只验证，手动运行也不会向 NuGet.org 上传文件。
+开发本仓库时，`./scripts/verify.sh` 运行无窗口测试，将 `0.1.0-dev` 的 8 个包和 `SHA256SUMS` 写入 `artifacts/packages/`，再用独立项目验证安装。加上 `--nuget-org` 可从官方源重新还原第三方依赖，kWoW 的包仍来自本地构建。真实窗口验证可在有图形桌面的机器上另加 `--desktop`。
 
-普通 C# 项目使用 `Microsoft.NET.Sdk` 和 `net11.0`，只需引用 `WowUI.Shadcn`。该包没有 Kotlin 标准库依赖。[C# 接入示例](docs/shadcn.md#直接使用-c)展示了如何挂载控件和处理点击。
-
-Kotlin DSL 使用 `WowUI.Kotlin.Shadcn`，它会传递引入原生包、kWoW 核心包和 `DotKt.Stdlib`。引用编译好的绑定包也不需要在 C# 工程中安装 Kotlin 编译器。
-
-```sh
-./scripts/verify.sh
-./scripts/verify.sh --version 0.1.0-preview.1 --nuget-org
-```
-
-打包验证还需 Bash、Python 3、Git 和 unzip。第一条命令将开发包写入 `artifacts/packages/`，第二条将演练包写入 `artifacts/releases/0.1.0-preview.1/`。每个目录包含 8 个包和 `SHA256SUMS`。脚本运行[交互测试](tests)、六个无窗口示例入口，并在独立目录里验证 C#、Kotlin、包内示例和完整图鉴。传入 `--nuget-org` 可从官方源重新获取外部依赖。
-
-在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。加上 `--nuget-org` 可在同一轮中从官方源验证外部依赖。
-
-在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入以下规则。只将本项目的包映射到本地目录，让 `WowUI.Controls` 等上游依赖继续从 NuGet.org 还原。将示例路径替换为实际的绝对路径。
-
-```xml
-<!-- packageSources -->
-<add key="kwow" value="/path/to/kWoW/artifacts/packages" />
-
-<!-- packageSourceMapping -->
-<packageSource key="kwow">
-  <package pattern="WowUI.Kotlin" />
-  <package pattern="WowUI.Kotlin.*" />
-  <package pattern="WowUI.Shadcn" />
-</packageSource>
-```
-
-新建 `CounterApp.csproj`，将上面的 Kotlin 示例保存为同目录的 `Main.kt`，运行 `dotnet run`。
-
-```xml
-<Project Sdk="DotKt.Sdk/0.9.44">
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-dev]" />
-  </ItemGroup>
-</Project>
-```
-
-[开发指南](docs/guide.md) · [构建与验证范围](docs/verification.md) · [Apache 2.0](LICENSE)
+[本地包源设置](docs/releasing.md#使用本地开发包) · [NuGet 发布指南](docs/releasing.md) · [开发指南](docs/guide.md) · [构建与验证范围](docs/verification.md) · [Apache 2.0](LICENSE)
