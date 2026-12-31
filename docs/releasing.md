@@ -19,7 +19,7 @@
 | 7 | `WowUI.Kotlin.AntDesign` | `WowUI.Kotlin` |
 | 8 | `WowUI.Kotlin.Shadcn` | `WowUI.Kotlin`、`WowUI.Shadcn` |
 
-[清单和校验器](../packaging/nuget.py)定义批次内容及上传顺序。目标框架为 `net11.0`。上游 WowUI 依赖固定为 `[0.2.1]`。源码构建的 8 个包都依赖 `DotKt.Stdlib` 0.9.44，编译工具不会传给使用者。`WowUI.Shadcn` 包含 C# 兼容层 `shadcn.dll` 和 Kotlin 实现 `shadcn.impl.dll`。`Shadcn.Contracts` 仅参与编译。
+[清单和校验器](../packaging/nuget.py)定义批次内容及上传顺序。目标框架为 `net11.0`。上游 WowUI 依赖固定为 `[0.2.1]`。源码构建的 8 个包都依赖 `DotKt.Stdlib` 0.9.44，编译工具不会传给使用者。`WowUI.Shadcn` 包含由 Kotlin 直接导出的 `shadcn.dll` 和 CLR 互操作程序集 `shadcn.interop.dll`。这两个程序集随同一个包交付。
 
 - 日常构建使用 `Directory.Build.props` 中的 `VersionPrefix` 和 `VersionSuffix`，当前组合为 `0.1.0-dev`。进入新的开发周期时更新前缀，并重新生成和检查依赖锁文件。
 - 本地演练和 Actions 手动演练可指定完整版本，例如 `0.1.0-preview.1`。不加 `v`。脚本把同一 `Version` 传给还原、构建、打包和隔离安装，避免只改包文件名。

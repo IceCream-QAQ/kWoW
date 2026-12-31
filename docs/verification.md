@@ -81,7 +81,7 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 
 ## shadcn 源码版回归
 
-从仓库根目录运行 `./scripts/verify.sh`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.impl.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查 78 组组件的反射发现、派生类重写、回调、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
+从仓库根目录运行 `./scripts/verify.sh`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.interop.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查全部 78 个 Kotlin 控件的反射发现和实例化、派生类重写、可空值委托、主题修改、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
 
 ## 迁移前的桌面与打包验证记录
 
