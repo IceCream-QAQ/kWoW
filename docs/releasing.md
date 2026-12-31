@@ -19,7 +19,7 @@
 | 7 | `WowUI.Kotlin.AntDesign` | `WowUI.Kotlin` |
 | 8 | `WowUI.Kotlin.Shadcn` | `WowUI.Kotlin`、`WowUI.Shadcn` |
 
-[清单和校验器](../packaging/nuget.py)定义批次内容及上传顺序。目标框架为 `net11.0`。上游 WowUI 依赖固定为 `[0.2.1]`。7 个 Kotlin 包依赖 DotKt.Stdlib 0.9.44，编译工具不会传给使用者。原生 C# 包 `WowUI.Shadcn` 独立于 Kotlin。
+[清单和校验器](../packaging/nuget.py)定义批次内容及上传顺序。目标框架为 `net11.0`。上游 WowUI 依赖固定为 `[0.2.1]`。源码构建的 8 个包都依赖 `DotKt.Stdlib` 0.9.44，编译工具不会传给使用者。`WowUI.Shadcn` 包含 C# 兼容层 `shadcn.dll` 和 Kotlin 实现 `shadcn.impl.dll`。`Shadcn.Contracts` 仅参与编译。
 
 - 日常构建使用 `Directory.Build.props` 中的 `VersionPrefix` 和 `VersionSuffix`，当前组合为 `0.1.0-dev`。进入新的开发周期时更新前缀，并重新生成和检查依赖锁文件。
 - 本地演练和 Actions 手动演练可指定完整版本，例如 `0.1.0-preview.1`。不加 `v`。脚本把同一 `Version` 传给还原、构建、打包和隔离安装，避免只改包文件名。
@@ -50,7 +50,7 @@ python3 packaging/nuget.py availability --version 0.1.0-preview.1
 
 默认目录是 `artifacts/packages/`。显式传入版本时使用 `artifacts/releases/<版本>/`。两个脚本都接受 `--packages <目录>` 选择同一个独立目录。每个目录只装一批包。发现多余的包时请选一个新目录，脚本不会删除已有文件。
 
-检查覆盖 SDK 包验证、8 个文件名和包 ID、9 个程序集、内部依赖版本、README、图标、许可证、上游 MIT 声明、MSBuild 目标、仓库地址和提交号。脚本按批次生成 `SHA256SUMS`，重新安装时会检查文件内容。C# 工程分别验证原生组件和 Kotlin 绑定，Kotlin 工程编译包内示例并运行完整图鉴。
+检查覆盖 SDK 包验证、8 个文件名和包 ID、10 个程序集、内部依赖版本、README、图标、许可证、上游 MIT 声明、MSBuild 目标、仓库地址和提交号。脚本按批次生成 `SHA256SUMS`，重新安装时会检查文件内容。C# 工程分别验证原生组件和 Kotlin 绑定，Kotlin 工程编译包内示例并运行完整图鉴。
 
 本轮只发布主包。DotKt 0.9.44 生成的 Kotlin 调试符号仍存在源路径及 PDB 校验和兼容问题。启用符号包前先核对 [NuGet.org 符号包要求](https://learn.microsoft.com/en-us/nuget/create-packages/symbol-packages-snupkg#nugetorg-symbol-package-constraints)，再同步调整校验器和工作流。
 

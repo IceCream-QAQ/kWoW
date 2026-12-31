@@ -16,7 +16,7 @@ The eight packages below are available as `0.1.0-preview.1` for `net11.0`. Selec
 | [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.1) | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
 | [WowUI.Kotlin.Localization](https://www.nuget.org/packages/WowUI.Kotlin.Localization/0.1.0-preview.1) | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
 | [WowUI.Kotlin.Router](https://www.nuget.org/packages/WowUI.Kotlin.Router/0.1.0-preview.1) | `wowui.kotlin.router.*` | Routes, links and outlets |
-| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# `using shadcn;` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
+| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# `using shadcn;` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of the kWoW DSL and Ant Design |
 | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | `shadcn.kwow.*` | Kotlin bindings for 78 groups, named slots, value models, keyboard and pointer events |
 
 ## C# with native shadcn controls
@@ -36,7 +36,7 @@ Console.WriteLine(toggle.Checked);
 toggle.Unmount(arena);
 ```
 
-The native package has no DotKt dependency. To access [Kotlin binding types from C#](../docs/nuget.md#c-调用-kotlin-绑定), reference `WowUI.Kotlin.Shadcn`. NuGet brings in `DotKt.Stdlib` 0.9.44. Both C# projects build with `Microsoft.NET.Sdk` without Java or the Kotlin compiler.
+The published `0.1.0-preview.1` native package has no DotKt dependency. The current source tree implements all 78 component groups in [Kotlin](shadcn/Kotlin), with the original C# API in `shadcn.dll`. Local builds of `WowUI.Shadcn` now pull in `DotKt.Stdlib` 0.9.44 automatically. To access [Kotlin binding types from C#](../docs/nuget.md#c-调用-kotlin-绑定), reference `WowUI.Kotlin.Shadcn`. Both C# projects build with `Microsoft.NET.Sdk` without Java or the Kotlin compiler.
 
 ## Kotlin desktop application
 

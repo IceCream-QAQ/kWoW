@@ -47,7 +47,7 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ### C# 快速开始
 
-只需 .NET 11 SDK。标准 C# 项目直接引用 [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1)，无需安装 Kotlin、DotKt 或 Java。
+只需 .NET 11 SDK。标准 C# 项目直接引用 [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1)，无需安装 Kotlin 编译器或 Java。
 
 ```sh
 dotnet new console -n SwitchDemo -f net11.0
@@ -69,6 +69,8 @@ arena.DispatchEvent(node, EventKind.Click);
 Console.WriteLine(toggle.Checked);
 toggle.Unmount(arena);
 ```
+
+**源码版的运行时依赖**　当前仓库的 [78 组组件](src/shadcn/Kotlin) 由 Kotlin 实现，继续使用 `using shadcn;`。本地构建的 `WowUI.Shadcn` 会由 NuGet 自动引入 `DotKt.Stdlib` 0.9.44。上面安装的公开版 `0.1.0-preview.1` 仍使用原有的 C# 实现。
 
 如果 C# 需要访问 Kotlin 绑定层的公开类型，请改用 [WowUI.Kotlin.Shadcn](docs/nuget.md#c-调用-kotlin-绑定)。它会传递引入 `DotKt.Stdlib` 0.9.44，C# 项目仍使用 `Microsoft.NET.Sdk`。
 
@@ -128,7 +130,7 @@ fun main(args: Array<String>) {
 | --- | --- | --- |
 | [WowUI.Kotlin](https://www.nuget.org/packages/WowUI.Kotlin/0.1.0-preview.1) | [`wowui.kotlin.*`](src/WowUI.Kotlin) | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
 | [WowUI.Kotlin.Hosting](https://www.nuget.org/packages/WowUI.Kotlin.Hosting/0.1.0-preview.1) | [`wowui.kotlin.hosting.*`](src/WowUI.Kotlin.Hosting) | 桌面窗口、多窗口和无窗口测试 |
-| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | [C# `using shadcn;`](src/shadcn) | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
+| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | [C# `using shadcn;`](src/shadcn) | 原生组件、交互行为、风格与配色，可独立于 kWoW DSL 使用 |
 | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | [`shadcn.kwow.*`](src/shadcn.kwow) | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
 | [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.1) | [`wowui.kotlin.antdesign.*`](src/WowUI.Kotlin.AntDesign) | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
 | [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.1) | [`wowui.kotlin.icons.*`](src/WowUI.Kotlin.Icons) | Lucide 原生图标、名称查询和响应式替换 |

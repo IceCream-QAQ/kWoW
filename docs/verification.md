@@ -79,7 +79,11 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [verify-package.sh](../scripts/verify-package.sh) | 用两个标准 C# 工程分别引用原生包和绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
 | [包清单检查](../packaging/nuget.py) 和 [发布测试](../packaging/test_nuget.py) | 校验包 ID、元数据、依赖、程序集版本、提交号、文档、图标、许可证及 SHA-256。覆盖无效标签、同版本冲突、索引错误、缺包、混入旧包及文件被替换。 |
 
-## 本次验证记录
+## shadcn 源码版回归
+
+从仓库根目录运行 `./scripts/verify.sh`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.impl.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查 78 组组件的反射发现、派生类重写、回调、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
+
+## 迁移前的桌面与打包验证记录
 
 macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个上游 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。本仓库的 8 个包单独管理版本。
 
