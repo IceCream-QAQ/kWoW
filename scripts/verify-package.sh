@@ -78,6 +78,22 @@ var controls = Array.FindAll(api.GetExportedTypes(),
 if (api.GetName().Name != "shadcn" || controls.Length != 78)
     throw new InvalidOperationException("Native components must remain discoverable in shadcn.dll");
 
+foreach (var type in controls)
+{
+    using var instance = Activator.CreateInstance(type) as ShadComponent
+        ?? throw new InvalidOperationException($"Cannot construct {type.Name}");
+}
+using var calendar = new RangeCalendar();
+var selectionCount = 0;
+calendar.RangeChanged = (DateOnly? start, DateOnly? end) =>
+{
+    if (start == null && end == DateOnly.MinValue) selectionCount++;
+};
+calendar.RangeChanged(null, DateOnly.MinValue);
+using var panels = new ResizablePanelGroup { RestoreSize = key => key == "left" ? 42f : null };
+if (selectionCount != 1 || panels.RestoreSize("left") != 42f || panels.RestoreSize("unknown") != null)
+    throw new InvalidOperationException("Nullable CLR callback arguments or return value changed");
+
 var changes = 0;
 using var custom = new CustomCheck { CheckedChanged = _ => changes++ };
 for (var i = 1; i <= 2; i++) {
