@@ -1,6 +1,12 @@
 # kWoW 开发指南
 
-[项目首页](../README.md) · [源码示例](../samples) · [验证范围](verification.md)
+[项目首页](../README.md) · [从 NuGet.org 安装](nuget.md) · [源码示例](../samples) · [验证范围](verification.md)
+
+## 建立 Kotlin 项目
+
+从[计数器](../README.md#写一个计数器)开始，只需一个使用 `DotKt.Sdk/0.9.44` 的 `net11.0` 可执行项目和 `WowUI.Kotlin.Hosting`。Hosting 会引入核心 DSL。要同时使用 shadcn，可以直接复制[提醒设置项目](nuget.md#kotlin-桌面应用)的 `.csproj` 和 `Main.kt`。
+
+下文的可选模块都使用 NuGet.org 上的 `0.1.0-preview.1`。在同一个项目中按需执行[对应的安装命令](nuget.md#按需安装)。每个包含 `fun main` 的示例都可以单独替换 `Main.kt`，用 `dotnet run -- --headless` 检查挂载。
 
 ## 从 kAwA 迁移
 
@@ -132,17 +138,21 @@ fun main(args: Array<String>) {
 
 ### 图标
 
+添加 `WowUI.Kotlin.Icons` 并导入 `wowui.kotlin.icons.*`。在 `ui` 块中使用 [`Icon`](../src/WowUI.Kotlin.Icons/README.md) 即可。
+
 `Icon("sailboat", 24, Color.blue)` 按名称加载，`Icon({ name }, 24)` 会追踪名称变化。可用 `Icons.names` 列出规范名称，`Icons.find(name)` 查找名称及别名，未找到时返回 `null`。直接传入 `LucideIconData` 可以避开完整目录查找。图标来自 WowUI.Lucide.Icons 包，参见[上游许可说明](https://github.com/joesdu/wow-ui/blob/c75cf9f8facfec4cf363bb0f5d126acf7ec26062/src/WowUI.Lucide.Icons/THIRD-PARTY-NOTICES.md)。
 
 ### 路由
+
+在桌面项目中添加 `WowUI.Kotlin.Router`。下例将首页重定向到第一篇笔记，点击链接可切换到第二篇。
 
 ```kotlin
 import wowui.kotlin.*
 import wowui.kotlin.hosting.*
 import wowui.kotlin.router.*
 
-fun main() {
-    application {
+fun main(args: Array<String>) {
+    application(args) {
         builder.router {
             redirect("/", "/notes/1")
             route("/notes/:id:int") { ctx ->
@@ -165,6 +175,8 @@ fun main() {
 路由表由 WowUI 管理。可通过 `route(..., configure = { ... })` 注册原生守卫和子路由。切换页面可能卸载当前页面，需要跨页保留的状态放在出口上层，参见 [Catalog](../samples/Catalog.kt)。
 
 ### 本地化
+
+添加 `WowUI.Kotlin.Localization`，在视图外定义语言表，也可以把它保存在视图模型中。
 
 ```kotlin
 import wowui.kotlin.localization.*

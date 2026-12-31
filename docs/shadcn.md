@@ -1,17 +1,17 @@
 # 在 WowUI 和 kWoW 中使用 shadcn
 
-[项目首页](../README.md) · [78 组组件索引](shadcn-components.md) · [成员核对表](shadcn-api.md) · [341 项复核](shadcn-341.md) · [渲染对比](shadcn-render.md) · [交互图鉴](../samples/ShadcnGallery.kt) · [覆盖测试](../tests/ShadcnGalleryChecks.kt)
+[项目首页](../README.md) · [NuGet 安装](nuget.md) · [Kotlin DSL](#kotlin-dsl) · [直接使用 C#](#直接使用-c) · [78 组组件索引](shadcn-components.md) · [成员核对表](shadcn-api.md) · [341 项复核](shadcn-341.md) · [渲染对比](shadcn-render.md) · [交互图鉴](../samples/ShadcnGallery.kt) · [覆盖测试](../tests/ShadcnGalleryChecks.kt)
 
-运行 `./scripts/run.sh shadcn --route=/components` 打开组件图鉴。使用 `--route=/components/overlays` 直接体验对话框、抽屉、通知和分步引导。
+在仓库根目录运行 `./scripts/run.sh shadcn --route=/components` 打开组件图鉴。使用 `--route=/components/overlays` 直接体验对话框、抽屉、通知和分步引导。
 
 运行 `./scripts/run.sh shadcn`，点击窗口右上角的 **Nova · Neutral** 切换风格和配色。也可以用 `./scripts/run.sh shadcn --route=/themes --dark` 直接查看深色主题面板。编辑活动名称时按回车即可保存本次会话的草稿。
 
 | 模块 | NuGet 包 | 使用方式 |
 | --- | --- | --- |
-| [shadcn](../src/shadcn) | `WowUI.Shadcn` | C# 工程用 `using shadcn;`。直接依赖 WowUI.Hosting 和 WowUI.Lucide.Icons |
-| [shadcn.kwow](../src/shadcn.kwow) | `WowUI.Kotlin.Shadcn` | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
+| [shadcn](../src/shadcn) | [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# 工程用 `using shadcn;`。直接依赖 WowUI.Hosting 和 WowUI.Lucide.Icons |
+| [shadcn.kwow](../src/shadcn.kwow) | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
 
-两个包都以 .NET 11、WowUI 0.2.1 为目标。安装本地包见[本地打包与使用](../README.md#本地打包与使用)。原生包可以单独安装，无需 Kotlin、DotKt、Ant Design 或浏览器。绑定包传递依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`，两者都在 NuGet.org 上。
+两个包都已在 NuGet.org 发布 `0.1.0-preview.1`，目标为 .NET 11 和 WowUI 0.2.1。原生包可以单独安装，无需 Kotlin、DotKt、Ant Design 或浏览器。绑定包传递依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`。
 
 内置图标由 [WowUI.Lucide.Icons](../src/shadcn/Icons.cs) 绘制。图标跟随主题颜色，尺寸使用逻辑像素。按钮负责焦点、点击和可访问名称。自定义 `indicator`、`close-icon`、`calendar-prev-icon` 等插槽会替换对应的默认图标。Kotlin 调用方可以继续显式传入自定义分隔符和按钮文字。
 
@@ -35,7 +35,14 @@
 
 ## Kotlin DSL
 
-桌面项目引用 `WowUI.Kotlin.Hosting` 和 `WowUI.Kotlin.Shadcn`。在 `application` 中调用 `builder.shadcn()` 采用默认主题。需要动态切换时传入读取状态的函数。
+新建项目可直接使用[安装指南中的 `Reminder.csproj`](nuget.md#kotlin-桌面应用)。已有 `DotKt.Sdk/0.9.44` 项目可按需添加以下两个包。
+
+```sh
+dotnet package add WowUI.Kotlin.Hosting --version 0.1.0-preview.1
+dotnet package add WowUI.Kotlin.Shadcn --version 0.1.0-preview.1
+```
+
+将下面的代码保存为 `Main.kt`，运行 `dotnet run` 打开设置窗口，或运行 `dotnet run -- --headless` 做无窗口检查。在 `application` 中调用 `builder.shadcn()` 采用默认主题。这里传入读取 `page.dark` 的函数，让主题随开关切换。
 
 ```kotlin
 import shadcn.kwow.Button
@@ -303,7 +310,7 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
 
 ## 直接使用 C#
 
-使用标准 SDK，配置好[本地包源](../README.md#本地打包与使用)后即可运行下方示例。这里引用本仓库当前的开发包版本。
+在已有的 `net11.0` 项目中运行 `dotnet package add WowUI.Shadcn --version 0.1.0-preview.1` 即可。新建项目时，也可以直接在空目录中保存以下 `Notifications.csproj` 和 `Program.cs`。
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -312,16 +319,12 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WowUI.Shadcn" Version="[0.1.0-dev]" />
+    <PackageReference Include="WowUI.Shadcn" Version="[0.1.0-preview.1]" />
   </ItemGroup>
 </Project>
 ```
 
-直接使用原生控件时，依赖图中没有 `DotKt.Stdlib`。如果 C# 项目还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。
-
-[隔离安装测试](../scripts/verify-package.sh)还从 C# 调用了 Kotlin 类的计算属性。引用绑定包后，表达式 `new shadcn.kwow.ProgressScope(12f, 48f, shadcn.Variant.Default).percent` 返回 `25f`。C# 应用通常直接用原生控件的属性和事件即可。
-
-桌面应用在宿主构建时调用 `builder.UseShadcn()`，或使用 `builder.UseShadcn(() => ShadTheme.Create(ShadStyle.Vega, ShadColor.Blue))`。下面的独立示例在没有桌面宿主的情况下挂载开关并派发点击。
+`Program.cs` 在内存中挂载开关并派发一次点击。运行 `dotnet run` 后，回调和开关状态都应为 `True`。
 
 ```csharp
 using System;
@@ -338,8 +341,13 @@ using var control = new Switch
 var node = control.Mount(arena, NodeId.None);
 arena.DispatchEvent(node, EventKind.Click);
 if (!enabled || !control.Checked) throw new InvalidOperationException();
+Console.WriteLine($"回调={enabled}, 开关={control.Checked}");
 control.Unmount(arena);
 ```
+
+桌面应用在宿主构建时调用 `builder.UseShadcn()`，或使用 `builder.UseShadcn(() => ShadTheme.Create(ShadStyle.Vega, ShadColor.Blue))`。
+
+原生包不引入 `DotKt.Stdlib`。如果 C# 还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。参见 [C# 读取 Kotlin 计算属性](nuget.md#c-调用-kotlin-绑定)。
 
 通过 `Ui.Component(control).Bind(...)` 绑定参数时，WowUI 会在信号更新后自动调用 `OnParametersUpdated()`。直接修改已挂载实例的属性时，手动调用一次该方法即可刷新。
 
