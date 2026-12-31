@@ -181,4 +181,23 @@ val messages = translations("zh-CN", fallback = "en") {
 
 第一个 `window` 是主窗口，后续窗口由 WowUI 窗口管理器创建，主循环结束时一起清理。每个次窗口有独立的调度器，请在各自的 `content` 里创建组件和信号。需要铺满客户区时在根上使用 `.fillWidth().fillHeight()`。
 
+单窗口应用默认绘制完首帧才显示窗口，可在 `window` 中用 `options { DeferShow = false }` 关闭。次窗口设置 `activateOnShow = false` 可以保留主窗口焦点。`opacity(0.9f)` 设置初始窗口透明度，支持程度取决于平台。通过 `onWindowsReady` 访问已挂载的窗口，回调执行时主事件循环尚未开始。
+
+```kotlin
+application {
+    window("主窗口") { content { view { Text("编辑区") } } }
+    window("工具") {
+        size(300, 200)
+        activateOnShow = false
+        opacity(0.95f)
+        content { view { Text("工具面板") } }
+    }
+    onWindowsReady {
+        println(OpenWindows.Count)
+    }
+}
+```
+
+kWoW 在所有桌面平台上默认使用 WowUI.Gpu。在 `application` 块里调用 `gpu { MaxTextureCacheBytes = 32L * 1024 * 1024 }` 可配置纹理缓存，调用 `impeller()` 可切换到 Impeller。两种渲染器在 macOS 上都使用 Metal，详见[验证记录](verification.md)。
+
 `headless` 会挂载组件并运行首帧，测试结束或抛出异常时释放会话与应用。可以在测试块内使用 `Input` 派发事件，用 `RenderFrame(16.0)` 推进一帧，再从 `Arena` 读取节点。具体见 [Checks.kt](../tests/Checks.kt) 和 [CatalogChecks.kt](../tests/CatalogChecks.kt)。

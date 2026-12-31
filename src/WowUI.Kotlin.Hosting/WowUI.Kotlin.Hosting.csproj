@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />
     <PackageReference Include="WowUI.Desktop" Version="$(WowUIVersion)" />
+    <PackageReference Include="WowUI.Rendering.Impeller" Version="$(WowUIVersion)" />
   </ItemGroup>
 </Project>

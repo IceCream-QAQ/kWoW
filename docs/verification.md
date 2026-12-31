@@ -15,8 +15,10 @@
 
 ## 升级到 WowUI 0.2.1
 
+- **渲染器**　[上游 0.2.1](https://github.com/joesdu/wow-ui/blob/v0.2.1/CHANGELOG.md) 修复了 macOS 上 CoreText 在窄列测量中文时越界、缩放后字形错误和 Metal 截图读回的问题。kWoW 在所有桌面平台上默认注册 WowUI.Gpu，保留 `impeller()` 供应用选择。图鉴的中文控件标签恢复正常换行，网格测量会经过此前出错的代码路径。
 - **浮层**　kWoW 为控件指定当前窗口的浮层管理器，由 [Ant Design](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.AntDesign/Components/Basic/AntComponentBase.cs#L230-L265) 在打开浮层时读取根节点尺寸。回归测试将窗口从 1184 × 824 放大到 1240 × 872，再打开右侧抽屉。抽屉右边缘和高度均与新窗口一致。
 - **视口单位**　在同时使用动态样式的节点上，内联样式重算会把 `50vw` 解析为 0。kWoW 把依赖视口的宽高交给 `LayoutLength.FromCss`，在实际布局阶段求值。测试窗口由 480 调整为 600 逻辑像素后，面板宽度由 240 跟随变为 300。
+- **首帧和焦点**　单窗口应用默认开启 `DeferShow`，等首帧提交后再显示窗口。多窗口启动保留原有顺序，用 `activateOnShow` 控制次窗口是否获得焦点。
 
 ## 复现
 

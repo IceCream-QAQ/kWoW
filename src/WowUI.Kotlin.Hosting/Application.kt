@@ -1,11 +1,16 @@
 package wowui.kotlin.hosting
 
 import WowUI.Core.WowComponent
+import WowUI.Desktop.IWowUIWindowManager
 import WowUI.Desktop.WowUIDesktopApplication
 import WowUI.Desktop.WowUIDesktopApplicationBuilder
 import WowUI.Desktop.WowUIDesktopOptions
 import WowUI.Desktop.WowUIDesktopSession
 import WowUI.Desktop.WowUIWindowOpenOptions
+import WowUI.Rendering.Gpu.GpuHostingExtensions
+import WowUI.Rendering.Gpu.GpuRenderBackendOptions
+import WowUI.Rendering.Impeller.ImpellerHostingExtensions
+import WowUI.Rendering.Impeller.ImpellerRenderBackendOptions
 import wowui.kotlin.enableKotlinLayouts
 
 @DslMarker
@@ -15,6 +20,14 @@ annotation class AppDsl
 class WindowScope internal constructor(private val title: String) {
     private val edits = mutableListOf<WowUIDesktopOptions.() -> Unit>()
     private var factory: (() -> WowComponent)? = null
+
+    /** Secondary windows may be shown without taking focus from the main window. */
+    var activateOnShow = true
+
+    fun opacity(value: Float) {
+        require(value in 0f..1f) { "Window opacity must be between 0 and 1" }
+        options { Opacity = value }
+    }
 
     fun size(width: Int, height: Int) {
         require(width > 0 && height > 0) { "Window dimensions must be positive" }
@@ -54,10 +67,30 @@ class WindowScope internal constructor(private val title: String) {
 @AppDsl
 class ApplicationScope internal constructor(val builder: WowUIDesktopApplicationBuilder) {
     private val windows = mutableListOf<WindowScope>()
+    private val ready = mutableListOf<IWowUIWindowManager.() -> Unit>()
 
     init {
         // WowUI's stretching replaces all root inline styles on every viewport sync.
         builder.Window.StretchRootToWindow = false
+        // The Impeller NuGet targets can disable automatic default GPU registration.
+        gpu()
+    }
+
+    fun gpu(configure: (GpuRenderBackendOptions.() -> Unit)? = null) {
+        if (configure == null) {
+            GpuHostingExtensions.UseGpuRenderer<WowUIDesktopApplicationBuilder>(builder, null)
+        } else {
+            GpuHostingExtensions.UseGpuRenderer<WowUIDesktopApplicationBuilder>(builder) { it.configure() }
+        }
+    }
+
+    fun impeller(configure: ImpellerRenderBackendOptions.() -> Unit = {}) {
+        ImpellerHostingExtensions.UseImpeller<WowUIDesktopApplicationBuilder>(builder) { it.configure() }
+    }
+
+    /** Runs on the UI thread after the declared windows mount, before the main loop. */
+    fun onWindowsReady(action: IWowUIWindowManager.() -> Unit) {
+        ready.add(action)
     }
 
     fun window(title: String, configure: WindowScope.() -> Unit) {
@@ -69,6 +102,9 @@ class ApplicationScope internal constructor(val builder: WowUIDesktopApplication
     internal fun run(): Int {
         check(windows.isNotEmpty()) { "Missing main window" }
         val main = windows.first()
+        // WowUI defers Run<TRoot>() automatically. The custom Run callback opts in.
+        // Keep native focus ordering when additional windows open at startup.
+        if (windows.size == 1) builder.Window.DeferShow = true
         main.configure(builder.Window)
         val app = builder.Build()
         try {
@@ -78,10 +114,12 @@ class ApplicationScope internal constructor(val builder: WowUIDesktopApplication
                     session.Mount(main.create(), true)
                     for (window in windows.drop(1)) {
                         val options = WowUIWindowOpenOptions()
+                        options.ActivateOnShow = window.activateOnShow
                         options.ConfigureOptions = { window.configure(it) }
                         // Construct secondary views inside their own scheduler's scope.
                         app.Windows.OpenWindow({ _ -> window.create() }, options)
                     }
+                    for (action in ready) app.Windows.action()
                     session.Run()
                 }
             } finally {

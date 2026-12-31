@@ -187,6 +187,93 @@
           "Microsoft.Extensions.Configuration.Binder": "11.0.1"
         }
       },
+      "NImpeller": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "9IL/jnfQXbTajH7zFsJs8pTL3KmAu33g0P8doEIFH2kQnlHB5Iep4qGQ4VKDI0eKxacuPBX2zxTQ+rTdPFXeVQ==",
+        "dependencies": {
+          "NImpeller.Native": "[3.50.0.5]"
+        }
+      },
+      "NImpeller.Native": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "8av0B9QCvGlEB6x25V2qFZ+8rJHzystn8bcwctOQdRZ4sel7DpstYVmVDTvDWu9Z+qc0Npp7FAXVQJGi5oztZA==",
+        "dependencies": {
+          "NImpeller.Native.android-arm": "[3.50.0.5]",
+          "NImpeller.Native.android-arm64": "[3.50.0.5]",
+          "NImpeller.Native.android-x64": "[3.50.0.5]",
+          "NImpeller.Native.ios": "[3.50.0.5]",
+          "NImpeller.Native.linux-arm64": "[3.50.0.5]",
+          "NImpeller.Native.linux-x64": "[3.50.0.5]",
+          "NImpeller.Native.maccatalyst": "[3.50.0.5]",
+          "NImpeller.Native.osx-arm64": "[3.50.0.5]",
+          "NImpeller.Native.osx-x64": "[3.50.0.5]",
+          "NImpeller.Native.tvos": "[3.50.0.5]",
+          "NImpeller.Native.win-arm64": "[3.50.0.5]",
+          "NImpeller.Native.win-x64": "[3.50.0.5]"
+        }
+      },
+      "NImpeller.Native.android-arm": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "Euyv5zoT2Doz/Mohi6zRTEqTfPSkyxa3OiUSM4vhpIxQTcFmTCb/vzfQLFt0tu34EIr7slP+1wCFgzXmoOSHVA=="
+      },
+      "NImpeller.Native.android-arm64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "fVioF8iDcT420l/2HUmiXrFAXK/ftx6GfSOV7vNNpGi56NZKsewPyRxEXtTok+LGK4AcemeMpdGsbgybGxRMRQ=="
+      },
+      "NImpeller.Native.android-x64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "6Z3qzOa6LaxDezwpQsS9VlTXbYZ0XpuTyNmJRFwagCCimTJY8HBogv7atRsfieA1EOHJQS1a6xAMkFN9pXt5ig=="
+      },
+      "NImpeller.Native.ios": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "rLExNnGb7RdbABMjyuvyKKBe/qvg4O1jMZN3qUQZdn5YorTcf9pw6uviFYLr820CvNlhJK7oaVDAEFg2v8q+/A=="
+      },
+      "NImpeller.Native.linux-arm64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "9TeiYLaK+PLpyE3tbNsLT2G83DpryX50P2alm+qWPi8Rwt61Qthcp4NGQhxD1zmRUS2l2w9cdoJmwMe5cge0Aw=="
+      },
+      "NImpeller.Native.linux-x64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "73R8QxH77eDGFTVt0qhjOuOAhCylUYjdS5FXz0RBMDVvLJMoiQhgF54moiZA4lWoSRPEDZk9j3BPeg+93RGPHw=="
+      },
+      "NImpeller.Native.maccatalyst": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "fr/9YGFL23LcI9yUVij75FgBVKII2t9bBYcnZzkMg4fo8QtZKdexGeckUsVZMBTkVfxA93EXKgWM9nazvsxmvQ=="
+      },
+      "NImpeller.Native.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "xNc/pnoJO2IEn6NaGTU3CfslKNypqGUnotcbhFRAf/LQqZd3vCuEx+WO853SP5AKNSEoRp/kEaprIzOZSKVfzw=="
+      },
+      "NImpeller.Native.osx-x64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "x7Z1S3xVTVVMy6QzpFOdnMLZnoUKQK0Ax5mCt0KfqSh8mYR3XX7XBBsZv8KLiCqpdSam0bR0pkEOrde0T0jS+g=="
+      },
+      "NImpeller.Native.tvos": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "BovlCy43U/a6CzeMs6c4ohdyCekbOxKms9JRfdDt+zYS4sc47UBKieDKj7ehcY+AKks1BVqYZdwRLMA0YuaC9A=="
+      },
+      "NImpeller.Native.win-arm64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "zqZSy8hbUo6ohP7UCG2qbdfNoGdySBpg3zMEV87hInEfXsfl2Mla/EroallIV8BoxLz7Jg9q18+UkpTqgx0VLA=="
+      },
+      "NImpeller.Native.win-x64": {
+        "type": "Transitive",
+        "resolved": "3.50.0.5",
+        "contentHash": "7Q0hqv9RBGsQctE3TYj4E5eiKen33zDr3hE28XOU72dUF09iWvASQ38Zws9gP/ZlVjoTNmGsyiaH43czrLbrkA=="
+      },
       "Sdcb.SimdCodecs.Abstractions": {
         "type": "Transitive",
         "resolved": "2.1.0",
@@ -392,6 +479,16 @@
           "WowUI.Style": "0.2.1"
         }
       },
+      "WowUI.Rendering.Impeller": {
+        "type": "Transitive",
+        "resolved": "0.2.1",
+        "contentHash": "dckFkd0dlc9sFoSBpOd0lOlhFHj8TLyhjSPn+InUWML7nxRxxKq4yMFHc3Zb1+UewFWshNEZLif7ARzjAKHuFQ==",
+        "dependencies": {
+          "NImpeller": "3.50.0.5",
+          "WowUI.Hosting": "0.2.1",
+          "WowUI.Rendering.Abstractions": "0.2.1"
+        }
+      },
       "WowUI.Router": {
         "type": "Transitive",
         "resolved": "0.2.1",
@@ -428,6 +525,7 @@
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Desktop": "[0.2.1, 0.2.1]",
+          "WowUI.Rendering.Impeller": "[0.2.1, 0.2.1]",
           "evil-kt.kWoW": "[0.1.0-dev, )"
         }
       },

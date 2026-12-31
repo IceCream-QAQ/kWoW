@@ -2,6 +2,7 @@ package checks
 
 import WowUI.Controls.Ui
 import WowUI.Core.EventKind
+import WowUI.Desktop.HeadlessDesktopWindow
 import WowUI.Reactive.ReactiveScheduler
 import wowui.kotlin.*
 import wowui.kotlin.hosting.*
@@ -88,13 +89,28 @@ fun windowChecks() {
     var first: Probe? = null
     var second: Probe? = null
     check(application(arrayOf("--headless")) {
+        gpu { MaxTextureCacheBytes = 8L * 1024 * 1024 }
         window("First") {
             size(320, 240)
             content { Probe().also { first = it } }
         }
         window("Second") {
+            activateOnShow = false
+            opacity(0.8f)
+            options { check(Opacity == 0.8f) }
             size(360, 260)
             content { Probe().also { second = it } }
+        }
+        onWindowsReady {
+            val primary = checkNotNull(MainWindow)
+            val secondary = OpenWindows[1]
+            check(ActiveWindow === primary && !secondary.IsActive)
+            check(secondary.TryActivate() && ActiveWindow === secondary)
+            check(ActivationHistory[0] === secondary && !primary.IsActive)
+            check(primary.TryActivate() && ActiveWindow === primary)
+            val native = secondary.Window as HeadlessDesktopWindow
+            native.SupportsWindowOpacity = true
+            check(native.TrySetWindowOpacity(0.6f) && native.WindowOpacity == 0.6f)
         }
     } == 0)
     val main = checkNotNull(first)

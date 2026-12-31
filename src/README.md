@@ -43,6 +43,8 @@ fun main(args: Array<String>) {
 
 Run with `dotnet run` or use `dotnet run -- --headless` for a three-frame smoke test. When embedding in a custom host, call `arena.enableKotlinLayouts()` before mounting views that use grid, overlay stacks, scrolling, viewport units or extended layout properties.
 
+The desktop DSL defaults to WowUI.Gpu on all platforms, including macOS. Use `gpu { ... }` to configure it or `impeller { ... }` to select Impeller in the application block.
+
 For Ant Design, reference `evil-kt.kWoW.AntDesign`, import `wowui.kotlin.antdesign.*` and call `builder.antDesign()` inside `application`. This registers the native design system and connects overlays to the active window. Use `AntSlider(::level)` with a Float property delegated to `state`, or `AntProgress { level }` to track changes. The typed nodes expose `Configure`, `Bind`, `Ref` and slot APIs. The package includes a small CLR adapter for nullable date and time range callbacks.
 
 The core package supplies a build target for DotKt 0.9.44 that skips Kotlin metadata projection for Sdcb.SimdCodecs 2.1.0. The CLR compile and runtime dependencies remain intact.
