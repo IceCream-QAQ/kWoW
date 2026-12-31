@@ -65,6 +65,35 @@ EOF
     fi
 )
 readme_example WowUI.Shadcn csharp > "$work/native.cs"
+# Exercise the C# inheritance boundary in addition to the README happy path.
+cat >> "$work/native.cs" <<'EOF'
+
+var api = typeof(ShadComponent).Assembly;
+var controls = Array.FindAll(api.GetExportedTypes(),
+    t => !t.IsAbstract && t.IsSubclassOf(typeof(ShadComponent)));
+if (api.GetName().Name != "shadcn" || controls.Length != 78)
+    throw new InvalidOperationException("Native components must remain discoverable in shadcn.dll");
+
+var changes = 0;
+using var custom = new CustomCheck { CheckedChanged = _ => changes++ };
+for (var i = 1; i <= 2; i++) {
+    var root = custom.Mount(arena, NodeId.None);
+    custom.BeforeChange = (next, previous) => false;
+    arena.DispatchEvent(root, EventKind.Click);
+    if (changes != i - 1) throw new InvalidOperationException("Guard ignored");
+    custom.BeforeChange = null;
+    arena.DispatchEvent(root, EventKind.Click);
+    if (changes != i || custom.Checked != (i == 1) || custom.LastUpdate != custom.Checked)
+        throw new InvalidOperationException("C# callbacks or virtual dispatch failed after mounting");
+    custom.Unmount(arena);
+}
+
+sealed class CustomCheck : ShadCheckable
+{
+    public bool? LastUpdate { get; private set; }
+    protected override void UpdateCheck(ShadTheme theme) => LastUpdate = Checked;
+}
+EOF
 run_csharp_consumer native WowUI.Shadcn
 if grep -Eiq '"(DotKt\.[^"/]+|WowUI\.Kotlin(\.[^"/]+)?)/' "$work/native/obj/project.assets.json"; then
     echo "The native shadcn package must stay independent of Kotlin" >&2
