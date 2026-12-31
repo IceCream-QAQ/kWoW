@@ -20,7 +20,10 @@ cat > "$work/NuGet.Config" <<EOF
     <add key="cache" value="$cache" />
   </packageSources>
   <packageSourceMapping>
-    <packageSource key="local"><package pattern="evil-kt.kWoW*" /></packageSource>
+    <packageSource key="local">
+      <package pattern="evil-kt.kWoW*" />
+      <package pattern="evil-kt.shadcn*" />
+    </packageSource>
     <packageSource key="cache"><package pattern="*" /></packageSource>
   </packageSourceMapping>
 </configuration>
@@ -38,6 +41,7 @@ cat > "$work/consumer/Consumer.csproj" <<EOF
     <PackageReference Include="evil-kt.kWoW.Hosting" Version="[$version]" />
   </ItemGroup>
   <ItemGroup Condition="Exists('Catalog.kt')">
+    <PackageReference Include="evil-kt.shadcn.kwow" Version="[$version]" />
     <PackageReference Include="evil-kt.kWoW.AntDesign" Version="[$version]" />
     <PackageReference Include="evil-kt.kWoW.Icons" Version="[$version]" />
     <PackageReference Include="evil-kt.kWoW.Localization" Version="[$version]" />
@@ -58,3 +62,6 @@ cp -R samples/catalog "$work/consumer/"
 run_consumer catalog --renderer impeller --theme dark
 # Exercise the interop dependency from the NuGet package, away from project references.
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --engine=gpu --route=/dates --headless
+dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --dark --route=/themes --headless
+dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --route=/components/tables --headless
+dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --route=/components/overlays --headless

@@ -10,5 +10,6 @@
     <ProjectReference Include="../src/WowUI.Kotlin.AntDesign/WowUI.Kotlin.AntDesign.csproj" />
     <ProjectReference Include="../src/WowUI.Kotlin.Router/WowUI.Kotlin.Router.csproj" />
     <ProjectReference Include="../src/WowUI.Kotlin.Localization/WowUI.Kotlin.Localization.csproj" />
+    <ProjectReference Include="../src/shadcn.kwow/shadcn.kwow.csproj" />
   </ItemGroup>
 </Project>

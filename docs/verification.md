@@ -39,6 +39,10 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 ./scripts/run.sh catalog --dark --smoke-test 4 --screenshot artifacts/dark.bmp
 ./scripts/run.sh catalog --route=/choices --smoke-test 4 --screenshot artifacts/choices.bmp
 ./scripts/run.sh catalog --route=/navigation --smoke-test 4 --screenshot artifacts/navigation.bmp
+./scripts/run.sh shadcn --smoke-test 4 --screenshot artifacts/shadcn.bmp
+./scripts/run.sh shadcn --route=/themes --dark --smoke-test 4 --screenshot artifacts/shadcn-themes.bmp
+./scripts/run.sh shadcn --route=/components --smoke-test 4 --screenshot artifacts/shadcn-components.bmp
+./scripts/run.sh shadcn --route=/components/tables --dark --smoke-test 4 --screenshot artifacts/shadcn-tables.bmp
 ```
 
 以上命令使用 [WowUI 的渲染表面读取接口](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.Desktop/WowUIDesktopSession.cs#L883-L956)。后端须支持取帧，无窗口模式无法导出 BMP。请求截图会再渲染一帧，故指定 4 帧时本次实际显示了 5 帧。README 使用这些渲染帧转存的 PNG。

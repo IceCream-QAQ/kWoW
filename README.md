@@ -4,6 +4,18 @@
 
 kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`View` 定义组件，`ui` 组合原生节点，`state` 和 `computed` 分别使用 WowUI 的 `Signal` 和 `Computed`。界面与事件处理用 Kotlin 编写，[DotKt](https://github.com/tmyt/dotkt) 将它们编译为 .NET 程序集，WowUI 负责布局、输入和绘制。
 
+## shadcn
+
+78 组组件覆盖 [@icecreamqaq/shadcn 0.7.1 的组件目录](https://shadcn.icecreamqaq.com/components/)。每组都提供 [WowUI 原生控件](src/shadcn)和 [Kotlin DSL](src/shadcn.kwow)。运行 `./scripts/run.sh shadcn --route=/components` 打开 10 页交互图鉴。右上角可切换 8 种风格和 24 套配色，默认使用 **Nova + Neutral（中性灰）**。
+
+| [组件图鉴](samples/ShadcnGallery.kt) | 表格与图表 |
+| :--- | :--- |
+| ![shadcn 基础与排版组件图鉴](docs/gallery/shadcn-components.png) | ![深色模式下的柱状图、可排序表格与实时筛选](docs/gallery/shadcn-tables.png) |
+
+| [活动邀请](samples/ShadcnDemo.kt) | 风格与配色 |
+| :--- | :--- |
+| ![Nova 和中性灰的活动邀请编辑器](docs/gallery/shadcn.png) | ![深色模式下的 8 种风格和 24 套配色](docs/gallery/shadcn-themes.png) |
+
 ## Ant Design 控件图鉴
 
 [16 个交互页面](samples/catalog)覆盖 WowUI.AntDesign 0.2.1 中全部 **102 个公开、可实例化的控件类型**。在侧栏输入「日期范围」或 `AntRangePicker`，选择搜索结果，页面会展示控件和 Kotlin 调用示例。也可以从每页下方的控件列表查看用法。
@@ -26,6 +38,10 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 在项目根目录运行以下任一命令。脚本优先使用项目内的 `.tools/dotnet`，也支持已安装的 .NET SDK。
 
 ```sh
+./scripts/run.sh shadcn
+./scripts/run.sh shadcn --route=/components
+./scripts/run.sh shadcn --route=/components/tables --dark
+./scripts/run.sh shadcn --route=/themes --dark
 ./scripts/run.sh catalog
 ./scripts/run.sh catalog --dark
 ./scripts/run.sh catalog --renderer impeller --theme dark-compact
@@ -37,6 +53,8 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 | 示例 | 可以试试 |
 | --- | --- |
+| [shadcn 图鉴](samples/ShadcnGallery.kt) | 在 10 个页面中试用表单、筛选、菜单、日期、图表、通知、图像预览和问卷。 |
+| [活动邀请](samples/ShadcnDemo.kt) | 输入活动名称，切换邀请函预览，拖动人数上限滑块，尝试不同的 shadcn 风格和配色。 |
 | [控件图鉴](samples/catalog/Gallery.kt) | 把天气切换到「薄雾」体验背景模糊，拖动分隔条、校验表单、排序万行表格或打开浮层。图片解码和上传示例使用本地数据。 |
 | [计数器](samples/Counter.kt) | 加减、清零。数字变成负数时文字变红，父组件只构建一次。 |
 | [今日清单](samples/Todo.kt) | 在输入框里按回车添加任务。打开一行的删除确认，再反转顺序，确认框会跟着那条任务移动。 |
@@ -104,7 +122,7 @@ fun main(args: Array<String>) {
 ./scripts/verify.sh
 ```
 
-脚本以 Release 配置运行[交互测试](tests)、四个无窗口示例并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
+脚本以 Release 配置运行[交互测试](tests)、六个无窗口示例入口并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
 
 在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
 

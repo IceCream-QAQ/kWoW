@@ -206,6 +206,8 @@ kWoW 在所有桌面平台上默认使用 WowUI.Gpu。在 `application` 块里�
 
 ```sh
 ./scripts/run.sh catalog --renderer impeller --theme dark-compact --route=/table
+./scripts/run.sh shadcn --dark --route=/themes
+./scripts/run.sh shadcn --route=/components
 ```
 
 `headless` 会挂载组件并运行首帧，测试结束或抛出异常时释放会话与应用。可以在测试块内使用 `Input` 派发事件，用 `RenderFrame(16.0)` 推进一帧，再从 `Arena` 读取节点。具体见 [Checks.kt](../tests/Checks.kt) 和 [CatalogChecks.kt](../tests/CatalogChecks.kt)。

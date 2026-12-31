@@ -1,6 +1,7 @@
 package samples
 
 import samples.catalog.AntCatalog
+import shadcn.kwow.shadcn
 import wowui.kotlin.hosting.*
 
 // Consume the gallery switches before passing host options (FPS, smoke test, etc.) to WowUI.
@@ -65,6 +66,24 @@ fun main(args: Array<String>) {
                 minSize(440, 340)
                 content { Todo() }
             }
+            "shadcn" -> if (options.route?.startsWith("/components") == true) {
+                val gallery = ShadcnGallery(options.dark, options.route?.substringAfter("/components/", "") ?: "")
+                builder.shadcn { gallery.palette() }
+                window("kWoW · shadcn 组件图鉴") {
+                    size(1120, 800)
+                    minSize(1024, 680)
+                    content { gallery }
+                }
+            } else {
+                val picker = options.route == "/themes"
+                val demo = ShadcnDemo(options.dark, picker)
+                builder.shadcn { demo.palette() }
+                window("kWoW · shadcn") {
+                    size(980, if (picker) 896 else 584)
+                    minSize(880, 500)
+                    content { demo }
+                }
+            }
             "catalog" -> {
                 val route = options.route
                 val catalog = AntCatalog(route ?: "/studio", initialDark = options.dark, compact = options.compact)
@@ -85,7 +104,7 @@ fun main(args: Array<String>) {
                     content { catalog }
                 }
             }
-            else -> error("用法：Samples [counter|todo|catalog|postcard] [--renderer gpu|impeller] [--route=/studio] [--dark] [--headless]")
+            else -> error("用法：Samples [counter|todo|catalog|postcard|shadcn] [--renderer gpu|impeller] [--route=/studio] [--dark] [--headless]")
         }
     } == 0)
 }

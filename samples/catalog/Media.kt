@@ -9,7 +9,7 @@ import wowui.kotlin.antdesign.*
 import kotlin.math.abs
 
 // Produce offline BMP swatches for the real WowUI decoder, including the preview lightbox.
-private fun seascape(sky: Int, sea: Int, ridge: Int, sun: Int): String {
+fun seascape(sky: Int, sea: Int, ridge: Int, sun: Int): String {
     val image = MemoryStream()
     val writer = BinaryWriter(image)
     try {

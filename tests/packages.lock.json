@@ -553,6 +553,21 @@
           "evil-kt.kWoW": "[0.1.0-dev, )"
         }
       },
+      "evil-kt.shadcn": {
+        "type": "Project",
+        "dependencies": {
+          "WowUI.Hosting": "[0.2.1, 0.2.1]",
+          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
+        }
+      },
+      "evil-kt.shadcn.kwow": {
+        "type": "Project",
+        "dependencies": {
+          "DotKt.Stdlib": "[0.9.44, )",
+          "evil-kt.kWoW": "[0.1.0-dev, )",
+          "evil-kt.shadcn": "[0.1.0-dev, )"
+        }
+      },
       "samples": {
         "type": "Project",
         "dependencies": {
@@ -562,7 +577,8 @@
           "evil-kt.kWoW.Hosting": "[0.1.0-dev, )",
           "evil-kt.kWoW.Icons": "[0.1.0-dev, )",
           "evil-kt.kWoW.Localization": "[0.1.0-dev, )",
-          "evil-kt.kWoW.Router": "[0.1.0-dev, )"
+          "evil-kt.kWoW.Router": "[0.1.0-dev, )",
+          "evil-kt.shadcn.kwow": "[0.1.0-dev, )"
         }
       }
     }
