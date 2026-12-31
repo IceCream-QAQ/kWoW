@@ -1,6 +1,19 @@
 # 构建与验证范围
 
-[项目首页](../README.md) · [开发指南](guide.md)
+[项目首页](../README.md) · [NuGet 安装](nuget.md) · [开发指南](guide.md)
+
+## 公开包验证
+
+[`0.1.0-preview.1`](https://github.com/IceCream-QAQ/kWoW/tree/v0.1.0-preview.1) 的 8 个包已在 NuGet.org 公开列出。发布后，在仓库外分别建立 4 个 `net11.0` 项目，每个项目从独立的空包缓存和 HTTP 缓存开始，唯一包源为 NuGet.org。4 个项目都完成了 Release 编译和运行，0 警告、0 错误。
+
+| 项目 | 直接引用 | 运行结果 |
+| --- | --- | --- |
+| C# 原生组件 | `WowUI.Shadcn` | 挂载开关，两次点击后恢复初始值。没有 DotKt 依赖 |
+| C# 调用绑定 | `WowUI.Kotlin.Shadcn` | `ProgressScope.percent` 返回 `25`。DotKt 相关依赖只有 `DotKt.Stdlib` 0.9.44 |
+| Kotlin 最小应用 | Hosting、Shadcn 绑定 | 挂载 shadcn 按钮，点击后计数从 0 变为 1 |
+| Kotlin 组件测试 | Hosting、Shadcn 绑定、AntDesign、Icons、Localization、Router | 还原全部 8 个包，78 组 shadcn 和 102 组 Ant Design 均通过挂载检查，交互测试通过 |
+
+以上是发布后的无窗口验证。`./scripts/verify.sh --nuget-org` 用于发布前的本地包验证，只有第三方依赖从 NuGet.org 获取。复测公开包时请使用[独立项目示例](nuget.md)。
 
 ## 实现边界
 
