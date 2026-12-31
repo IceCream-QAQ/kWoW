@@ -1,0 +1,487 @@
+{
+  "Accordion": [
+    "type items renderLabel",
+    "",
+    "label content"
+  ],
+  "AccordionItem": [
+    "unmountOnHide",
+    "",
+    ""
+  ],
+  "AlertDialog": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Attachment": [
+    "state mediaVariant previewProps",
+    "",
+    ""
+  ],
+  "Avatar": [
+    "imageProps",
+    "",
+    ""
+  ],
+  "BreadcrumbItem": [
+    "",
+    "",
+    "label default"
+  ],
+  "Bubble": [
+    "variant reactionsAlign",
+    "",
+    ""
+  ],
+  "ButtonGroup": [
+    "",
+    "",
+    "separator"
+  ],
+  "Button": [
+    "loading",
+    "",
+    ""
+  ],
+  "Calendar": [
+    "layout",
+    "",
+    "calendar-heading"
+  ],
+  "Carousel": [
+    "opts",
+    "",
+    ""
+  ],
+  "ChartContainer": [
+    "legendProps config",
+    "",
+    ""
+  ],
+  "ChartCrosshair": [
+    "x y color tooltip template snapMode getCircles id colorKeys data",
+    "",
+    ""
+  ],
+  "ChartTooltip": [
+    "triggers data",
+    "",
+    ""
+  ],
+  "ChartTooltipContent": [
+    "nameKey labelKey payload config color x",
+    "",
+    "default item"
+  ],
+  "CheckboxGroup": [
+    "type",
+    "",
+    ""
+  ],
+  "CheckboxButton": [
+    "trueValue falseValue parent modelValue defaultValue",
+    "update:modelValue",
+    ""
+  ],
+  "Checkbox": [
+    "value parent",
+    "",
+    ""
+  ],
+  "CodeBlock": [
+    "lines variant",
+    "",
+    "line token"
+  ],
+  "CodeBlockCopyButton": [
+    "value type",
+    "",
+    "default"
+  ],
+  "CodeBlockLine": [
+    "variant",
+    "",
+    ""
+  ],
+  "CodeBlockToken": [
+    "token",
+    "",
+    ""
+  ],
+  "Collapsible": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Combobox": [
+    "resetSearchTermOnBlur by renderValue title aria-describedby aria-errormessage aria-invalid aria-label aria-labelledby resetModelValueOnClear",
+    "focus blur",
+    "value"
+  ],
+  "OptionGroup": [
+    "",
+    "",
+    "label"
+  ],
+  "Command": [
+    "orientation selectionBehavior by keepFocusOnValueChange",
+    "invalid entryFocus leave",
+    ""
+  ],
+  "CommandDialog": [
+    "defaultOpen unmountOnHide defaultSearch ariaLabel autoFocus renderOption defaultValue multiple max orientation disabled selectionBehavior highlightOnHover loop by keepFocusOnValueChange",
+    "invalid highlight update:search entryFocus leave",
+    "option empty"
+  ],
+  "CommandGroup": [
+    "heading separator disabled",
+    "",
+    "label"
+  ],
+  "CommandItem": [
+    "",
+    "select",
+    "shortcut"
+  ],
+  "ConfigProvider": [
+    "translations",
+    "",
+    ""
+  ],
+  "ContextMenu": [
+    "contentProps renderLabel",
+    "",
+    "default"
+  ],
+  "MenuGroup": [
+    "value type modelValue defaultValue disabled",
+    "update:modelValue",
+    "label"
+  ],
+  "MenuItem": [
+    "content type checked defaultChecked href variant active",
+    "select update:checked",
+    "shortcut content children"
+  ],
+  "SubMenu": [
+    "content disabled open defaultOpen",
+    "update:open",
+    "label content"
+  ],
+  "DataTable": [
+    "stickyHeader",
+    "",
+    "default overflow"
+  ],
+  "TableColumn": [
+    "prop children fixed showOverflowTooltip",
+    "",
+    "overflow columns"
+  ],
+  "DateRangePicker": [
+    "defaultValue",
+    "",
+    "shortcut"
+  ],
+  "Dialog": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Drawer": [
+    "snapPoints contentProps",
+    "",
+    ""
+  ],
+  "DropdownMenu": [
+    "contentProps renderLabel",
+    "",
+    "default"
+  ],
+  "Empty": [
+    "mediaVariant",
+    "",
+    ""
+  ],
+  "FieldSet": [
+    "labelWidth orientation",
+    "",
+    "legend"
+  ],
+  "Form": [
+    "defaultValue validationSchema keepValues",
+    "update:modelValue",
+    ""
+  ],
+  "FormField": [
+    "modelValue defaultValue rules uncheckedValue validateOnModelUpdate keepValue",
+    "update:modelValue",
+    ""
+  ],
+  "FormFieldArray": [
+    "name",
+    "",
+    ""
+  ],
+  "HoverCard": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "ImageViewer": [
+    "defaultImages",
+    "",
+    "thumbnail"
+  ],
+  "InputOtp": [
+    "textAlign containerClass height size type value width",
+    "",
+    "separator cell"
+  ],
+  "Input": [
+    "size type value height width",
+    "",
+    "control"
+  ],
+  "Item": [
+    "variant size mediaVariant",
+    "",
+    ""
+  ],
+  "Marker": [
+    "variant",
+    "",
+    ""
+  ],
+  "Menu": [
+    "options",
+    "",
+    ""
+  ],
+  "Menubar": [
+    "modelValue unmountOnHide options renderLabel",
+    "select update:modelValue",
+    "label"
+  ],
+  "MessageScroller": [
+    "scrollPreviousItemPeek viewportProps contentProps",
+    "",
+    ""
+  ],
+  "MessageScrollerButton": [
+    "direction behavior",
+    "",
+    "default"
+  ],
+  "MessageScrollerItem": [
+    "scrollAnchor",
+    "",
+    ""
+  ],
+  "MessageScrollerProvider": [
+    "autoScroll defaultScrollPosition scrollPosition scrollEdgeThreshold scrollPreviousItemPeek scrollMargin",
+    "update:scrollPosition",
+    "default"
+  ],
+  "Message": [
+    "align",
+    "",
+    ""
+  ],
+  "NavigationMenu": [
+    "viewport",
+    "",
+    "content"
+  ],
+  "NumberField": [
+    "formatOptions inputProps",
+    "",
+    ""
+  ],
+  "Pagination": [
+    "",
+    "",
+    "page ellipsis"
+  ],
+  "PinInput": [
+    "type",
+    "",
+    "separator cell"
+  ],
+  "Popover": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Popconfirm": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Progress": [
+    "status",
+    "",
+    "default"
+  ],
+  "Questionnaire": [
+    "items shortcuts",
+    "",
+    "title description input choice"
+  ],
+  "QuestionnaireChoice": [
+    "value",
+    "",
+    "default"
+  ],
+  "QuestionnaireInput": [
+    "type",
+    "",
+    ""
+  ],
+  "QuestionnaireItem": [
+    "label choices inputProps invalid multiple skipped",
+    "update:status",
+    "label error input choice"
+  ],
+  "RadioButton": [
+    "",
+    "select",
+    ""
+  ],
+  "RangeCalendar": [
+    "preventDeselect",
+    "",
+    "calendar-heading"
+  ],
+  "ResizablePanelGroup": [
+    "storage handleProps layout defaultLayout",
+    "",
+    "default"
+  ],
+  "ResizableHandle": [
+    "hitAreaMargins tabindex",
+    "",
+    ""
+  ],
+  "ResizablePanel": [
+    "order sizeUnit",
+    "collapse expand",
+    ""
+  ],
+  "Select": [
+    "nullableValue by renderValue title aria-describedby aria-errormessage aria-invalid aria-label aria-labelledby contentProps",
+    "focus blur",
+    "value"
+  ],
+  "Sheet": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "Sidebar": [
+    "side variant",
+    "",
+    "content"
+  ],
+  "SidebarGroup": [
+    "",
+    "",
+    "label content"
+  ],
+  "SidebarMenuItem": [
+    "option tooltip icon",
+    "select",
+    "tooltip icon label default action children"
+  ],
+  "SidebarProvider": [
+    "defaultOpen",
+    "",
+    ""
+  ],
+  "SidebarTrigger": [
+    "type value",
+    "",
+    ""
+  ],
+  "Slider": [
+    "thumbAlignment",
+    "",
+    ""
+  ],
+  "Toaster": [
+    "theme position closeButtonPosition toastOptions swipeDirections icons containerAriaLabel",
+    "",
+    ""
+  ],
+  "Stepper": [
+    "items",
+    "",
+    "title"
+  ],
+  "StepperItem": [
+    "",
+    "",
+    "default"
+  ],
+  "Switch": [
+    "value beforeChange",
+    "",
+    ""
+  ],
+  "Table": [
+    "stickyHeader",
+    "",
+    "default overflow"
+  ],
+  "TagsInput": [
+    "addOnTab inputProps",
+    "",
+    ""
+  ],
+  "Textarea": [
+    "value cols autosize",
+    "",
+    "control"
+  ],
+  "Toast": [
+    "variant forceMount type toast",
+    "",
+    ""
+  ],
+  "ToastToaster": [
+    "label swipeDirection limit toastManager",
+    "",
+    "default"
+  ],
+  "ToggleGroup": [
+    "type",
+    "",
+    ""
+  ],
+  "ToggleGroupItem": [
+    "variant size",
+    "",
+    ""
+  ],
+  "Tooltip": [
+    "contentProps",
+    "",
+    ""
+  ],
+  "TraceLine": [
+    "open status",
+    "",
+    "title description"
+  ],
+  "Upload": [
+    "accept",
+    "",
+    ""
+  ],
+  "Watermark": [
+    "tileWidth tileHeight",
+    "",
+    ""
+  ]
+}

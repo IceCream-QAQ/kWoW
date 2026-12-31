@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shadcn · Vue 与 WowUI</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#171717;--line:#e4e4e7;--muted:#68686e;--wash:#f6f6f7;--tag:#eee;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root.dark{color-scheme:dark;--bg:#121214;--ink:#f6f6f6;--line:#343436;--muted:#a5a5aa;--wash:#1d1d20;--tag:#2a2a2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+h1,h2,h3,p{margin:0}h2{font-size:26px;letter-spacing:-.7px}h3{font-size:15px}
+button,input,select{color:inherit;background:var(--bg);font:inherit;cursor:pointer;padding:6px 11px;border-radius:8px;border:1px solid var(--line)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:hover{border-color:var(--muted)}
+input[type=search]{width:100%;cursor:text}input[type=range]{padding:0;accent-color:var(--ink);width:180px}
+a{color:inherit}aside{height:100vh;position:sticky;top:0;border-right:1px solid var(--line);padding:20px 14px 0;display:flex;flex-direction:column;gap:10px;background:var(--wash)}
+#menu{overflow:auto;padding-bottom:20px}#menu button{display:flex;width:100%;justify-content:space-between;align-items:center;border:none;font-size:13px;background:transparent;min-height:35px}
+#menu button[aria-pressed=true],#menu button:hover{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #8882}
+#menu button[aria-pressed=true]{font-weight:650}#menu small{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:400}
+#app{display:grid;grid-template-columns:245px 1fr}main{padding:26px clamp(18px,3vw,46px) 56px;max-width:1660px;min-width:0}
+.row,.head,.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.head{justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.tools{margin:20px 0 12px;justify-content:space-between}.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}
+.s{color:var(--muted);font-size:13px}#stage{display:grid;gap:10px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+figcaption{padding:10px 12px;background:var(--wash);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:600}
+figcaption small{font-weight:400;color:var(--muted)}figure img,figure canvas{display:block;width:100%;height:auto}
+.frame{position:relative}.frame img+img{position:absolute;inset:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 0}strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.note{background:var(--wash);padding:13px 16px;border-radius:8px;margin-top:14px}
+section{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}details{margin:14px 0}
+summary{font-weight:600;cursor:pointer}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}th{font-size:12px;color:var(--muted)}code{display:inline-block;max-width:100%;font:12px/1.65 ui-monospace,Menlo,monospace;background:var(--tag);padding:1px 6px;border-radius:5px;margin:2px;overflow-wrap:anywhere}
+[hidden]{display:none!important}#count{font-size:12px}#src{font-size:13px}
+@media(max-width:1000px){#app{grid-template-columns:205px 1fr}#menu button{padding:4px}#stage{grid-template-columns:1fr}aside{padding-inline:10px}}
+@media(max-width:720px){#app{display:block}aside{height:auto;position:static;padding:12px;border-bottom:1px solid var(--line)}#menu{display:flex;overflow:auto;gap:4px;padding:0}#menu button{white-space:nowrap;width:auto;gap:8px;padding:6px 8px}main{padding:18px 14px}.s{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside><div class="brand">shadcn <span class="s">/ kWoW</span></div>
+<input type="search" id="search" placeholder="查组件、属性、事件或插槽" aria-label="搜索">
+<select id="scope" aria-label="复核范围"><option value="all">全部 API</option><option value="specific">341 项组件专属差异</option><option value="partial">其中仍部分支持</option></select>
+<select id="sort" aria-label="排序"><option value="name">按组件名</option><option value="diff">按复测差异</option><option value="improvement">按改善幅度</option></select>
+<span class="s" id="count"></span><nav id="menu"></nav></aside>
+<main>
+<div class="head"><div><div class="s">Vue 0.7.1　/　WowUI 0.2.1　·　Nova　·　Neutral</div><h2 id="name"></h2></div>
+<div class="row"><button id="light">浅色</button><button id="dark">深色</button><a target="_blank" rel="noopener" id="src">Vue 文档 ↗</a></div></div>
+<div class="tools"><div class="row" id="modes"><button data-mode="side">并排</button><button data-mode="three">修复前后</button><button data-mode="mix">叠图</button><button data-mode="diff">差异图</button></div>
+<span class="s">480 × 420　/　2× 取帧</span></div>
+<div id="stage"></div>
+<label id="alphaBox" class="row" hidden>Vue <input type="range" id="alpha" min="0" max="100" value="50"> WowUI</label>
+<p id="note" class="note"></p>
+<div class="stats" id="stats"></div>
+<p class="s">每像素 RGB 三通道绝对差的平均值，范围 0–255。整帧计算，不缩放或自动对齐。单通道相差超过 16 记为差异像素。字体、光标、动画、留白和焦点会影响数值。低数值不能证明功能或局部渲染一致。</p>
+<section><div class="head"><h3>成员核对</h3><select id="filter" aria-label="按映射状态筛选"><option value="">所有状态</option></select></div>
+<div id="members"></div>
+<p class="s">映射包括原生属性、Kotlin 参数、组合控件和命名插槽。部分表示能力或参数类型仍有差异，平台差异表示依赖 DOM、Vue 或其他运行时，待补表示暂无实现。按文档和源码核对，每组截图只覆盖一个静态状态。</p></section>
+</main></div>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+if(data.old==null)$("sort").querySelector('[value="improvement"]').remove()
+let current=data.list.find(x=>x.name===location.hash.slice(1))||data.list.find(x=>x.name==="ImageViewer"), theme="light", mode=data.old==null?"side":"three"
+const info=o=>o[theme]
+const src=(item,version)=>"data:image/png;base64,"+data.images[version+"-"+theme+"-"+item.name]
+function mark(node,b){node.setAttribute("aria-pressed",String(b))}
+function el(tag,text){const n=document.createElement(tag); if(text!==undefined)n.textContent=text;return n}
+const isMember = row => {
+ const scope=$("scope").value
+ return scope==="all" || row.specific && (scope==="specific" || row.state===1)
+}
+const specific = new Map()
+for(const item of data.list)for(const p of item.parts)for(const r of p.rows)if(r.specific)specific.set([r.part,r.kind,r.key].join("/"),r)
+$("scope").options[2].textContent="其中仍部分支持 · "+[...specific.values()].filter(r=>r.state===1).length+" 项"
+function menu(){
+ const q=$("search").value.trim().toLowerCase()
+ let subset=data.list.filter(o=>{
+    const group=o.name.toLowerCase().includes(q)||o.slug.includes(q)
+    return o.parts.some(p=>p.rows.some(r=>isMember(r)&&(group||p.name.toLowerCase().includes(q)||r.key.toLowerCase().includes(q))))
+ })
+ if($("sort").value==="diff") subset.sort((a,b)=>info(b).mae-info(a).mae)
+ if($("sort").value==="improvement") subset.sort((a,b)=>(info(b).before-info(b).mae)-(info(a).before-info(a).mae))
+ $("menu").replaceChildren()
+ $("count").textContent=subset.length+" / "+data.list.length+" 组　·　右侧为通道差"
+ for(const item of subset){
+  const n=el("button",item.name)
+  n.append(el("small",info(item).mae.toFixed(2)))
+  mark(n,current===item)
+  n.onclick=()=>{current=item;location.hash=item.name;render();menu();window.scrollTo(0,0)}
+  $("menu").append(n)
+ }
+ return subset
+}
+function members(){
+ $("members").replaceChildren()
+ for(const part of current.parts){
+   const d=el("details"),table=el("table"),head=el("tr")
+   d.open=true
+   const shown=part.rows.filter(r=>isMember(r)&&($("filter").value===""||r.state===+$("filter").value))
+   d.append(el("summary",part.name+"　·　"+shown.length+" 项"))
+   const note=el("p",part.note||"");note.className="s";if(note.textContent)d.append(note)
+   for(const item of ["类型","状态","Vue 成员"])head.append(el("th",item))
+   table.append(head)
+   for(const kind of ["属性","事件","插槽"])data.states.forEach((state,i)=>{
+    if($("filter").value!==""&&+$("filter").value!==i)return
+    const list=shown.filter(r=>r.kind===kind&&r.state===i)
+    if(!list.length)return
+    const tr=el("tr"),td=el("td")
+    tr.append(el("td",kind),el("td",state))
+    for(const r of list){const c=el("code",r.key+(r.api?" → "+r.api:""));td.append(c)}
+    tr.append(td);table.append(tr)
+   })
+   if(table.rows.length>1){d.append(table);$("members").append(d)}
+ }
+ if(!$("members").childElementCount)$("members").append(el("p","当前组没有符合筛选条件的成员。"))
+}
+function render(){
+ const item=current, s=info(item)
+ $("name").textContent=item.name
+ $("src").href="https://shadcn.icecreamqaq.com/components/"+item.slug+".html#signatures"
+ document.documentElement.classList.toggle("dark",theme==="dark")
+ mark($("light"),theme==="light");mark($("dark"),theme==="dark")
+ for(const b of $("modes").children){mark(b,mode===b.dataset.mode);b.hidden=b.dataset.mode==="three"&&data.old==null}
+ $("note").hidden=!item.note;$("note").textContent=item.note
+ $("alphaBox").hidden=mode!=="mix"
+ const stage=$("stage")
+ stage.replaceChildren()
+ function pic(version,label,stat){
+   const figure=el("figure"),caption=el("figcaption",label),frame=el("div"),img=el("img")
+   if(stat!=null)caption.append(el("small","差值 "+stat.toFixed(2)))
+   frame.className="frame";img.alt=item.name+" "+label;img.src=src(item,version)
+   frame.append(img);figure.append(caption,frame);stage.append(figure);return frame
+ }
+ const original=pic("vue","Vue")
+ if(mode==="three")pic("before","WowUI · 初版",s.before)
+ const native=pic("wow","WowUI · 复测",s.mae)
+ if(mode==="mix"){
+    const top=native.firstChild;top.style.opacity=+$("alpha").value/100
+    original.append(top);native.parentElement.remove()
+    original.parentElement.firstChild.textContent="Vue / WowUI"
+    $("alpha").oninput=()=>top.style.opacity=+$("alpha").value/100
+ }
+ if(mode==="diff"){
+    const frame=el("figure"),canvas=el("canvas"),imgs=[original.firstChild,native.firstChild]
+    frame.append(el("figcaption","各通道绝对差 × 3"),canvas);stage.append(frame)
+    Promise.all(imgs.map(im=>im.decode())).then(()=>{
+      canvas.width=960;canvas.height=840
+      const ctx=canvas.getContext("2d",{willReadFrequently:true})
+      const [a,b]=imgs.map(im=>{ctx.drawImage(im,0,0);return ctx.getImageData(0,0,960,840)})
+      for(let p=0;p<a.data.length;p++)if(p%4!==3)a.data[p]=3*Math.abs(a.data[p]-b.data[p])
+      ctx.putImageData(a,0,0)
+    })
+ }
+ stage.style.setProperty("--n",stage.children.length)
+ $("stats").replaceChildren()
+ for(const [label,value] of [["本组平均通道差",s.mae.toFixed(2)],["本组差异像素",(100*s.changed/(960*840)).toFixed(2)+"%"],["全部 156 对平均值",data.now.toFixed(2)]]){
+    const group=el("div"),caption=el("div",label);caption.className="s";group.append(caption,el("strong",value));$("stats").append(group)
+ }
+ members()
+}
+$("light").onclick=()=>{theme="light";menu();render()}
+$("dark").onclick=()=>{theme="dark";menu();render()}
+$("scope").onchange=()=>{
+ $("filter").value=""
+ const subset=menu()
+ if(subset.length&&!subset.includes(current)){
+   current=subset[0]
+   location.hash=current.name
+   menu()
+ }
+ render()
+}
+$("search").oninput=menu;$("sort").onchange=menu;$("filter").onchange=members
+data.states.forEach((s,i)=>$("filter").add(new Option(s,String(i))))
+for(const b of $("modes").children)b.onclick=()=>{mode=b.dataset.mode;render()}
+window.onhashchange=()=>{current=data.list.find(x=>x.name===location.hash.slice(1))||current;menu();render()}
+menu();render()
+</script>
+</body></html>

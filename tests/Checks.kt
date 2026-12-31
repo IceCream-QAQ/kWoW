@@ -95,13 +95,18 @@ private fun todo() {
 }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "--capture-shadcn") {
+        require(args.size >= 2) { "Usage: Tests --capture-shadcn <directory> [component ...]" }
+        captureShadcn(args[1], args.drop(2))
+        return
+    }
     if (args.firstOrNull() == "--desktop") {
         require(args.size == 1 || (args.size == 3 && args[1] == "--renderer"))
         desktopGalleryChecks(args.getOrNull(2))
         desktopShadcnChecks(args.getOrNull(2))
         return
     }
-    require(args.isEmpty()) { "Usage: Tests [--desktop [--renderer gpu|impeller]]" }
+    require(args.isEmpty()) { "Usage: Tests [--desktop [--renderer gpu|impeller] | --capture-shadcn <directory> [component ...]]" }
     counter()
     todo()
     componentChecks()

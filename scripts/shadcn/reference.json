@@ -1,0 +1,948 @@
+{
+  "version": "0.7.1",
+  "revision": "f0cb775a3ff015b99cb54c2c67284a5365bcd731",
+  "groups": {
+    "accordion": [
+      "Accordion",
+      "AccordionItem"
+    ],
+    "alert-dialog": [
+      "AlertDialog",
+      "DialogProvider"
+    ],
+    "alert": [
+      "Alert"
+    ],
+    "aspect-ratio": [
+      "AspectRatio"
+    ],
+    "attachment": [
+      "Attachment",
+      "AttachmentGroup"
+    ],
+    "avatar": [
+      "Avatar"
+    ],
+    "badge": [
+      "Badge"
+    ],
+    "breadcrumb": [
+      "Breadcrumb",
+      "BreadcrumbItem"
+    ],
+    "bubble": [
+      "Bubble"
+    ],
+    "button-group": [
+      "ButtonGroup"
+    ],
+    "button": [
+      "Button"
+    ],
+    "calendar": [
+      "Calendar"
+    ],
+    "card": [
+      "Card"
+    ],
+    "carousel": [
+      "Carousel",
+      "CarouselItem"
+    ],
+    "chart": [
+      "ChartContainer",
+      "ChartCrosshair",
+      "ChartTooltip",
+      "ChartTooltipContent"
+    ],
+    "checkbox-group": [
+      "CheckboxGroup",
+      "CheckboxButton"
+    ],
+    "checkbox": [
+      "Checkbox",
+      "CheckboxButton",
+      "CheckboxGroup"
+    ],
+    "code-block": [
+      "CodeBlock",
+      "CodeBlockCopyButton",
+      "CodeBlockLine",
+      "CodeBlockToken"
+    ],
+    "collapsible": [
+      "Collapsible"
+    ],
+    "combobox": [
+      "Combobox",
+      "Option",
+      "OptionGroup"
+    ],
+    "command": [
+      "Command",
+      "CommandDialog",
+      "CommandGroup",
+      "CommandItem"
+    ],
+    "config-provider": [
+      "ConfigProvider"
+    ],
+    "context-menu": [
+      "ContextMenu",
+      "MenuGroup",
+      "MenuItem",
+      "SubMenu"
+    ],
+    "data-table": [
+      "DataTable",
+      "TableColumn"
+    ],
+    "date-picker": [
+      "DatePicker",
+      "DateRangePicker"
+    ],
+    "dialog": [
+      "Dialog"
+    ],
+    "drawer": [
+      "Drawer"
+    ],
+    "dropdown-menu": [
+      "DropdownMenu",
+      "MenuGroup",
+      "MenuItem",
+      "SubMenu"
+    ],
+    "empty": [
+      "Empty"
+    ],
+    "field": [
+      "Field",
+      "FieldSet"
+    ],
+    "form": [
+      "Form",
+      "FormField",
+      "FormFieldArray"
+    ],
+    "hover-card": [
+      "HoverCard"
+    ],
+    "image-viewer": [
+      "ImageViewer"
+    ],
+    "input-otp": [
+      "InputOtp"
+    ],
+    "input": [
+      "Input"
+    ],
+    "item": [
+      "Item",
+      "ItemGroup"
+    ],
+    "kbd": [
+      "Kbd"
+    ],
+    "label": [
+      "Label"
+    ],
+    "marker": [
+      "Marker"
+    ],
+    "menu": [
+      "Menu",
+      "MenuGroup",
+      "MenuItem",
+      "SubMenu"
+    ],
+    "menubar": [
+      "Menubar",
+      "MenuGroup",
+      "MenuItem",
+      "SubMenu"
+    ],
+    "message-scroller": [
+      "MessageScroller",
+      "MessageScrollerButton",
+      "MessageScrollerItem",
+      "MessageScrollerProvider"
+    ],
+    "message": [
+      "Message"
+    ],
+    "native-select": [
+      "NativeSelect"
+    ],
+    "navigation-menu": [
+      "NavigationMenu",
+      "MenuItem",
+      "SubMenu"
+    ],
+    "number-field": [
+      "NumberField"
+    ],
+    "pagination": [
+      "Pagination"
+    ],
+    "pin-input": [
+      "PinInput"
+    ],
+    "popover": [
+      "Popover",
+      "Popconfirm"
+    ],
+    "progress": [
+      "Progress"
+    ],
+    "questionnaire": [
+      "Questionnaire",
+      "QuestionnaireChoice",
+      "QuestionnaireInput",
+      "QuestionnaireItem"
+    ],
+    "radio-group": [
+      "RadioGroup",
+      "RadioButton",
+      "RadioGroupItem"
+    ],
+    "range-calendar": [
+      "RangeCalendar"
+    ],
+    "resizable": [
+      "ResizablePanelGroup",
+      "ResizableHandle",
+      "ResizablePanel"
+    ],
+    "scroll-area": [
+      "ScrollArea"
+    ],
+    "select": [
+      "Select",
+      "Option",
+      "OptionGroup"
+    ],
+    "separator": [
+      "Separator"
+    ],
+    "sheet": [
+      "Sheet"
+    ],
+    "sidebar": [
+      "Sidebar",
+      "SidebarGroup",
+      "SidebarInset",
+      "SidebarMenuItem",
+      "SidebarProvider",
+      "SidebarTrigger"
+    ],
+    "skeleton": [
+      "Skeleton"
+    ],
+    "slider": [
+      "Slider"
+    ],
+    "sonner": [
+      "Toaster"
+    ],
+    "spinner": [
+      "Spinner",
+      "LoadingMask"
+    ],
+    "stepper": [
+      "Stepper",
+      "StepperItem"
+    ],
+    "switch": [
+      "Switch"
+    ],
+    "table": [
+      "Table",
+      "TableColumn"
+    ],
+    "tabs": [
+      "Tabs",
+      "TabPane"
+    ],
+    "tags-input": [
+      "TagsInput"
+    ],
+    "textarea": [
+      "Textarea"
+    ],
+    "toast": [
+      "Toast",
+      "ToastToaster"
+    ],
+    "toggle-group": [
+      "ToggleGroup",
+      "ToggleGroupItem"
+    ],
+    "toggle": [
+      "Toggle"
+    ],
+    "tooltip": [
+      "Tooltip",
+      "TooltipProvider"
+    ],
+    "tour": [
+      "Tour",
+      "TourStep"
+    ],
+    "trace": [
+      "Trace",
+      "TraceLine"
+    ],
+    "typography": [
+      "Typography"
+    ],
+    "upload": [
+      "Upload"
+    ],
+    "watermark": [
+      "Watermark"
+    ]
+  },
+  "parts": {
+    "Accordion": [
+      "collapsible disabled dir orientation unmountOnHide asChild as type modelValue defaultValue items renderLabel",
+      "update:modelValue",
+      "default label content"
+    ],
+    "AccordionItem": [
+      "disabled value asChild as unmountOnHide label content forceMount class",
+      "",
+      "label icon content default"
+    ],
+    "AlertDialog": [
+      "open defaultOpen unmountOnHide locale content title description footer contentProps confirmLabel cancelLabel showCancel",
+      "cancel confirm update:open",
+      "trigger title description content default footer cancel-label confirm-label"
+    ],
+    "DialogProvider": [
+      "locale service",
+      "",
+      "default"
+    ],
+    "Alert": [
+      "locale title description icon class variant closable closeLabel visible defaultVisible",
+      "close update:visible",
+      "icon title description default"
+    ],
+    "AspectRatio": [
+      "ratio asChild as",
+      "",
+      "default"
+    ],
+    "Attachment": [
+      "size orientation state title description media mediaVariant actions previewable previewProps class locale",
+      "preview",
+      "media title description default actions"
+    ],
+    "AttachmentGroup": [
+      "locale class",
+      "",
+      "default"
+    ],
+    "Avatar": [
+      "src alt imageProps delayMs fallback class",
+      "loadingStatusChange",
+      "fallback default"
+    ],
+    "Badge": [
+      "asChild as variant class",
+      "",
+      "default"
+    ],
+    "Breadcrumb": [
+      "locale items renderLabel class",
+      "",
+      "default label separator"
+    ],
+    "BreadcrumbItem": [
+      "asChild as href current disabled ellipsis label class",
+      "",
+      "label default"
+    ],
+    "Bubble": [
+      "variant align class reactions reactionsSide reactionsAlign asChild as",
+      "",
+      "default reactions"
+    ],
+    "ButtonGroup": [
+      "class separated orientation",
+      "",
+      "separator default"
+    ],
+    "Button": [
+      "variant size loading disabled class asChild as autofocus form formaction formenctype formmethod formnovalidate formtarget name type value innerHTML style accesskey contenteditable contextmenu dir draggable enterkeyhint enterKeyHint hidden id inert lang placeholder spellcheck tabindex title translate radiogroup role about datatype inlist prefix property resource typeof vocab autocapitalize autocorrect autosave color itemprop itemscope itemtype itemid itemref results security unselectable inputmode is exportparts part aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-checked aria-colcount aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext",
+      "copy cut paste compositionend compositionstart compositionupdate drag dragend dragenter dragexit dragleave dragover dragstart drop focus focusin focusout blur change beforeinput formdata input reset submit invalid fullscreenchange fullscreenerror load error keydown keypress keyup dblclick mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup abort canplay canplaythrough durationchange emptied encrypted ended loadeddata loadedmetadata loadstart pause play playing progress ratechange seeked seeking stalled suspend timeupdate volumechange waiting select scroll scrollend touchcancel touchend touchmove touchstart auxclick click contextmenu gotpointercapture lostpointercapture pointerdown pointermove pointerup pointercancel pointerenter pointerleave pointerover pointerout beforetoggle toggle wheel animationcancel animationstart animationend animationiteration securitypolicyviolation transitioncancel transitionend transitionrun transitionstart",
+      "default"
+    ],
+    "Calendar": [
+      "disabled asChild as dir placeholder modelValue defaultValue multiple readonly defaultPlaceholder pagedNavigation preventDeselect weekStartsOn weekdayFormat calendarLabel fixedWeeks maxValue minValue numberOfMonths initialFocus isDateDisabled isDateUnavailable nextPage prevPage disableDaysOutsideCurrentView locale class layout yearRange",
+      "update:modelValue update:placeholder",
+      "calendar-heading calendar-prev-icon calendar-next-icon day"
+    ],
+    "Card": [
+      "class header title description actions content footer",
+      "",
+      "header title description actions content default footer"
+    ],
+    "Carousel": [
+      "index defaultIndex opts plugins orientation class locale items previousLabel nextLabel controls",
+      "update:index init-api",
+      "item prev next"
+    ],
+    "CarouselItem": [
+      "class locale content",
+      "",
+      "content default"
+    ],
+    "ChartContainer": [
+      "locale legend legendProps id class config cursor",
+      "",
+      "legend legend-item default"
+    ],
+    "ChartCrosshair": [
+      "x y color strokeColor strokeWidth circleRadius showHorizontalLine yStacked baseline tooltip template hideWhenFarFromPointer hideWhenFarFromPointerDistance snapToData snapMode getCircles onCrosshairMove forceShowAt skipRangeCheck visibilityThreshold id colorKeys xScale yScale excludeFromDomainCalculation duration events attributes data",
+      "",
+      ""
+    ],
+    "ChartTooltip": [
+      "className attributes components container followCursor allowHover horizontalPlacement horizontalShift verticalPlacement verticalShift triggers hideDelay showDelay data",
+      "",
+      ""
+    ],
+    "ChartTooltipContent": [
+      "locale renderItem hideLabel hideIndicator indicator nameKey labelKey labelFormatter payload config class color x",
+      "",
+      "default item"
+    ],
+    "CheckboxGroup": [
+      "class defaultValue modelValue rovingFocus disabled max allValues asChild as dir orientation loop name required type options renderLabel",
+      "update:modelValue",
+      "default label"
+    ],
+    "CheckboxButton": [
+      "disabled asChild as name value id required trueValue falseValue parent modelValue defaultValue label class",
+      "update:modelValue",
+      "label default"
+    ],
+    "Checkbox": [
+      "disabled asChild as name value id required trueValue falseValue parent modelValue defaultValue label class",
+      "update:modelValue",
+      "indicator label default"
+    ],
+    "CodeBlock": [
+      "locale code lines lineNumbers startLine wrap header title actions footer variant size class",
+      "",
+      "header title actions line token default footer"
+    ],
+    "CodeBlockCopyButton": [
+      "locale value copied defaultCopied variant size class asChild as autofocus disabled form formaction formenctype formmethod formnovalidate formtarget name type innerHTML style accesskey contenteditable contextmenu dir draggable enterkeyhint enterKeyHint hidden id inert lang placeholder spellcheck tabindex title translate radiogroup role about datatype inlist prefix property resource typeof vocab autocapitalize autocorrect autosave color itemprop itemscope itemtype itemid itemref results security unselectable inputmode is exportparts part aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-checked aria-colcount aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext",
+      "copy cut paste compositionend compositionstart compositionupdate drag dragend dragenter dragexit dragleave dragover dragstart drop focus focusin focusout blur change beforeinput formdata input reset submit invalid fullscreenchange fullscreenerror load error keydown keypress keyup dblclick mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup abort canplay canplaythrough durationchange emptied encrypted ended loadeddata loadedmetadata loadstart pause play playing progress ratechange seeked seeking stalled suspend timeupdate volumechange waiting select scroll scrollend touchcancel touchend touchmove touchstart auxclick click contextmenu gotpointercapture lostpointercapture pointerdown pointermove pointerup pointercancel pointerenter pointerleave pointerover pointerout beforetoggle toggle wheel animationcancel animationstart animationend animationiteration securitypolicyviolation transitioncancel transitionend transitionrun transitionstart update:copied",
+      "default"
+    ],
+    "CodeBlockLine": [
+      "variant class",
+      "",
+      "default"
+    ],
+    "CodeBlockToken": [
+      "token",
+      "",
+      ""
+    ],
+    "Collapsible": [
+      "defaultOpen open disabled unmountOnHide asChild as content contentProps",
+      "update:open",
+      "trigger content default"
+    ],
+    "Combobox": [
+      "disabled asChild as name dir max required open defaultOpen loop highlightOnHover resetSearchTermOnBlur resetSearchTermOnSelect openOnFocus openOnClick ignoreFilter unmountOnHide options multiple modelValue defaultValue by ariaLabel placeholder renderOption renderValue id title aria-describedby aria-errormessage aria-invalid aria-label aria-labelledby locale searchPlaceholder search defaultSearch clearable resetModelValueOnClear clearValue",
+      "focus blur invalid update:modelValue update:open highlight update:search",
+      "default option group-label value empty"
+    ],
+    "Option": [
+      "label value disabled textValue",
+      "",
+      "label default"
+    ],
+    "OptionGroup": [
+      "label disabled",
+      "",
+      "label default"
+    ],
+    "Command": [
+      "class search defaultSearch options ariaLabel autoFocus placeholder renderOption modelValue defaultValue multiple max orientation dir disabled selectionBehavior highlightOnHover loop by keepFocusOnValueChange asChild as name required locale",
+      "invalid update:modelValue highlight update:search entryFocus leave",
+      "default option empty"
+    ],
+    "CommandDialog": [
+      "open defaultOpen modal unmountOnHide class search defaultSearch options ariaLabel autoFocus placeholder renderOption modelValue defaultValue multiple max orientation dir disabled selectionBehavior highlightOnHover loop by keepFocusOnValueChange asChild as name required locale title description",
+      "invalid update:modelValue update:open highlight update:search entryFocus leave",
+      "trigger default option empty title description"
+    ],
+    "CommandGroup": [
+      "asChild as class label heading separator disabled",
+      "",
+      "label default"
+    ],
+    "CommandItem": [
+      "value disabled asChild as class textValue label shortcut",
+      "select",
+      "label default shortcut"
+    ],
+    "ConfigProvider": [
+      "locale translations",
+      "",
+      "default"
+    ],
+    "ContextMenu": [
+      "pressOpenDelay open dir modal unmountOnHide options triggerLabel contentProps renderLabel defaultOpen locale",
+      "select update:open",
+      "default trigger trigger-label label"
+    ],
+    "MenuGroup": [
+      "value label type modelValue defaultValue disabled",
+      "update:modelValue",
+      "default label"
+    ],
+    "MenuItem": [
+      "value label shortcut content type checked defaultChecked textValue href disabled variant active",
+      "select update:checked",
+      "default label shortcut content children"
+    ],
+    "SubMenu": [
+      "value label content disabled open defaultOpen",
+      "update:open",
+      "default label content"
+    ],
+    "DataTable": [
+      "caption cellSpan data columns rowKey sort defaultSort empty stickyHeader maxHeight locale table",
+      "update:sort",
+      "default cell header caption footer empty overflow"
+    ],
+    "TableColumn": [
+      "prop label children sortable accessor renderCell renderHeader renderOverflow width minWidth align fixed showOverflowTooltip",
+      "",
+      "default cell overflow label header columns"
+    ],
+    "DatePicker": [
+      "modelValue defaultValue open defaultOpen locale placeholder disabled minValue maxValue class",
+      "update:modelValue update:open",
+      "default"
+    ],
+    "DateRangePicker": [
+      "modelValue defaultValue open defaultOpen locale placeholder disabled minValue maxValue shortcuts clearable clearLabel class",
+      "update:modelValue update:open",
+      "default shortcut"
+    ],
+    "Dialog": [
+      "open defaultOpen modal unmountOnHide locale content title description footer contentProps scrollable width maxWidth centered showCloseButton dismissOnOutside dismissOnEscape",
+      "update:open closed",
+      "trigger title description content default footer"
+    ],
+    "Drawer": [
+      "open defaultOpen modal swipeDirection snapPoints snapPoint defaultSnapPoint snapToSequentialPoints content title description footer contentProps",
+      "update:open update:openComplete update:snapPoint",
+      "trigger title description content default footer"
+    ],
+    "DropdownMenu": [
+      "defaultOpen open dir modal unmountOnHide options triggerLabel contentProps renderLabel locale",
+      "select update:open",
+      "default trigger trigger-label label"
+    ],
+    "Empty": [
+      "title description mediaVariant icon action class",
+      "",
+      "icon title description default action"
+    ],
+    "Field": [
+      "locale class controlId label description errors error orientation required",
+      "",
+      "default control label description error"
+    ],
+    "FieldSet": [
+      "locale legend legendVariant class labelWidth orientation",
+      "",
+      "default legend actions"
+    ],
+    "Form": [
+      "locale modelValue defaultValue initialValues as validationSchema initialErrors initialTouched validateOnMount keepValues name onSubmit onInvalidSubmit",
+      "update:modelValue",
+      "default"
+    ],
+    "FormField": [
+      "locale name as modelValue defaultValue rules controlId label description error bails uncheckedValue validateOnInput validateOnChange validateOnBlur validateOnModelUpdate validateOnMount standalone modelModifiers keepValue",
+      "update:modelValue",
+      "default control label description error"
+    ],
+    "FormFieldArray": [
+      "name",
+      "",
+      "default"
+    ],
+    "HoverCard": [
+      "defaultOpen open openDelay closeDelay enableTouch content contentProps",
+      "update:open",
+      "trigger content default"
+    ],
+    "ImageViewer": [
+      "locale images defaultImages index defaultIndex open defaultOpen editable class",
+      "remove update:open update:index update:images",
+      "thumbnail"
+    ],
+    "InputOtp": [
+      "maxlength textAlign inputmode containerClass pushPasswordManagerStrategy noScriptCssFallback defaultValue pasteTransformer nonce accept alt autocomplete autofocus capture checked crossorigin disabled enterKeyHint form formaction formenctype formmethod formnovalidate formtarget height indeterminate list max min minlength multiple name pattern placeholder readonly required size spellcheck src step type value width groups modelValue mask class",
+      "blur select input change focus mouseleave mouseover paste update:modelValue complete",
+      "separator cell"
+    ],
+    "Input": [
+      "prefix top suffix bottom locale modelValue defaultValue class clearable clearLabel showCount size disabled autofocus form formaction formenctype formmethod formnovalidate formtarget name type value innerHTML style accesskey contenteditable contextmenu dir draggable enterkeyhint enterKeyHint hidden id inert lang placeholder spellcheck tabindex title translate radiogroup role about datatype inlist property resource typeof vocab autocapitalize autocorrect autosave color itemprop itemscope itemtype itemid itemref results security unselectable inputmode is exportparts part aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-checked aria-colcount aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext list step accept alt autocomplete capture checked crossorigin height indeterminate max maxlength min minlength multiple pattern readonly required src width",
+      "copy cut paste compositionend compositionstart compositionupdate drag dragend dragenter dragexit dragleave dragover dragstart drop focus focusin focusout blur change beforeinput formdata input reset submit invalid fullscreenchange fullscreenerror load error keydown keypress keyup dblclick mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup abort canplay canplaythrough durationchange emptied encrypted ended loadeddata loadedmetadata loadstart pause play playing progress ratechange seeked seeking stalled suspend timeupdate volumechange waiting select scroll scrollend touchcancel touchend touchmove touchstart auxclick click contextmenu gotpointercapture lostpointercapture pointerdown pointermove pointerup pointercancel pointerenter pointerleave pointerover pointerout beforetoggle toggle wheel animationcancel animationstart animationend animationiteration securitypolicyviolation transitioncancel transitionend transitionrun transitionstart cancel update:modelValue before-clear clear",
+      "prefix top suffix bottom control count"
+    ],
+    "Item": [
+      "asChild as class variant size header media mediaVariant title description content actions footer",
+      "",
+      "default header media title description content actions footer"
+    ],
+    "ItemGroup": [
+      "class",
+      "",
+      "default"
+    ],
+    "Kbd": [
+      "keys separator class",
+      "",
+      "separator key default"
+    ],
+    "Label": [
+      "for asChild as class",
+      "",
+      "default"
+    ],
+    "Marker": [
+      "variant class icon asChild as",
+      "",
+      "default icon"
+    ],
+    "Menu": [
+      "modelValue defaultValue expandedKeys defaultExpandedKeys options renderLabel class",
+      "select update:modelValue update:expandedKeys",
+      "default label"
+    ],
+    "Menubar": [
+      "modelValue defaultValue dir loop unmountOnHide class options renderLabel",
+      "select update:modelValue",
+      "default label"
+    ],
+    "MessageScroller": [
+      "autoScroll defaultScrollPosition scrollPosition scrollEdgeThreshold scrollPreviousItemPeek scrollMargin locale viewportProps contentProps preserveScrollOnPrepend showScrollButton class",
+      "update:scrollPosition",
+      "default controls"
+    ],
+    "MessageScrollerButton": [
+      "locale class direction behavior variant size",
+      "",
+      "default"
+    ],
+    "MessageScrollerItem": [
+      "messageId scrollAnchor class",
+      "",
+      "default"
+    ],
+    "MessageScrollerProvider": [
+      "autoScroll defaultScrollPosition scrollPosition scrollEdgeThreshold scrollPreviousItemPeek scrollMargin locale",
+      "update:scrollPosition",
+      "default"
+    ],
+    "Message": [
+      "class avatar header footer align asChild as",
+      "",
+      "default avatar header footer"
+    ],
+    "NativeSelect": [
+      "modelValue defaultValue multiple options class disabled",
+      "update:modelValue",
+      "default"
+    ],
+    "NavigationMenu": [
+      "modelValue defaultValue dir orientation delayDuration skipDelayDuration disableClickTrigger disableHoverTrigger disablePointerLeaveClose unmountOnHide asChild as class viewport indicator options renderLabel",
+      "select update:modelValue",
+      "default label content"
+    ],
+    "NumberField": [
+      "disabled asChild as name id step modelValue defaultValue max min readonly required stepSnapping allowInvalid keepValueOnUnparsableInput focusOnChange formatOptions disableWheelChange invertWheelChange startingValue locale class inputProps unit",
+      "update:modelValue",
+      "decrement increment unit"
+    ],
+    "Pagination": [
+      "disabled asChild as page defaultPage total siblingCount showEdges clampPage aria-label locale itemsPerPage defaultItemsPerPage pageSizes pageSizeLabel showTotal showFirstLast class",
+      "update:page update:itemsPerPage",
+      "total first prev page ellipsis next last"
+    ],
+    "PinInput": [
+      "class modelValue defaultValue placeholder mask otp requireComplete type dir disabled id asChild as name required locale groups length",
+      "update:modelValue complete",
+      "separator cell"
+    ],
+    "Popover": [
+      "defaultOpen open modal unmountOnHide content contentProps",
+      "update:open",
+      "anchor trigger content default"
+    ],
+    "Popconfirm": [
+      "locale open defaultOpen title description confirmLabel cancelLabel contentProps class",
+      "cancel confirm update:open",
+      "trigger title description confirm-label cancel-label"
+    ],
+    "Progress": [
+      "modelValue max getValueLabel getValueText asChild as aria-label locale class showText status",
+      "",
+      "default text"
+    ],
+    "Questionnaire": [
+      "locale class item defaultItem items noValidate shortcuts showProgress previousLabel nextLabel skipLabel submitLabel",
+      "reset submit update:item",
+      "default title description error input choice progress actions previous-label next-label skip-label submit-label"
+    ],
+    "QuestionnaireChoice": [
+      "checked label description class defaultChecked disabled value",
+      "change update:checked",
+      "default label description"
+    ],
+    "QuestionnaireInput": [
+      "class defaultValue disabled modelValue type",
+      "update:modelValue",
+      ""
+    ],
+    "QuestionnaireItem": [
+      "locale class title label description error choices inputProps disabled invalid multiple skipped defaultSkipped name required",
+      "update:status update:skipped",
+      "default title label description error input choice"
+    ],
+    "RadioGroup": [
+      "modelValue defaultValue disabled orientation dir loop asChild as name required type options renderLabel class",
+      "update:modelValue",
+      "default label"
+    ],
+    "RadioButton": [
+      "disabled asChild as name value id required label class",
+      "select",
+      "label default"
+    ],
+    "RadioGroupItem": [
+      "disabled asChild as name value id required label class",
+      "",
+      "indicator label default"
+    ],
+    "RangeCalendar": [
+      "disabled asChild as dir placeholder modelValue defaultValue readonly defaultPlaceholder pagedNavigation preventDeselect weekStartsOn weekdayFormat calendarLabel fixedWeeks maxValue minValue numberOfMonths initialFocus isDateDisabled isDateUnavailable nextPage prevPage disableDaysOutsideCurrentView allowNonContiguousRanges maximumDays isDateHighlightable fixedDate locale class",
+      "update:modelValue update:placeholder update:validModelValue update:startValue",
+      "calendar-heading calendar-prev-icon calendar-next-icon day"
+    ],
+    "ResizablePanelGroup": [
+      "id autoSaveId direction keyboardResizeBy storage asChild as class handleProps layout defaultLayout",
+      "layout update:layout",
+      "default handle"
+    ],
+    "ResizableHandle": [
+      "id hitAreaMargins tabindex disabled nonce asChild as class withHandle",
+      "dragging",
+      "default"
+    ],
+    "ResizablePanel": [
+      "collapsedSize collapsible defaultSize id maxSize minSize order sizeUnit asChild as size collapsed defaultCollapsed",
+      "resize collapse expand update:size update:collapsed",
+      "default"
+    ],
+    "ScrollArea": [
+      "type dir scrollHideDelay asChild as class scrollbars",
+      "",
+      "default"
+    ],
+    "Select": [
+      "disabled name dir autocomplete required open defaultOpen nullableValue options multiple modelValue defaultValue by ariaLabel placeholder renderOption renderValue id title aria-describedby aria-errormessage aria-invalid aria-label aria-labelledby locale contentProps size clearable clearLabel clearValue",
+      "focus blur clear update:modelValue update:open before-clear",
+      "default option group-label value options"
+    ],
+    "Separator": [
+      "orientation decorative asChild as class",
+      "",
+      ""
+    ],
+    "Sheet": [
+      "open defaultOpen modal unmountOnHide locale content title description footer contentProps",
+      "update:open",
+      "trigger title description content default footer"
+    ],
+    "Sidebar": [
+      "side variant collapsible class modelValue defaultValue expandedKeys defaultExpandedKeys locale items rail",
+      "select update:modelValue update:expandedKeys",
+      "default header content footer label"
+    ],
+    "SidebarGroup": [
+      "label class",
+      "",
+      "default label action content"
+    ],
+    "SidebarInset": [
+      "class",
+      "",
+      "default"
+    ],
+    "SidebarMenuItem": [
+      "value option href label tooltip icon badge disabled class",
+      "select",
+      "tooltip icon label default badge action children"
+    ],
+    "SidebarProvider": [
+      "locale defaultOpen open openMobile defaultOpenMobile class",
+      "update:open update:openMobile",
+      "default main"
+    ],
+    "SidebarTrigger": [
+      "locale class autofocus disabled form formaction formenctype formmethod formnovalidate formtarget name type value innerHTML style accesskey contenteditable contextmenu dir draggable enterkeyhint enterKeyHint hidden id inert lang placeholder spellcheck tabindex title translate radiogroup role about datatype inlist prefix property resource typeof vocab autocapitalize autocorrect autosave color itemprop itemscope itemtype itemid itemref results security unselectable inputmode is exportparts part aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-checked aria-colcount aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext",
+      "copy cut paste compositionend compositionstart compositionupdate drag dragend dragenter dragexit dragleave dragover dragstart drop focus focusin focusout blur change beforeinput formdata input reset submit invalid fullscreenchange fullscreenerror load error keydown keypress keyup dblclick mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup abort canplay canplaythrough durationchange emptied encrypted ended loadeddata loadedmetadata loadstart pause play playing progress ratechange seeked seeking stalled suspend timeupdate volumechange waiting select scroll scrollend touchcancel touchend touchmove touchstart auxclick click contextmenu gotpointercapture lostpointercapture pointerdown pointermove pointerup pointercancel pointerenter pointerleave pointerover pointerout beforetoggle toggle wheel animationcancel animationstart animationend animationiteration securitypolicyviolation transitioncancel transitionend transitionrun transitionstart",
+      ""
+    ],
+    "Skeleton": [
+      "class",
+      "",
+      ""
+    ],
+    "Slider": [
+      "defaultValue modelValue disabled orientation dir inverted min max step minStepsBetweenThumbs thumbAlignment asChild as name required locale class",
+      "update:modelValue valueCommit",
+      ""
+    ],
+    "Toaster": [
+      "id invert theme position closeButtonPosition hotkey richColors expand duration gap visibleToasts closeButton toastOptions class style offset mobileOffset dir swipeDirections icons containerAriaLabel locale",
+      "",
+      "success-icon info-icon warning-icon error-icon loading-icon close-icon"
+    ],
+    "Spinner": [
+      "locale class",
+      "",
+      ""
+    ],
+    "LoadingMask": [
+      "locale loading text class",
+      "",
+      "default text"
+    ],
+    "Stepper": [
+      "defaultValue orientation dir modelValue linear announce asChild as locale items renderLabel class",
+      "update:modelValue",
+      "default title label icon description"
+    ],
+    "StepperItem": [
+      "step disabled completed asChild as locale class title label description icon",
+      "",
+      "default title label description icon"
+    ],
+    "Switch": [
+      "disabled asChild as name value id required trueValue falseValue modelValue defaultValue beforeChange size label leftLabel class",
+      "update:modelValue change-error",
+      "left-label thumb label default"
+    ],
+    "Table": [
+      "class caption cellSpan data columns rowKey sort defaultSort empty stickyHeader maxHeight locale",
+      "update:sort",
+      "default cell header caption footer empty overflow"
+    ],
+    "Tabs": [
+      "defaultValue orientation dir activationMode modelValue unmountOnHide asChild as aria-label ariaLabel items renderLabel class",
+      "update:modelValue",
+      "default label content"
+    ],
+    "TabPane": [
+      "value label disabled forceMount content",
+      "",
+      "label content default"
+    ],
+    "TagsInput": [
+      "modelValue defaultValue addOnPaste addOnTab addOnBlur duplicate disabled delimiter dir max id convertValue displayValue asChild as name required locale class inputProps removeLabel",
+      "invalid update:modelValue addTag removeTag",
+      "tag remove"
+    ],
+    "Textarea": [
+      "prefix top suffix bottom locale modelValue defaultValue class clearable clearLabel showCount disabled autofocus form name value innerHTML style accesskey contenteditable contextmenu dir draggable enterkeyhint enterKeyHint hidden id inert lang placeholder spellcheck tabindex title translate radiogroup role about datatype inlist property resource typeof vocab autocapitalize autocorrect autosave color itemprop itemscope itemtype itemid itemref results security unselectable inputmode is exportparts part aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-checked aria-colcount aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-modal aria-multiline aria-multiselectable aria-orientation aria-owns aria-placeholder aria-posinset aria-pressed aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount aria-rowindex aria-rowspan aria-selected aria-setsize aria-sort aria-valuemax aria-valuemin aria-valuenow aria-valuetext autocomplete maxlength minlength readonly required cols dirname rows wrap autosize",
+      "copy cut paste compositionend compositionstart compositionupdate drag dragend dragenter dragexit dragleave dragover dragstart drop focus focusin focusout blur change beforeinput formdata input reset submit invalid fullscreenchange fullscreenerror load error keydown keypress keyup dblclick mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup abort canplay canplaythrough durationchange emptied encrypted ended loadeddata loadedmetadata loadstart pause play playing progress ratechange seeked seeking stalled suspend timeupdate volumechange waiting select scroll scrollend touchcancel touchend touchmove touchstart auxclick click contextmenu gotpointercapture lostpointercapture pointerdown pointermove pointerup pointercancel pointerenter pointerleave pointerover pointerout beforetoggle toggle wheel animationcancel animationstart animationend animationiteration securitypolicyviolation transitioncancel transitionend transitionrun transitionstart update:modelValue before-clear clear",
+      "prefix top suffix bottom control count"
+    ],
+    "Toast": [
+      "class variant onOpenChange defaultOpen forceMount type open duration toast asChild as locale title description action",
+      "pause escapeKeyDown update:open resume swipeStart swipeMove swipeCancel swipeEnd",
+      "title description default action"
+    ],
+    "ToastToaster": [
+      "locale label duration disableSwipe swipeDirection swipeThreshold disableHoverPause disableWindowBlurPause limit toastManager",
+      "",
+      "default title description action"
+    ],
+    "ToggleGroup": [
+      "rovingFocus disabled orientation dir loop asChild as name required type modelValue defaultValue options renderLabel class variant size spacing",
+      "update:modelValue",
+      "default label"
+    ],
+    "ToggleGroupItem": [
+      "value disabled asChild as class label variant size",
+      "",
+      "label default"
+    ],
+    "Toggle": [
+      "defaultValue modelValue disabled asChild as name required class variant size",
+      "update:modelValue",
+      "default"
+    ],
+    "Tooltip": [
+      "defaultOpen open delayDuration disableHoverableContent disableClosingTrigger disabled ignoreNonKeyboardFocus content contentProps",
+      "update:open",
+      "trigger content default"
+    ],
+    "TooltipProvider": [
+      "delayDuration skipDelayDuration disableHoverableContent disableClosingTrigger disabled ignoreNonKeyboardFocus content",
+      "",
+      "default"
+    ],
+    "Tour": [
+      "locale steps open defaultOpen step defaultStep class",
+      "finish update:open update:step",
+      "default trigger title description"
+    ],
+    "TourStep": [
+      "locale target title description side",
+      "",
+      "title description default"
+    ],
+    "Trace": [
+      "class",
+      "",
+      "default"
+    ],
+    "TraceLine": [
+      "details open defaultOpen disabled icon title description status class",
+      "update:open",
+      "icon title default description details"
+    ],
+    "Typography": [
+      "variant class",
+      "",
+      "default"
+    ],
+    "Upload": [
+      "class style locale request modelValue defaultValue accept multiple limit disabled readonly required name form",
+      "error update:modelValue remove success reject pending-change",
+      "trigger file"
+    ],
+    "Watermark": [
+      "text visible fullscreen rotate tileWidth tileHeight class",
+      "",
+      "default"
+    ]
+  }
+}

@@ -1,0 +1,1351 @@
+{
+  "Accordion": {
+    "note": "GroupType 控制单选或多选。TabItem 列表和声明式 AccordionItem 共用 renderLabel、renderContent。条目自带的插槽优先。",
+    "props": {
+      "0": "collapsible disabled orientation unmountOnHide modelValue defaultValue type items renderLabel"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label content"
+    }
+  },
+  "AccordionItem": {
+    "note": "unmountOnHide 可覆盖组设置。forceMount 保留优先级。",
+    "props": {
+      "0": "disabled value label content forceMount unmountOnHide"
+    },
+    "slots": {
+      "0": "label icon content default"
+    }
+  },
+  "AlertDialog": {
+    "note": "contentProps 在创建面板前配置原生 AlertDialog。可设置焦点、尺寸、位置和 ContentStyle。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "open defaultOpen unmountOnHide content title description footer confirmLabel cancelLabel showCancel contentProps"
+    },
+    "events": {
+      "0": "cancel confirm update:open"
+    },
+    "slots": {
+      "0": "trigger title description content default footer cancel-label confirm-label"
+    }
+  },
+  "Alert": {
+    "note": "visible 支持受控和初值模式，关闭按钮通知父级。",
+    "props": {
+      "0": "title description icon variant closable closeLabel visible defaultVisible"
+    },
+    "events": {
+      "0": "close update:visible"
+    },
+    "slots": {
+      "0": "icon title description default"
+    }
+  },
+  "AspectRatio": {
+    "note": "通过原生布局表保持宽高比。",
+    "props": {
+      "0": "ratio"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Attachment": {
+    "note": "previewProps 可设置 PreviewDisabled 和 PreviewAttributes。预览节点支持路由事件、标识、样式、焦点、辅助说明和阻止默认操作。",
+    "props": {
+      "0": "size orientation title description media actions previewable state mediaVariant previewProps"
+    },
+    "events": {
+      "0": "preview"
+    },
+    "slots": {
+      "0": "media title description default actions"
+    }
+  },
+  "AttachmentGroup": {
+    "note": "组合垂直列表，可设置间距。",
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Avatar": {
+    "note": "imageProps 支持 SrcSet 的 x 和 w 候选、SourceWidth、屏幕缩放、ResolveSource、加载回调和 ImageAttributes。图片解码与传输由宿主管理。",
+    "props": {
+      "0": "src alt delayMs fallback imageProps"
+    },
+    "events": {
+      "0": "loadingStatusChange"
+    },
+    "slots": {
+      "0": "fallback default"
+    }
+  },
+  "Badge": {
+    "note": "用 Variant 选择样式，支持语义色。",
+    "props": {
+      "0": "variant"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Bubble": {
+    "note": "Variant 支持普通、危险、描边、次要、幽灵、柔和及着色样式。reactionsAlign 独立控制回应的对齐。",
+    "props": {
+      "0": "align reactions reactionsSide variant reactionsAlign"
+    },
+    "slots": {
+      "0": "default reactions"
+    }
+  },
+  "ButtonGroup": {
+    "note": "renderSeparator 接收分隔位置，具名 separator 优先。",
+    "props": {
+      "0": "separated orientation"
+    },
+    "slots": {
+      "0": "default separator"
+    }
+  },
+  "Button": {
+    "note": "loading 禁用鼠标和键盘激活，自动挂载 Lucide 加载动画并保留标签。",
+    "props": {
+      "0": "variant size type value loading"
+    },
+    "slots": {
+      "0": "default"
+    },
+    "events": {
+      "0": "submit reset invalid"
+    }
+  },
+  "Calendar": {
+    "note": "CalendarLayout 支持标题、月份、年份和年月。年份选择器覆盖 yearRange，最多复用 16 行，支持滚动、方向键、Home、End 和翻页。",
+    "props": {
+      "0": "disabled placeholder modelValue defaultValue multiple readonly defaultPlaceholder pagedNavigation preventDeselect weekStartsOn weekdayFormat calendarLabel fixedWeeks maxValue minValue numberOfMonths initialFocus isDateDisabled isDateUnavailable disableDaysOutsideCurrentView nextPage prevPage yearRange layout"
+    },
+    "events": {
+      "0": "update:modelValue update:placeholder"
+    },
+    "slots": {
+      "0": "calendar-prev-icon calendar-next-icon day calendar-heading"
+    }
+  },
+  "Card": {
+    "note": "标题和操作等均支持文字或插槽，header 覆盖标题和描述。",
+    "props": {
+      "0": "header title description actions content footer"
+    },
+    "slots": {
+      "0": "header title description actions content default footer"
+    }
+  },
+  "Carousel": {
+    "note": "CarouselOptions 支持起点、循环、轴、反向、对齐、边界约束、可见数量、跨页步长、焦点、拖动阈值和速度估算。吸附和惯性使用本地动画，未引入 Embla 的插件和物理引擎。",
+    "props": {
+      "0": "index defaultIndex orientation previousLabel nextLabel controls items opts",
+      "2": "plugins"
+    },
+    "events": {
+      "0": "update:index init-api"
+    },
+    "slots": {
+      "0": "prev next item"
+    }
+  },
+  "CarouselItem": {
+    "note": "每个 CarouselItem 由父级持有页面插槽。",
+    "props": {
+      "0": "content"
+    },
+    "slots": {
+      "0": "content default"
+    }
+  },
+  "ChartContainer": {
+    "note": "ChartSeries 支持正负数据、键、图标、标签插槽、明暗颜色和逐柱样式。legendProps 提供 NameKey、Top、HideIcon、Attributes 和选择回调。自定义图例可用 renderLegendItem。",
+    "props": {
+      "0": "legend cursor legendProps config"
+    },
+    "slots": {
+      "0": "legend legend-item default"
+    }
+  },
+  "ChartCrosshair": {
+    "note": "x、y 支持业务对象取值。默认按全域缩放，scaleX、scaleY 可自定义比例。getCircles 设置单系列，circles 从 ChartPoint 读取比例尺并返回任意多个标记。",
+    "props": {
+      "0": "strokeWidth circleRadius showHorizontalLine hideWhenFarFromPointer hideWhenFarFromPointerDistance snapToData forceShowAt skipRangeCheck visibilityThreshold strokeColor onCrosshairMove duration color tooltip template snapMode id colorKeys data x y getCircles",
+      "2": "xScale yScale events attributes yStacked baseline excludeFromDomainCalculation"
+    }
+  },
+  "ChartTooltip": {
+    "note": "triggers 接收数据行和索引。triggerMap 匹配 column、bar、.系列键、#节点标识或通配符，event 选择原生事件，回调返回提示文字。",
+    "props": {
+      "0": "followCursor allowHover horizontalShift verticalShift hideDelay showDelay horizontalPlacement verticalPlacement data triggers",
+      "2": "className attributes components container"
+    }
+  },
+  "ChartTooltipContent": {
+    "note": "payload 和 config 按键组成 ChartItem，支持 nameKey、labelKey、x、颜色、整组和逐项渲染。",
+    "props": {
+      "0": "labelFormatter renderItem indicator hideLabel hideIndicator nameKey labelKey payload config color x"
+    },
+    "slots": {
+      "0": "default item"
+    }
+  },
+  "CheckboxGroup": {
+    "note": "CheckboxType.Button 和 CheckboxType.Checkbox 统一数组与声明式写法。",
+    "props": {
+      "0": "defaultValue modelValue rovingFocus disabled max orientation loop options allValues renderLabel type"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "CheckboxButton": {
+    "note": "独立 CheckboxButton 支持布尔值、反向 trueValue/falseValue，以及 CheckState 的未选、勾选和半选三种状态。组内 parent 依照 allValues 选择可用项。",
+    "props": {
+      "0": "disabled value label trueValue falseValue parent modelValue defaultValue"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "label default"
+    }
+  },
+  "Checkbox": {
+    "note": "独立复选框接受提交值。组内 Checkbox(value, parent = true) 按可选项计算全选、半选和最大值。",
+    "props": {
+      "0": "disabled trueValue falseValue modelValue defaultValue label value parent"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "indicator label default"
+    }
+  },
+  "CodeBlock": {
+    "note": "CodeLine、CodeToken 保留逐行、逐词样式和用于复制的原文。renderLine 和 renderToken 提供索引。variant 支持危险样式。",
+    "props": {
+      "0": "code lineNumbers startLine wrap header title actions footer size lines variant"
+    },
+    "slots": {
+      "0": "header title actions default footer line token"
+    }
+  },
+  "CodeBlockCopyButton": {
+    "note": "value 决定复制内容，type 控制按钮提交或重置。renderContent 接收实时 copied 状态。",
+    "props": {
+      "0": "disabled copied defaultCopied variant size value type"
+    },
+    "events": {
+      "0": "update:copied"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "CodeBlockLine": {
+    "note": "LineVariant 支持新增、移除和高亮行。",
+    "props": {
+      "0": "variant"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "CodeBlockToken": {
+    "note": "CodeToken.htmlStyle 接受 Shiki 明暗色、背景、字重、斜体、装饰线等声明。style 可继续定制原生样式。未实现通用 CSS 级联。",
+    "props": {
+      "0": "token"
+    }
+  },
+  "Collapsible": {
+    "note": "contentProps 定制内容区样式，contentAttributes 指定标识、样式、语义、挂载、卸载和路由事件。unmountOnHide 管理内容插槽。",
+    "props": {
+      "0": "defaultOpen open disabled unmountOnHide content contentProps"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "trigger content default"
+    }
+  },
+  "Combobox": {
+    "note": "by、renderValue 支持自定义比较和当前值渲染。查询失焦清空与模型清空独立。标题显示为悬停提示，关联说明映射到原生语义树，焦点事件来自触发器。",
+    "props": {
+      "0": "disabled max open defaultOpen loop highlightOnHover resetSearchTermOnSelect openOnFocus openOnClick ignoreFilter unmountOnHide options multiple modelValue defaultValue ariaLabel placeholder renderOption searchPlaceholder search defaultSearch clearable clearValue resetSearchTermOnBlur by renderValue title aria-label resetModelValueOnClear",
+      "1": "aria-describedby aria-errormessage aria-invalid aria-labelledby"
+    },
+    "events": {
+      "0": "invalid update:modelValue update:open highlight update:search focus blur"
+    },
+    "slots": {
+      "0": "default option group-label empty value"
+    }
+  },
+  "Option": {
+    "note": "选项键保留调用方类型，支持独立搜索文本。",
+    "props": {
+      "0": "label value disabled textValue"
+    },
+    "slots": {
+      "0": "label default"
+    }
+  },
+  "OptionGroup": {
+    "note": "renderLabel 自定义分组标题，组禁用向下传递。",
+    "props": {
+      "0": "label disabled"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "Command": {
+    "note": "支持方向键、替换与切换两种选择策略、by、搜索框保焦、非法选择、进入焦点和离开回调。",
+    "props": {
+      "0": "search defaultSearch options ariaLabel autoFocus placeholder renderOption modelValue defaultValue multiple max disabled highlightOnHover loop orientation selectionBehavior by keepFocusOnValueChange"
+    },
+    "events": {
+      "0": "update:modelValue highlight update:search invalid entryFocus leave"
+    },
+    "slots": {
+      "0": "default option empty"
+    }
+  },
+  "CommandDialog": {
+    "note": "单选和多选共用 Command 的搜索、焦点、方向、比较、选项、空状态与高亮接口，Dialog 控制默认打开、卸载和自动聚焦。",
+    "props": {
+      "0": "open modal search options placeholder modelValue title description defaultOpen unmountOnHide defaultSearch ariaLabel autoFocus renderOption defaultValue multiple max orientation disabled selectionBehavior highlightOnHover loop by keepFocusOnValueChange"
+    },
+    "events": {
+      "0": "update:modelValue update:open invalid highlight update:search entryFocus leave"
+    },
+    "slots": {
+      "0": "trigger default title description option empty"
+    }
+  },
+  "CommandGroup": {
+    "note": "heading、separator、disabled 和 renderLabel 配置分组标题、分隔线与整组禁用。",
+    "props": {
+      "0": "label heading separator disabled"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "CommandItem": {
+    "note": "onSelect 返回原始业务值，beforeSelect 可阻止选择，renderShortcut 替换快捷键。",
+    "props": {
+      "0": "value disabled textValue label shortcut"
+    },
+    "events": {
+      "0": "select"
+    },
+    "slots": {
+      "0": "label default shortcut"
+    }
+  },
+  "ConfigProvider": {
+    "note": "translations 支持原始英文键、组件键、messages 和 reka 字典。可按键覆盖上层语言包，translate 可接入应用的翻译函数。",
+    "props": {
+      "0": "translations"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "ContextMenu": {
+    "note": "renderLabel 设置每项展示，renderTrigger 提供触发区内容与展开状态。contentProps 配置原生面板。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "pressOpenDelay open modal unmountOnHide options triggerLabel defaultOpen renderLabel contentProps"
+    },
+    "events": {
+      "0": "select update:open"
+    },
+    "slots": {
+      "0": "trigger trigger-label label default"
+    }
+  },
+  "MenuGroup": {
+    "note": "value 标识分组，defaultValue 和 modelValue 决定单选组的选中项。支持禁用和标题插槽。",
+    "props": {
+      "0": "label value type modelValue defaultValue disabled"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "MenuItem": {
+    "note": "MenuItemType 提供普通项、勾选项和分隔线。checkedState 绑定三态，checked 绑定布尔值。支持链接、危险状态、激活标记、可取消选择、标题、内容、快捷键与子项。",
+    "props": {
+      "0": "value label shortcut textValue disabled content type checked defaultChecked href variant active"
+    },
+    "events": {
+      "0": "select update:checked"
+    },
+    "slots": {
+      "0": "default label shortcut content children"
+    }
+  },
+  "SubMenu": {
+    "note": "树菜单与弹出菜单均支持受控及初始展开、禁用、标题、子项和展开内容。子级在菜单内展开。",
+    "props": {
+      "0": "value label content disabled open defaultOpen"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "default label content"
+    }
+  },
+  "DataTable": {
+    "note": "通过 TableScope、content 和 renderOverflow 提供列声明、额外内容和单元格作用域提示。stickyHeader 固定整个表头区。",
+    "props": {
+      "0": "caption data columns rowKey sort defaultSort empty maxHeight cellSpan stickyHeader",
+      "2": "table"
+    },
+    "events": {
+      "0": "update:sort"
+    },
+    "slots": {
+      "0": "cell header caption footer empty default overflow"
+    }
+  },
+  "TableColumn": {
+    "note": "prop 使用类型化取值函数，children 和 TableColumnGroup 声明多层表头。fixedSide 支持左右及逻辑首尾固定，测量原生文字宽度判断溢出。",
+    "props": {
+      "0": "label sortable accessor renderCell renderHeader renderOverflow width minWidth align prop children fixed showOverflowTooltip"
+    },
+    "slots": {
+      "0": "default cell label header overflow columns"
+    }
+  },
+  "DatePicker": {
+    "note": "单日选择后关闭。",
+    "props": {
+      "0": "modelValue defaultValue open defaultOpen placeholder disabled minValue maxValue"
+    },
+    "events": {
+      "0": "update:modelValue update:open"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "DateRangePicker": {
+    "note": "defaultValue 使用两项可空日期，支持独立控制起止值，renderShortcut 接收 DateShortcut。",
+    "props": {
+      "0": "modelValue open defaultOpen placeholder disabled minValue maxValue shortcuts clearable clearLabel defaultValue"
+    },
+    "events": {
+      "0": "update:modelValue update:open"
+    },
+    "slots": {
+      "0": "default shortcut"
+    }
+  },
+  "Dialog": {
+    "note": "contentProps 可配置原生面板大小、焦点、布局和关闭行为。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "open defaultOpen modal unmountOnHide content title description footer scrollable width maxWidth centered showCloseButton dismissOnOutside dismissOnEscape contentProps"
+    },
+    "events": {
+      "0": "update:open closed"
+    },
+    "slots": {
+      "0": "trigger title description content default footer"
+    }
+  },
+  "Drawer": {
+    "note": "snapPoints 接收数值比例、像素以及 px、rem 字符串。无效长度会被过滤。activeSnapLength 保留单位，支持逐级吸附。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "open defaultOpen modal swipeDirection snapPoint defaultSnapPoint snapToSequentialPoints content title description footer snapPoints contentProps"
+    },
+    "events": {
+      "0": "update:open update:openComplete update:snapPoint"
+    },
+    "slots": {
+      "0": "trigger title description content default footer"
+    }
+  },
+  "DropdownMenu": {
+    "note": "renderTrigger 和 renderLabel 提供触发器及选项内容。contentProps 配置原生面板。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "defaultOpen open modal unmountOnHide options triggerLabel renderLabel contentProps"
+    },
+    "events": {
+      "0": "select update:open"
+    },
+    "slots": {
+      "0": "trigger trigger-label label default"
+    }
+  },
+  "Empty": {
+    "note": "使用 MediaVariant.Icon 展示带背景的图标。",
+    "props": {
+      "0": "title description icon action mediaVariant"
+    },
+    "slots": {
+      "0": "icon title description default action"
+    }
+  },
+  "Field": {
+    "note": "支持多条错误、横向布局、点击标签聚焦和校验时机。",
+    "props": {
+      "0": "label description error orientation controlId errors"
+    },
+    "slots": {
+      "0": "default control label description error"
+    }
+  },
+  "FieldSet": {
+    "note": "orientation 支持水平、垂直和 responsive 自适应。只传 labelWidth 时默认响应式，按字段组内容宽度 448 逻辑像素切换。",
+    "props": {
+      "0": "legend legendVariant labelWidth orientation"
+    },
+    "slots": {
+      "0": "default actions legend"
+    }
+  },
+  "Form": {
+    "note": "validationSchema 接受类型化验证器。fieldErrors 按字段名分发错误，asyncSchema 通过 ValidationRequest 完成校验，旧结果会失效。keepValues 可恢复字段状态。",
+    "props": {
+      "0": "modelValue initialValues validateOnMount onSubmit onInvalidSubmit initialErrors initialTouched defaultValue keepValues validationSchema"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "FormField": {
+    "note": "rules 支持类型化规则列表，rules(spec) 可转换字符串和字典。asyncRule 支持异步验证与失效处理，bails 控制首次失败停止。",
+    "props": {
+      "0": "name controlId label description error validateOnInput validateOnBlur validateOnMount standalone bails validateOnChange modelValue defaultValue uncheckedValue validateOnModelUpdate keepValue rules",
+      "2": "modelModifiers"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default control label description error"
+    }
+  },
+  "FormFieldArray": {
+    "note": "FieldArray(name) 提供追加、移动、更新和移除。列表由父级属性持有。",
+    "props": {
+      "0": "name"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "HoverCard": {
+    "note": "contentProps 配置面板和悬停行为。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "defaultOpen open openDelay closeDelay enableTouch content contentProps"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "trigger content default"
+    }
+  },
+  "ImageViewer": {
+    "note": "defaultImages 传图片源列表，imageItems 传 ViewerImage 列表并保留 alt、key。renderThumbnail 和 renderImage 分别接收图片源或完整图片对象以及索引。点击缩略图打开对应图片。",
+    "props": {
+      "0": "images index defaultIndex open defaultOpen editable defaultImages"
+    },
+    "events": {
+      "0": "remove update:open update:index update:images"
+    },
+    "slots": {
+      "0": "thumbnail"
+    }
+  },
+  "InputOtp": {
+    "note": "PinType 使用 InputType，按 type 和 mask 设置键盘及遮挡。保留数字过滤、分组、格宽高、renderCell 和 renderSeparator。",
+    "props": {
+      "0": "maxlength defaultValue pasteTransformer disabled pattern readonly groups modelValue mask placeholder minlength textAlign containerClass height size value width type",
+      "2": "pushPasswordManagerStrategy noScriptCssFallback"
+    },
+    "events": {
+      "0": "input update:modelValue complete change select",
+      "1": "paste"
+    },
+    "slots": {
+      "0": "separator cell"
+    }
+  },
+  "Input": {
+    "note": "size 使用宿主测得的 0 字形宽度，缺少测量器时回退到字体估算，width 优先。InputType 设置键盘、格式校验、掩码、日期时间与 RGB 编辑器及方向键步进。renderControl 可替换编辑区。",
+    "props": {
+      "0": "prefix top suffix bottom modelValue defaultValue clearable clearLabel showCount maxlength minlength pattern readonly placeholder value height width size type"
+    },
+    "events": {
+      "0": "copy cut paste change beforeinput input invalid select cancel update:modelValue before-clear clear"
+    },
+    "slots": {
+      "0": "prefix top suffix bottom count control"
+    }
+  },
+  "Item": {
+    "note": "variant、size 和 mediaVariant 控制描边、柔和背景、紧凑排版以及媒体类型。",
+    "props": {
+      "0": "header media title description content actions footer variant size mediaVariant"
+    },
+    "slots": {
+      "0": "default header media title description content actions footer"
+    }
+  },
+  "ItemGroup": {
+    "note": "用垂直布局收集条目。",
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Kbd": {
+    "note": "通过 renderKey 和 renderSeparator 自定义按键和连接符。",
+    "props": {
+      "0": "keys separator"
+    },
+    "slots": {
+      "0": "separator key default"
+    }
+  },
+  "Label": {
+    "note": "forId 指向同一窗口中的控件 id。",
+    "props": {
+      "0": "for"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Marker": {
+    "note": "MarkerVariant 提供普通、分隔和边框样式。",
+    "props": {
+      "0": "icon variant"
+    },
+    "slots": {
+      "0": "default icon"
+    }
+  },
+  "Menu": {
+    "note": "支持 Option 列表及 children 树、标签、图标、徽标、操作和内容插槽。菜单由业务值标识。",
+    "props": {
+      "0": "modelValue defaultValue expandedKeys defaultExpandedKeys renderLabel options"
+    },
+    "events": {
+      "0": "select update:modelValue update:expandedKeys"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "Menubar": {
+    "note": "每个顶层 Option 创建单独的 DropdownMenu，MenuOptions 支持分组、单选、勾选、分隔线与递归子菜单。modelValue 表示顶层项，onSelect 返回选中项。",
+    "props": {
+      "0": "loop defaultValue modelValue unmountOnHide renderLabel options"
+    },
+    "events": {
+      "0": "select update:modelValue"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "MessageScroller": {
+    "note": "viewportProps 和 contentProps 配置样式。viewportAttributes、contentAttributes 和 spacerAttributes 分别控制视口、内容和占位元素的标识、语义、事件与样式。",
+    "props": {
+      "0": "autoScroll defaultScrollPosition scrollPosition scrollEdgeThreshold scrollMargin preserveScrollOnPrepend showScrollButton scrollPreviousItemPeek viewportProps contentProps"
+    },
+    "events": {
+      "0": "update:scrollPosition"
+    },
+    "slots": {
+      "0": "default controls"
+    }
+  },
+  "MessageScrollerButton": {
+    "note": "direction 选择起点或终点。behavior 支持平滑或立即滚动，尾部插槽可替换内置箭头。",
+    "props": {
+      "0": "variant size direction behavior"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "MessageScrollerItem": {
+    "note": "messageId 配合 scrollAnchor 注册消息，供滚动区报告可见消息和当前锚点。",
+    "props": {
+      "0": "messageId scrollAnchor"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "MessageScrollerProvider": {
+    "note": "受控 scrollPosition 支持 ScrollPosition.Start、End、LastAnchor、At(偏移)，手动滚动会回写端点或偏移。原有 Float 模型仍可使用。",
+    "props": {
+      "0": "autoScroll defaultScrollPosition scrollEdgeThreshold scrollPreviousItemPeek scrollMargin scrollPosition"
+    },
+    "events": {
+      "0": "update:scrollPosition"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Message": {
+    "note": "align 控制起始端或末端。保留 end 简写。",
+    "props": {
+      "0": "avatar header footer align"
+    },
+    "slots": {
+      "0": "default avatar header footer"
+    }
+  },
+  "NativeSelect": {
+    "note": "桌面下拉选择与键盘快速定位，不调用 HTML 原生 select。",
+    "props": {
+      "0": "modelValue defaultValue multiple options disabled"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "NavigationMenu": {
+    "note": "viewport 选择共享内容区或就地展示，renderContent 可接收选项，unmountOnHide 控制隐藏内容的生命周期。",
+    "props": {
+      "0": "modelValue orientation options delayDuration skipDelayDuration disableClickTrigger disableHoverTrigger disablePointerLeaveClose indicator unmountOnHide defaultValue renderLabel viewport"
+    },
+    "events": {
+      "0": "select update:modelValue"
+    },
+    "slots": {
+      "0": "default label content"
+    }
+  },
+  "NumberField": {
+    "note": "NumberFormatOptions 提供整数、小数和有效位数、舍入、分组、符号、货币、百分比、单位、科学、工程和紧凑格式以及反向解析。特殊地区规则可通过 formatValue、parseValue 覆盖。",
+    "props": {
+      "0": "disabled step modelValue defaultValue max min readonly stepSnapping allowInvalid keepValueOnUnparsableInput focusOnChange disableWheelChange invertWheelChange startingValue unit inputProps formatOptions"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "decrement increment unit"
+    }
+  },
+  "Pagination": {
+    "note": "renderPage(page, active) 和 renderEllipsis(index) 分别渲染页码和省略项。按页命名的插槽优先。",
+    "props": {
+      "0": "disabled page defaultPage total siblingCount showEdges clampPage aria-label itemsPerPage defaultItemsPerPage pageSizes pageSizeLabel showTotal showFirstLast"
+    },
+    "events": {
+      "0": "update:page update:itemsPerPage"
+    },
+    "slots": {
+      "0": "total first prev next last page ellipsis"
+    }
+  },
+  "PinInput": {
+    "note": "PinType 切换数字、文本、密码。renderCell 提供索引、显示字符、占位和焦点，renderSeparator 按分组调用。",
+    "props": {
+      "0": "modelValue defaultValue mask groups length placeholder requireComplete type",
+      "2": "otp"
+    },
+    "events": {
+      "0": "update:modelValue complete"
+    },
+    "slots": {
+      "0": "separator cell"
+    }
+  },
+  "Popover": {
+    "note": "contentProps 可定制面板尺寸、位置、外部点击和焦点。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "defaultOpen open modal unmountOnHide content contentProps"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "anchor trigger content default"
+    }
+  },
+  "Popconfirm": {
+    "note": "contentProps 在锚定确认框上配置原生面板。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "open defaultOpen title description confirmLabel cancelLabel contentProps"
+    },
+    "events": {
+      "0": "cancel confirm update:open"
+    },
+    "slots": {
+      "0": "trigger title description confirm-label cancel-label"
+    }
+  },
+  "Progress": {
+    "note": "支持成功、警告、信息、危险和异常状态。renderValue 接收值、上限、百分比和状态。",
+    "props": {
+      "0": "modelValue max getValueLabel getValueText aria-label showText status"
+    },
+    "slots": {
+      "0": "text default"
+    }
+  },
+  "Questionnaire": {
+    "note": "items 或 QuestionnaireItem 声明题目，shortcutMode 选择字母、数字或关闭。QuestionSlots 提供标题、说明、输入和选项插槽。onAnswers 返回带状态的答案列表。",
+    "props": {
+      "0": "item defaultItem noValidate showProgress previousLabel nextLabel skipLabel submitLabel items shortcuts"
+    },
+    "events": {
+      "0": "reset submit update:item"
+    },
+    "slots": {
+      "0": "default progress actions previous-label next-label skip-label submit-label error title description input choice"
+    }
+  },
+  "QuestionnaireChoice": {
+    "note": "value 保存提交值，content 收到选中状态，列表项的 renderChoice 收到完整 ChoiceScope。",
+    "props": {
+      "0": "checked label description defaultChecked disabled value"
+    },
+    "events": {
+      "0": "change update:checked"
+    },
+    "slots": {
+      "0": "label description default"
+    }
+  },
+  "QuestionnaireInput": {
+    "note": "与 Input 共用 InputType、软键盘选项、遮挡、格式校验、日期和时间编辑器。",
+    "props": {
+      "0": "defaultValue disabled modelValue type"
+    },
+    "events": {
+      "0": "update:modelValue"
+    }
+  },
+  "QuestionnaireItem": {
+    "note": "onUpdateStatus 观察输入、有效选项、外部模型、跳过和自定义正文中的原生控件，状态改变时才触发。验证结果使用独立回调。",
+    "props": {
+      "0": "title description error disabled required defaultSkipped label choices inputProps invalid multiple skipped"
+    },
+    "events": {
+      "0": "update:skipped update:status"
+    },
+    "slots": {
+      "0": "default title description label error input choice"
+    }
+  },
+  "RadioGroup": {
+    "note": "通过 RadioType.Radio 和 RadioType.Button 切换选项展示方式。",
+    "props": {
+      "0": "modelValue defaultValue disabled orientation loop options renderLabel type"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "RadioButton": {
+    "note": "RadioGroupScope.RadioButton 的 onSelect 可独立于组值变更接收激活事件。",
+    "props": {
+      "0": "disabled value label"
+    },
+    "events": {
+      "0": "select"
+    },
+    "slots": {
+      "0": "label default"
+    }
+  },
+  "RadioGroupItem": {
+    "note": "RadioGroupItem 使用 indicator 自定义选中标记。控件仅在当前项被选中时挂载该插槽。",
+    "props": {
+      "0": "disabled value label"
+    },
+    "slots": {
+      "0": "label default indicator"
+    }
+  },
+  "RangeCalendar": {
+    "note": "preventDeselect 限制取消已选日期，renderHeading 自定义月份标题，支持自定义日期单元格。",
+    "props": {
+      "0": "disabled placeholder modelValue defaultValue readonly defaultPlaceholder pagedNavigation weekStartsOn weekdayFormat calendarLabel fixedWeeks maxValue minValue numberOfMonths initialFocus isDateDisabled isDateUnavailable nextPage prevPage disableDaysOutsideCurrentView allowNonContiguousRanges maximumDays isDateHighlightable fixedDate preventDeselect"
+    },
+    "events": {
+      "0": "update:modelValue update:placeholder update:validModelValue update:startValue"
+    },
+    "slots": {
+      "0": "calendar-prev-icon calendar-next-icon day calendar-heading"
+    }
+  },
+  "ResizablePanelGroup": {
+    "note": "layout、defaultLayout 和 PanelStorage 使用同一尺寸向量。扣除分隔柄后统一计算，支持拖动、键盘、外部模型和容器缩放。",
+    "props": {
+      "0": "autoSaveId direction keyboardResizeBy storage handleProps layout defaultLayout"
+    },
+    "events": {
+      "0": "layout update:layout"
+    },
+    "slots": {
+      "0": "handle default"
+    }
+  },
+  "ResizableHandle": {
+    "note": "tabIndex 影响键盘顺序。hitAreaMargins 按逻辑像素扩展点击区域，未按触摸和鼠标区分两套边距。",
+    "props": {
+      "0": "disabled withHandle tabindex",
+      "1": "hitAreaMargins",
+      "2": "nonce"
+    },
+    "events": {
+      "0": "dragging"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "ResizablePanel": {
+    "note": "sizeUnit 指定像素或百分比，按 order 排列。包括末项在内的每块面板都支持独立折叠、展开、恢复尺寸和回调。Shift + Enter 操作分隔柄后一块。",
+    "props": {
+      "0": "collapsedSize collapsible defaultSize maxSize minSize size collapsed defaultCollapsed order sizeUnit"
+    },
+    "events": {
+      "0": "resize update:size update:collapsed collapse expand"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "ScrollArea": {
+    "note": "控制滚动轴、滚动条显示方式和隐藏时间。",
+    "props": {
+      "0": "scrollbars scrollHideDelay type",
+      "1": ""
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Select": {
+    "note": "by 接受值比较函数，renderValue 接收选项列表。nullableValue 用于空表单提交，clearValue 用于清空模型。title 提供悬停提示，标签、说明与错误文本通过原生语义树提供，未复刻浏览器 ARIA 关系图。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "disabled open defaultOpen options multiple modelValue defaultValue ariaLabel placeholder renderOption size clearable clearLabel clearValue nullableValue by renderValue title aria-label contentProps",
+      "1": "aria-describedby aria-errormessage aria-invalid aria-labelledby",
+      "2": "autocomplete"
+    },
+    "events": {
+      "0": "clear update:modelValue update:open before-clear focus blur"
+    },
+    "slots": {
+      "0": "default option group-label options value"
+    }
+  },
+  "Separator": {
+    "note": "装饰模式跳过无障碍树。",
+    "props": {
+      "0": "orientation decorative"
+    }
+  },
+  "Sheet": {
+    "note": "contentProps 可配置停靠侧、尺寸、焦点和关闭行为。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "open defaultOpen modal unmountOnHide content title description footer contentProps"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "trigger title description content default footer"
+    }
+  },
+  "Sidebar": {
+    "note": "Side 和 SidebarVariant 控制方向与常规、悬浮、内嵌样式。content 替换侧栏内容。",
+    "props": {
+      "0": "modelValue expandedKeys items defaultExpandedKeys defaultValue rail collapsible side variant"
+    },
+    "events": {
+      "0": "select update:modelValue update:expandedKeys"
+    },
+    "slots": {
+      "0": "default header footer label content"
+    }
+  },
+  "SidebarGroup": {
+    "note": "支持 renderLabel、action 和内容插槽。",
+    "props": {
+      "0": "label"
+    },
+    "slots": {
+      "0": "default action label content"
+    }
+  },
+  "SidebarInset": {
+    "note": "占用剩余空间的内容区域。",
+    "slots": {
+      "0": "default"
+    }
+  },
+  "SidebarMenuItem": {
+    "note": "支持传入 Option 或声明图标、标签、操作、子项、提示内容和选择回调。",
+    "props": {
+      "0": "value label disabled badge href option tooltip icon"
+    },
+    "events": {
+      "0": "select"
+    },
+    "slots": {
+      "0": "badge tooltip icon label default action children"
+    }
+  },
+  "SidebarProvider": {
+    "note": "既可绑定 open，也可用 defaultOpen 初始化本地侧栏状态，主内容插槽获得属性引用。",
+    "props": {
+      "0": "open defaultOpen",
+      "2": "openMobile defaultOpenMobile"
+    },
+    "events": {
+      "0": "update:open",
+      "2": "update:openMobile"
+    },
+    "slots": {
+      "0": "default main"
+    }
+  },
+  "SidebarTrigger": {
+    "note": "type 和 value 配置原生按钮行为及提交值。",
+    "props": {
+      "0": "locale type value"
+    }
+  },
+  "Skeleton": {
+    "note": "使用原生帧时钟控制透明度。"
+  },
+  "Slider": {
+    "note": "ThumbAlignment.Contain 限制滑块在轨道内，Overflow 允许中心到达端点。单值和多值共用。",
+    "props": {
+      "0": "defaultValue modelValue disabled orientation inverted min max step minStepsBetweenThumbs thumbAlignment"
+    },
+    "events": {
+      "0": "update:modelValue valueCommit"
+    }
+  },
+  "Toaster": {
+    "note": "toastOptions 设置通知默认值及标题、说明、动作、取消、样式和关闭按钮。ToastMessage 可逐条覆盖。支持队列、堆叠、同标识更新及移除。",
+    "props": {
+      "0": "richColors duration closeButton offset expand gap hotkey visibleToasts invert theme position closeButtonPosition swipeDirections icons containerAriaLabel toastOptions",
+      "2": "mobileOffset"
+    },
+    "slots": {
+      "0": "success-icon info-icon warning-icon error-icon close-icon loading-icon"
+    }
+  },
+  "Spinner": {
+    "note": "使用 Lucide LoaderCircle 图标和原生旋转动画。"
+  },
+  "LoadingMask": {
+    "note": "使用 renderText 替换 Spinner 的加载文字。",
+    "props": {
+      "0": "loading text"
+    },
+    "slots": {
+      "0": "default text"
+    }
+  },
+  "Stepper": {
+    "note": "Option 列表与 StepsScope.StepperItem 均能指定图标、标题、说明、完成状态和自定义内容。",
+    "props": {
+      "0": "defaultValue orientation modelValue linear announce renderLabel items"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label icon description title"
+    }
+  },
+  "StepperItem": {
+    "note": "自定义主体接收 StepScope，激活与完成状态变化时局部刷新。",
+    "props": {
+      "0": "step disabled completed title label description icon"
+    },
+    "slots": {
+      "0": "title label description icon default"
+    }
+  },
+  "Switch": {
+    "note": "value 提供表单提交值。beforeChange 和 beforeChangeAsync 可同步或异步拒绝切换。原生实现支持 Task 及异常回调。",
+    "props": {
+      "0": "disabled trueValue falseValue modelValue defaultValue size label leftLabel value beforeChange"
+    },
+    "events": {
+      "0": "update:modelValue change-error"
+    },
+    "slots": {
+      "0": "left-label thumb label default"
+    }
+  },
+  "Table": {
+    "note": "TableScope、content 和 renderOverflow 提供列声明、额外内容和溢出提示。stickyHeader 包含分组标题。",
+    "props": {
+      "0": "caption data columns rowKey sort defaultSort empty maxHeight cellSpan stickyHeader"
+    },
+    "events": {
+      "0": "update:sort"
+    },
+    "slots": {
+      "0": "cell header caption footer empty default overflow"
+    }
+  },
+  "Tabs": {
+    "note": "manualActivation 允许只移动焦点，按 Enter 后再激活。支持按面板保留已挂载内容。",
+    "props": {
+      "0": "defaultValue orientation modelValue unmountOnHide aria-label ariaLabel items renderLabel activationMode"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label content"
+    }
+  },
+  "TabPane": {
+    "note": "TabsScope.TabPane 携带稳定值和内容块。",
+    "props": {
+      "0": "value label disabled forceMount content"
+    },
+    "slots": {
+      "0": "label content default"
+    }
+  },
+  "TagsInput": {
+    "note": "addOnTab 提交输入值，inputProps 设置编辑器的属性和自定义行为。",
+    "props": {
+      "0": "modelValue defaultValue addOnPaste addOnBlur duplicate disabled delimiter max convertValue displayValue removeLabel addOnTab inputProps"
+    },
+    "events": {
+      "0": "invalid update:modelValue addTag removeTag"
+    },
+    "slots": {
+      "0": "tag remove"
+    }
+  },
+  "Textarea": {
+    "note": "value、cols、minRows 和 maxRows 控制初始值、宽度和行数。使用宿主测量器计算自动换行，renderControl 提供 ControlBinding。",
+    "props": {
+      "0": "prefix top suffix bottom modelValue defaultValue clearable clearLabel showCount maxlength minlength readonly rows wrap placeholder value cols autosize",
+      "2": "autocomplete"
+    },
+    "events": {
+      "0": "copy cut paste change beforeinput input invalid select update:modelValue before-clear clear"
+    },
+    "slots": {
+      "0": "prefix top suffix bottom count control"
+    }
+  },
+  "Toast": {
+    "note": "ToastData 提供静态预设，ToastMessage 可动态更新、暂停、继续、关闭及观察剩余时间。Loading 期间不自动关闭。type 仍缺少系统播报优先级。",
+    "props": {
+      "0": "onOpenChange defaultOpen open duration title description action variant forceMount toast",
+      "1": "type"
+    },
+    "events": {
+      "0": "pause escapeKeyDown update:open resume swipeStart swipeMove swipeCancel swipeEnd"
+    },
+    "slots": {
+      "0": "title description default action"
+    }
+  },
+  "ToastToaster": {
+    "note": "ToastManager 接收并排队通知。支持 label、swipeDirection、limit 和自定义内容，管理器在挂载时绑定并在卸载时释放。",
+    "props": {
+      "0": "duration disableSwipe swipeThreshold disableHoverPause label swipeDirection limit toastManager",
+      "2": "disableWindowBlurPause"
+    },
+    "slots": {
+      "0": "title description action default"
+    }
+  },
+  "ToggleGroup": {
+    "note": "GroupType.Single 和 Multiple 统一控制选择方式。业务模型使用键列表。",
+    "props": {
+      "0": "rovingFocus disabled orientation loop modelValue defaultValue options variant size spacing renderLabel type"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default label"
+    }
+  },
+  "ToggleGroupItem": {
+    "note": "可按单项覆盖 variant 和 size，缺省使用组设置。",
+    "props": {
+      "0": "value disabled label variant size"
+    },
+    "slots": {
+      "0": "label default"
+    }
+  },
+  "Toggle": {
+    "note": "支持按下状态、大小和自定义内容。",
+    "props": {
+      "0": "defaultValue modelValue disabled variant size"
+    },
+    "events": {
+      "0": "update:modelValue"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Tooltip": {
+    "note": "contentProps 配置原生气泡、悬停延时和样式。 contentProps 支持 ContentAttributes、焦点目标、自动尺寸、锚点选项以及关闭前后回调。",
+    "props": {
+      "0": "defaultOpen open delayDuration disableHoverableContent disableClosingTrigger disabled ignoreNonKeyboardFocus content contentProps"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "trigger content default"
+    }
+  },
+  "TooltipProvider": {
+    "note": "为一组提示设置显示延迟和连续悬停策略。",
+    "props": {
+      "0": "delayDuration skipDelayDuration disableClosingTrigger disableHoverableContent disabled ignoreNonKeyboardFocus content",
+      "1": ""
+    },
+    "slots": {
+      "0": "default",
+      "1": ""
+    }
+  },
+  "Tour": {
+    "note": "用 TourStep 列表声明步骤。遮罩会留出目标区域并随目标移动，末步确认触发 onFinish。",
+    "props": {
+      "0": "steps open defaultOpen step defaultStep"
+    },
+    "events": {
+      "0": "finish update:open update:step"
+    },
+    "slots": {
+      "0": "trigger title description default"
+    }
+  },
+  "TourStep": {
+    "note": "TourStep 用节点 id 定位，side 设置弹出方向。每步允许覆盖标题和说明。",
+    "props": {
+      "0": "target title description side"
+    },
+    "slots": {
+      "0": "title description default"
+    }
+  },
+  "Trace": {
+    "note": "可展开的多步骤轨迹。",
+    "slots": {
+      "0": "default"
+    }
+  },
+  "TraceLine": {
+    "note": "open 可双向绑定。状态图标区分运行、错误与等待，renderTitle 和 renderDescription 替换标题和说明。",
+    "props": {
+      "0": "title description disabled defaultOpen icon details open status"
+    },
+    "events": {
+      "0": "update:open"
+    },
+    "slots": {
+      "0": "default details icon title description"
+    }
+  },
+  "Typography": {
+    "note": "原生字号、字重、字体与引用样式。",
+    "props": {
+      "0": "variant"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Upload": {
+    "note": "accept 在系统对话框和选后校验两处生效。常用 MIME 与扩展名共用映射，未知 MIME 保留文件选择并交给 contentType 判断。支持取消和重试。",
+    "props": {
+      "0": "defaultValue multiple limit disabled readonly modelValue request accept",
+      "2": "form"
+    },
+    "events": {
+      "0": "error update:modelValue remove success reject pending-change"
+    },
+    "slots": {
+      "0": "trigger file"
+    }
+  },
+  "Watermark": {
+    "note": "tileWidth 和 tileHeight 以逻辑像素定义平铺尺寸。根据容器或全屏区域动态调整行列数，每轴最多 128 格。",
+    "props": {
+      "0": "text visible fullscreen rotate tileWidth tileHeight"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "DialogProvider": {
+    "note": "传入 DialogService，在应用中调用 show 或 close，面板读取标题和说明。",
+    "props": {
+      "0": "service"
+    },
+    "slots": {
+      "0": "default"
+    }
+  },
+  "Breadcrumb": {
+    "note": "选项数组确定导航路径。",
+    "props": {
+      "0": "items renderLabel"
+    },
+    "slots": {
+      "0": "default label separator"
+    }
+  },
+  "BreadcrumbItem": {
+    "note": "PathScope.BreadcrumbItem 接受 renderLabel 或尾部插槽，支持 current、ellipsis 和 href。",
+    "props": {
+      "0": "disabled label current ellipsis href"
+    },
+    "slots": {
+      "0": "label default"
+    }
+  }
+}
