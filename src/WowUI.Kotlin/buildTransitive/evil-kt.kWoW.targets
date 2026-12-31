@@ -1,11 +1,12 @@
 <Project>
-  <!-- DotKt 0.9.37 cannot project the C# extension block in this transitive image
-       codec. Skip its Kotlin metadata only. Keep the CLR compile and runtime assets. -->
+  <!-- dll2klib rejects the C# 14 receiver markers in Sdcb.SimdCodecs.Abstractions.
+       The sibling codecs expose its interfaces, so filter the family together
+       before DotKtResolveFrontendClasspath. Keep all CLR and runtime assets. -->
   <Target Name="KWoWFilterCodecMetadata" AfterTargets="DotKtResolveReferenceSets"
-          Condition="'$(DotKtVersion)' == '0.9.37'">
+          Condition="'$(DotKtVersion)' == '0.9.44'">
     <ItemGroup>
-      <_DotKtKlibReference Remove="@(_DotKtKlibReference)" Condition="$([System.String]::Copy('%(_DotKtKlibReference.Filename)').StartsWith('Sdcb.SimdCodecs.'))" />
-      <_DotKtFrontendMetadataInput Remove="@(_DotKtFrontendMetadataInput)" Condition="$([System.String]::Copy('%(_DotKtFrontendMetadataInput.Filename)').StartsWith('Sdcb.SimdCodecs.'))" />
+      <_DotKtKlibReference Remove="@(_DotKtKlibReference)"
+                           Condition="'%(_DotKtKlibReference.NuGetPackageVersion)' == '2.1.0' and $([System.String]::Copy('%(_DotKtKlibReference.Filename)').StartsWith('Sdcb.SimdCodecs.'))" />
     </ItemGroup>
     <PropertyGroup>
       <_DotKtAllKlibReferences>@(_DotKtKlibReference->'%(FullPath)', ';');@(_DotKtDelegateCatalogReference->'%(FullPath)', ';')</_DotKtAllKlibReferences>

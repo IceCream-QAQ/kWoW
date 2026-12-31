@@ -2,7 +2,7 @@
 
 A declarative Kotlin DSL for [WowUI](https://github.com/joesdu/wow-ui) on .NET 11, inspired by [kAwA](https://github.com/IceCream-QAQ/kAwA). DotKt builds the Kotlin sources into .NET assemblies. WowUI owns the retained nodes, signal graph, layout and rendering.
 
-Use DotKt.Sdk 0.9.37, the [DotKt feed](https://dotkt.utatane.dev/nuget/index.json) for `DotKt.*`, and NuGet.org for WowUI 0.1.3. The build requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch).
+Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) and WowUI 0.1.3 from NuGet.org. Rebuild Kotlin libraries and their consumers together when upgrading. Compiling Kotlin requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch). NuGet supplies `DotKt.Stdlib` transitively. The compiler toolchain stays in the build environment.
 
 | Package | Kotlin import | Features |
 | --- | --- | --- |
@@ -45,4 +45,4 @@ Run with `dotnet run` or use `dotnet run -- --headless` for a three-frame smoke 
 
 For Ant Design, reference `evil-kt.kWoW.AntDesign`, import `wowui.kotlin.antdesign.*` and call `builder.antDesign()` inside `application`. This registers the native design system and connects overlays to the active window. Use `AntSlider(::level)` with a Float property delegated to `state`, or `AntProgress { level }` to track changes. The typed nodes expose `Configure`, `Bind`, `Ref` and slot APIs. The package includes a small CLR adapter for nullable date and time range callbacks.
 
-The core package supplies a build target for DotKt 0.9.37 that skips projecting the transitive Sdcb.SimdCodecs assemblies into Kotlin metadata. The CLR runtime dependencies remain intact.
+The core package supplies a build target for DotKt 0.9.44 that skips Kotlin metadata projection for Sdcb.SimdCodecs 2.1.0. The CLR compile and runtime dependencies remain intact.

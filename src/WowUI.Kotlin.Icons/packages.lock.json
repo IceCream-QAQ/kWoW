@@ -4,15 +4,15 @@
     "net11.0": {
       "DotKt.Stdlib": {
         "type": "Direct",
-        "requested": "[0.9.37, )",
-        "resolved": "0.9.37",
-        "contentHash": "XcwrzPQipHpErYMrWa9K7+DvHzjEGLYFp0vk3WnWYMCndacofg9gbyi/96tufVbDMhJr28856LNcDiekT83BNA=="
+        "requested": "[0.9.44, )",
+        "resolved": "0.9.44",
+        "contentHash": "4M2mrwhmSTss5zZ0APwjxYm1vwXqsn04FnGSwqpXHh+9akznbeVJMJFsLl1YibkA2n2vCS2vF9uuzzNMASHS2A=="
       },
       "DotKt.Toolchain": {
         "type": "Direct",
-        "requested": "[0.9.37, )",
-        "resolved": "0.9.37",
-        "contentHash": "oguMrTCGXGA+NQ13/rWABPUi1K/RfLekxNwmZfmmc1DO5PBT3crWZgppDwLmNFwr7qMvb1hN4ZWNwS1l5XdMrw=="
+        "requested": "[0.9.44, )",
+        "resolved": "0.9.44",
+        "contentHash": "CZW9YnRtkUVV4Yr7o71qsi4qXpy9K6Yzh9dG4w6Th4qu8npEZArl0T6qj4KgSNGPRdQJ2rGosGtdgDXqUxT65Q=="
       },
       "WowUI.Lucide.Icons": {
         "type": "Direct",
@@ -173,7 +173,7 @@
       "evil-kt.kWoW": {
         "type": "Project",
         "dependencies": {
-          "DotKt.Stdlib": "[0.9.37, )",
+          "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Controls": "[0.1.3, 0.1.3]"
         }
       }

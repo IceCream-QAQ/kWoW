@@ -1,6 +1,6 @@
 <Project>
   <!-- ProjectReference outputs may not exist yet. Keep reference discovery and
-       explicit DotKtResolveKlibReferences, but leave emission to normal builds. -->
+       explicit DotKtResolveFrontendClasspath, but leave emission to normal builds. -->
   <Target Name="KotlinCompile" />
   <Target Name="DotKtComputeEmitOptions" />
   <Target Name="DotKtIlEmit" />

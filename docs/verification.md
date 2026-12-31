@@ -6,16 +6,16 @@
 
 `View` 继承 [WowUI 的 DeclarativeComponent](https://github.com/joesdu/wow-ui/blob/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948/src/WowUI.Controls/DeclarativeUi.cs)。每个构建块收集原生描述对象，挂载后由 WowUI 的 `NodeArena`、响应式调度器、布局引擎和桌面会话管理。DSL、示例与检查程序用 Kotlin 编写。构建无需另行下载两个参考仓库。
 
-- **版本**　WowUI 0.1.3 的 NuGet 元数据对应 [0fb0da0](https://github.com/joesdu/wow-ui/tree/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948)。[DotKt 0.9.37](https://github.com/tmyt/dotkt/tree/6ed5f06aca8823d487132f63b6a65fe3133c94f0) 由自建源提供。版本定义和锁文件随项目保留。
-- **范围回调**　DotKt 0.9.37 会擦除嵌套在 CLR 元组中的可空值类型。日期和时间范围控件使用 [RangeBinding.cs](../src/WowUI.Kotlin.AntDesign.Interop/RangeBinding.cs) 把原生回调中的元组分成两个可空参数。适配程序集随 Ant Design 包一起分发，无需额外引用。
-- **编译兼容**　DotKt 0.9.37 的 `dll2klib` 处理 Sdcb.SimdCodecs.Abstractions 2.1.0 的 C# 14 扩展块时会报 `malformed C# 14 static extension graph`。[构建目标](../src/WowUI.Kotlin/buildTransitive/evil-kt.kWoW.targets) 仅在这个 DotKt 版本下跳过 `Sdcb.SimdCodecs.*` 的 Kotlin 元数据投影，CLR 编译引用和运行时 DLL 均保留。这个版本的 Kotlin 代码无法直接导入这些编解码类型。升级 DotKt 时应重新验证是否仍需此规则。
+- **版本**　WowUI 0.1.3 的 NuGet 元数据对应 [0fb0da0](https://github.com/joesdu/wow-ui/tree/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948)。[DotKt 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) 的 SDK、工具链和运行时标准库都来自 NuGet.org。升级时需用同一版本重编 Kotlin 类库、示例和测试。
+- **范围回调**　日期和时间范围控件通过 [RangeBinding.cs](../src/WowUI.Kotlin.AntDesign.Interop/RangeBinding.cs) 把原生回调中的 CLR 元组分成两个可空参数，避免依赖嵌套可空类型的投影方式。适配程序集随 Ant Design 包一起分发。
+- **编译兼容**　实测 DotKt 0.9.44 的 `dll2klib` 处理 Sdcb.SimdCodecs.Abstractions 2.1.0 的 C# 14 扩展块时仍报 `malformed C# 14 static extension graph`。仅过滤 Abstractions 会导致其他编解码器无法解析 `IStreamingImageDecoder`。[构建目标](../src/WowUI.Kotlin/buildTransitive/evil-kt.kWoW.targets) 针对此版本组合跳过 `Sdcb.SimdCodecs.*` 的 Kotlin 元数据投影。Kotlin 代码无法直接导入这些编解码类型，CLR 编译引用和运行时 DLL 均保留。升级后需复测这条规则。
 - **桌面根节点**　WowUI 0.1.3 在同步视口时会用窗口尺寸替换根节点内联样式。kWoW 宿主默认关闭 `StretchRootToWindow`，让根节点保留背景、间距等设置。应用可通过 `options { ... }` 显式覆盖。
 - **扩展布局**　原生布局回调提供布局表和节点 ID，编辑接口还需要对应的 arena。宿主按窗口用弱表关联两者，支持同线程多窗口。原生宿主嵌入时见[开发指南](guide.md)。
-- **工程配置**　沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的 DotKt 项目组织、NuGet 源配置和 Rider 设计时目标。设计时目标只在 IDE 加载项目模型时跳过代码生成。
+- **工程配置**　[设计时目标](../scripts/DotKt.DesignTime.targets) 在 IDE 加载项目模型时跳过代码生成。还原后可运行 `dotnet msbuild src/WowUI.Kotlin/WowUI.Kotlin.csproj -getTargetResult:DotKtResolveFrontendClasspath` 检查前端类路径。首项为当前目标框架的 Kotlin 标准库。
 
 ## 复现
 
-在项目根目录运行 `./scripts/verify.sh`。首次还原需要访问 DotKt 自建源与 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。
+在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。
 
 | 检查入口 | 覆盖范围 |
 | --- | --- |

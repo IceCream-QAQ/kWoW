@@ -40,7 +40,7 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 | [今日清单](samples/Todo.kt) | 在输入框里按回车添加任务。打开一行的删除确认，再反转顺序，确认框会跟着那条任务移动。 |
 | [海岸来信](samples/Catalog.kt) | 编辑寄语、调整字号、切换[灯塔的日景和落日](samples/Coast.kt)。在图标页搜索邮戳，选择后回到明信片。语言可以随时切换。 |
 
-在新机器上安装 **.NET 11 SDK**、**.NET 10 运行时**（10.0.12 或更新的 10.0 补丁）和 **Java 21+**。DotKt 0.9.37 的编译工具使用 .NET 10 和 Java，应用目标是 `net11.0`。源码构建使用 [NuGet.Config](NuGet.Config) 中的 DotKt 源和 NuGet.org，版本由 [global.json](global.json)、[Directory.Build.props](Directory.Build.props) 和各工程的锁文件确定。
+从源码构建 Kotlin 工程时安装 **.NET 11 SDK**、**.NET 10 运行时**（10.0.12 或更新的 10.0 补丁）和 **Java 21+**。[DotKt 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) 和 WowUI 均由 NuGet.org 提供。[global.json](global.json)、[Directory.Build.props](Directory.Build.props) 和各工程的锁文件确定版本。升级前编译的 Kotlin 库和应用需要一起重新构建。
 
 已有 `dotnet` 环境也可直接运行，包括 Windows。去掉 `--headless` 可打开桌面窗口。
 
@@ -113,7 +113,7 @@ fun main(args: Array<String>) {
 新建 `CounterApp.csproj`，将上面的 Kotlin 示例保存为同目录的 `Main.kt`，运行 `dotnet run`。
 
 ```xml
-<Project Sdk="DotKt.Sdk/0.9.37">
+<Project Sdk="DotKt.Sdk/0.9.44">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>

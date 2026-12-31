@@ -3,8 +3,8 @@ using WowUI.AntDesign;
 
 namespace WowUI.Kotlin.AntDesign.Interop;
 
-// DotKt 0.9.37 erases Nullable<T> nested in ValueTuple to object. Keep the
-// native tuples on the CLR side and expose their endpoints as scalar arguments.
+// Keep native ValueTuples on the CLR side so that the Kotlin binding receives
+// the two nullable endpoints as scalar arguments.
 public static class RangeBinding
 {
     public static void BindDates(AntRangePicker picker, Action<DateOnly?, DateOnly?> write) =>
