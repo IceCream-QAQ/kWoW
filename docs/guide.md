@@ -177,6 +177,10 @@ val messages = translations("zh-CN", fallback = "en") {
 
 在 `Text { messages.plural("items", count) }` 里读取，修改 `messages.language` 即可切换显示。普通文案可用 `LocalizedText(messages, "title")`。命名占位符使用 `messages.format("welcome", "name", userName)`。
 
+### shadcn
+
+项目引用 `evil-kt.shadcn.kwow`，导入 `shadcn.kwow.*`。需要使用 shadcn 按钮时显式导入 `shadcn.kwow.Button`，然后在 `application` 块里调用 `builder.shadcn()`。默认使用 Nova 风格和 Neutral 中性灰。在 `ui` 块里可以直接用 `Input(::name, placeholder = "名称")`、`Switch(::dark, "深色模式")` 或 `Progress { percent }`。详见 [78 组组件索引](shadcn-components.md)和[主题设置](shadcn.md)。
+
 核心库的 `Button` 已从 `UiScope` 成员移到同包的扩展函数。已有 `import wowui.kotlin.*` 的代码重新编译即可。使用逐项导入时，请补上 `import wowui.kotlin.Button`。同时使用两种按钮时可以给其中一个导入取别名。
 
 ## 桌面与测试

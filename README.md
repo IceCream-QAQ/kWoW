@@ -6,15 +6,21 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ## shadcn
 
-78 组组件覆盖 [@icecreamqaq/shadcn 0.7.1 的组件目录](https://shadcn.icecreamqaq.com/components/)。每组都提供 [WowUI 原生控件](src/shadcn)和 [Kotlin DSL](src/shadcn.kwow)。运行 `./scripts/run.sh shadcn --route=/components` 打开 10 页交互图鉴。右上角可切换 8 种风格和 24 套配色，默认使用 **Nova + Neutral（中性灰）**。
+[78 组组件](docs/shadcn-components.md)覆盖 [@icecreamqaq/shadcn 0.7.1 的组件目录](https://shadcn.icecreamqaq.com/components/)。每组都提供 [WowUI 原生控件](src/shadcn)和 [Kotlin DSL](src/shadcn.kwow)。运行 `./scripts/run.sh shadcn --route=/components` 打开 10 页交互图鉴。右上角可切换 8 种风格和 24 套配色，默认使用 **Nova + Neutral（中性灰）**。
 
-| [组件图鉴](samples/ShadcnGallery.kt) | 表格与图表 |
+| [组件图鉴](samples/ShadcnGallery.kt) | [表格与图表](docs/shadcn-components.md#表格与图表) |
 | :--- | :--- |
 | ![shadcn 基础与排版组件图鉴](docs/gallery/shadcn-components.png) | ![深色模式下的柱状图、可排序表格与实时筛选](docs/gallery/shadcn-tables.png) |
 
-| [活动邀请](samples/ShadcnDemo.kt) | 风格与配色 |
+| [活动邀请](samples/ShadcnDemo.kt) | [风格与配色](docs/shadcn.md#主题) |
 | :--- | :--- |
 | ![Nova 和中性灰的活动邀请编辑器](docs/gallery/shadcn.png) | ![深色模式下的 8 种风格和 24 套配色](docs/gallery/shadcn-themes.png) |
+
+原生包可以直接用于 C# 项目。组件 API 参考 [@icecreamqaq/shadcn](https://shadcn.icecreamqaq.com/guide/component-api.html)，通过简单属性和同名插槽提供内容。样式和配色参考 [shadcn/ui 官方注册表](https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry)。[接入示例](docs/shadcn.md) · [桌面版差异](docs/shadcn-components.md#桌面实现的约定) · [覆盖与交互检查](tests/ShadcnGalleryChecks.kt)
+
+[成员核对表](docs/shadcn-api.md)逐组列出 2,889 个属性、事件和插槽的支持情况。[341 项组件专属差异复核](docs/shadcn-341.md)可按原始成员名查找桌面端写法和仍有差异的行为。[渲染对比](docs/shadcn-render.md)记录了 78 组组件的浅色和深色截图测量结果。按[复测说明](scripts/shadcn/README.md)可生成离线页面，搜索成员、并排查看修复前后截图，或使用叠图和像素差异图定位问题。
+
+[![Vue 和 WowUI 图片查看器修复前后的实测截图](docs/gallery/shadcn-comparison.png)](docs/shadcn-render.md)
 
 ## Ant Design 控件图鉴
 
@@ -118,11 +124,17 @@ fun main(args: Array<String>) {
 
 ## 本地打包与使用
 
+普通 C# 项目使用 `Microsoft.NET.Sdk` 和 `net11.0`，只需引用 `evil-kt.shadcn`。该包没有 Kotlin 标准库依赖。[C# 接入示例](docs/shadcn.md#直接使用-c)展示了如何挂载控件和处理点击。
+
+Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核心包和 `DotKt.Stdlib`。引用编译好的绑定包也不需要在 C# 工程中安装 Kotlin 编译器。
+
 ```sh
 ./scripts/verify.sh
 ```
 
 脚本以 Release 配置运行[交互测试](tests)、六个无窗口示例入口并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
+
+在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。
 
 在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
 

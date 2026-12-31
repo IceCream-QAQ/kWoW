@@ -59,8 +59,9 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [ShadcnChecks.kt](../tests/ShadcnChecks.kt) | 8 种风格和 24 套配色的明暗组合、输入法、键盘与拖动、插槽卸载和主题切换时保留输入 |
 | [ShadcnApiChecks.kt](../tests/ShadcnApiChecks.kt) | 精确导入与别名、属性和插槽优先级、父级拒绝更新、组件自管理状态、清空输入框、按值选择与跳过禁用项 |
 | [ShadcnAdapterChecks.kt](../tests/ShadcnAdapterChecks.kt) | 混合单位约束和折叠、容器断点、消息定位、年份跳转、外部答题状态、校验失效、图表标记、菜单和通知更新 |
-| [ShadcnParityChecks.kt](../tests/ShadcnParityChecks.kt) | 341 项组件专属差异中的代表性路径。属性比较、插槽刷新、菜单单选、命令弹窗、问卷答案、表单字段保留、异步拒绝、日期快捷项、图表悬停、表头分组、多面板和消息锚点 |
+| [ShadcnParityChecks.kt](../tests/ShadcnParityChecks.kt) | [341 项组件专属差异](shadcn-341.md)中的代表性路径。属性比较、插槽刷新、菜单单选、命令弹窗、问卷答案、表单字段保留、异步拒绝、日期快捷项、图表悬停、表头分组、多面板和消息锚点 |
 | [ShadcnMemberChecks.kt](../tests/ShadcnMemberChecks.kt) | 范围滑块、表单校验、取消清空、标签粘贴、浮层首帧定位、问卷回退和重置、跨月、合并单元格、图表悬停、异步上传重试与取消 |
+| [ShadcnRender.kt](../tests/ShadcnRender.kt) | 按[复测说明](../scripts/shadcn/README.md)另行取帧。与实际 Vue 组件做 156 对[明暗画面对比](shadcn-render.md)，并验证浮层尺寸和图片解码 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
 | [verify-package.sh](../scripts/verify-package.sh) | 在独立目录和新缓存中通过 Hosting 传递引入核心包，再加入其余包，分别运行最小计数器和完整控件示例。外部依赖复用已还原的本机 NuGet 包源。 |
 
@@ -76,6 +77,8 @@ macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运�
 | shadcn | 默认页和深色主题面板 | 默认页和深色主题面板各 5 帧提交并显示，含截图帧 | 89 和 163 |
 | shadcn --route=/components | 图鉴 10 页及交互测试通过 | 10 页各 3 帧，共 30 帧提交并显示 | 137 |
 | catalog | 首页 3 帧通过，测试遍历 16 页 | 16 页各 3 帧，共 48 帧提交并显示 | 235 |
+
+[周报示例](examples/WeeklyReport.kt)另行编译并在 900 × 772 的窗口中运行。WowUI.Gpu Metal 提交并显示 6 帧，含一帧[组合组件截图](gallery/shadcn-bindings.png)。[成员复核](shadcn-341.md)的默认用例和新增配置分别由 156 对截图及交互测试验证，默认截图不覆盖所有可选参数。
 
 默认启动、显式选择 WowUI.Gpu 和显式选择 Impeller 三轮测试均遍历了图鉴的 16 页，每轮 48 帧全部显示。选择页和日期页的绘制命令数在不同轮次间有 2 条的波动。直接打开这两页对照截图，两种后端的字重和行高略有差异，控件均正常显示。帧数取自 WowUI 后端报告。
 
