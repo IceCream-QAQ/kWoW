@@ -4,7 +4,7 @@
 
 运行 `./scripts/run.sh catalog` 打开图鉴。左侧支持按 Kotlin 函数名或中文控件名搜索，点击结果可在页面顶部查看调用片段。每页都有重置按钮、可折叠代码和本页控件索引。切换页面、主题或语言会保留由页面模型持有的状态。
 
-下表覆盖 [WowUI.AntDesign 0.1.3](https://github.com/joesdu/wow-ui/tree/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948/src/WowUI.AntDesign) 中 102 个公开、非抽象的 `WowComponent` 子类。泛型类型按声明计一次，复合组件的面板、表单项和宿主分别计入。Mobile、Charts、X 和 Web3 是独立的包。
+下表覆盖 [WowUI.AntDesign 0.2.1](https://github.com/joesdu/wow-ui/tree/c75cf9f8facfec4cf363bb0f5d126acf7ec26062/src/WowUI.AntDesign) 中 102 个公开、非抽象的 `WowComponent` 子类。泛型类型按声明计一次，复合组件的面板、表单项和宿主分别计入。Mobile、Charts、X 和 Web3 是独立的包。
 
 ## 使用约定
 
@@ -246,7 +246,7 @@
 | [`AntDrawer`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 抽屉 | `AntDrawer("Detail", ::open) { Text("Cape Light") }` |
 | [`AntPopconfirm`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 气泡确认框 | `AntPopconfirm("Remove?", { remove() }) { Text("Remove") }` |
 | [`AntPopover`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 气泡卡片 | `AntPopover("Station", "North Cape") { Text("Details") }` |
-| [`AntTooltip`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 文字提示 | `AntTooltip("More information") { Text("Hover") }` |
+| [`AntTooltip`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 文字提示 | `AntTooltip("More information", maxWidth = 192) { Text("Hover") }` |
 | [`AntTour`](../src/WowUI.Kotlin.AntDesign/Feedback.kt) | 漫游式引导 | `AntTour(steps, ::open)` |
 
 ## [消息与通知](../samples/catalog/Feedback.kt)

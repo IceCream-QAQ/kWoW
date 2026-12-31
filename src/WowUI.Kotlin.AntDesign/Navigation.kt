@@ -28,6 +28,7 @@ fun UiScope.AntBreadcrumb(items: List<AntBreadcrumbItem>, onClick: (AntBreadcrum
 fun UiScope.AntMenu(items: List<AntMenuItem>, selected: KMutableProperty0<List<String>>,
                     mode: AntMenuMode = AntMenuMode.Vertical) =
     component(WowUI.AntDesign.AntMenu()).Configure { menu ->
+        menu.OverlayManager = antWindow()?.Overlays
         menu.Mode = mode
         menu.Items = items.antItems()
         menu.OnSelect = { selected.set(it.values()) }
@@ -36,7 +37,7 @@ fun UiScope.AntMenu(items: List<AntMenuItem>, selected: KMutableProperty0<List<S
 fun UiScope.AntDropdown(items: List<AntMenuItem>, onSelect: (AntMenuClickInfo) -> Unit,
                         content: UiScope.() -> Unit) =
     component(WowUI.AntDesign.AntDropdown()).Configure { drop ->
-        antWindow()?.let { drop.OverlayManager = it.Overlays; drop.ViewportRect = it.viewport() }
+        drop.OverlayManager = antWindow()?.Overlays
         drop.Trigger = AntDropdownTrigger.Click
         drop.MenuItems = items.antItems()
         drop.OnMenuClick = { onSelect(it) }
@@ -45,7 +46,7 @@ fun UiScope.AntDropdown(items: List<AntMenuItem>, onSelect: (AntMenuClickInfo) -
 fun UiScope.AntDropdownButton(label: String, items: List<AntMenuItem>, onSelect: (AntMenuClickInfo) -> Unit,
                               action: () -> Unit) =
     component(WowUI.AntDesign.AntDropdownButton()).Configure { button ->
-        antWindow()?.let { button.OverlayManager = it.Overlays; button.ViewportRect = it.viewport() }
+        button.OverlayManager = antWindow()?.Overlays
         button.MenuItems = items.antItems()
         button.Text = label
         button.OnMenuClick = { onSelect(it) }

@@ -1,7 +1,9 @@
 package samples.catalog
 
 import System.Threading.CancellationToken
+import System.Type
 import WowUI.AntDesign.AntLocale
+import WowUI.Controls.UiElement
 import WowUI.Style.CssLength
 import WowUI.Hosting.IWowUIBuilder
 import WowUI.Layout.LayoutStyleTable
@@ -60,6 +62,8 @@ internal fun UiScope.tool(p: Look, icon: String, label: String, id: String, acti
             Text(label).fontSize(13).foregroundColor(p.ink)
         }
     }.id(id).centered().padding(12, 7).cornerRadius(8).border(p.edge).background(p.panel)
+
+private val wowVersion = (UiElement::class as Type).Assembly.GetName().Version!!.ToString(3)
 
 class AntCatalog(private val start: String = "/studio") : View() {
     private val groups = sections()
@@ -158,7 +162,7 @@ class AntCatalog(private val start: String = "/studio") : View() {
             }.height(0).expanded().id("sidebar-pages")
             HStack(spacing = 8) {
                 VStack {}.size(7).cornerRadius(4).background(Color("#22a67c"))
-                Text("WowUI  0.1.3").font(Font.caption).foregroundColor(p.muted)
+                Text("WowUI  $wowVersion").id("engine-version").font(Font.caption).foregroundColor(p.muted)
             }.height(28).padding(10, 4)
         }.width(224).padding(14, 12).background(p.nav).fillHeight()
     }

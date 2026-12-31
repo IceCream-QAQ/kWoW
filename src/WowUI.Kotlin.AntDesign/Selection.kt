@@ -32,10 +32,7 @@ fun UiScope.AntCheckboxGroup(options: List<AntCheckboxOption>, selected: KMutabl
 fun <T> UiScope.AntSelect(options: List<AntSelectOption<T>>, value: KMutableProperty0<T?>,
                           placeholder: String = "", search: Boolean = false) =
     component(WowUI.AntDesign.AntSelect<T>()).Configure { select ->
-        antWindow()?.let { window ->
-            select.OverlayManager = window.Overlays
-            select.ViewportRectProvider = { window.viewport() }
-        }
+        select.OverlayManager = antWindow()?.Overlays
         select.Options = options.antItems()
         select.Placeholder = placeholder
         select.ShowSearch = search
@@ -51,7 +48,7 @@ fun UiScope.AntSegmented(options: List<AntSegmentedOption>, value: KMutablePrope
 fun UiScope.AntCascader(options: List<AntCascaderOption>, path: KMutableProperty0<List<String>>,
                         placeholder: String = "") =
     component(WowUI.AntDesign.AntCascader()).Configure { control ->
-        antWindow()?.let { control.OverlayManager = it.Overlays; control.ViewportRect = it.viewport() }
+        control.OverlayManager = antWindow()?.Overlays
         control.Options = options.antItems()
         control.Placeholder = placeholder
         control.OnChange = { path.set(it.values()) }
@@ -60,7 +57,7 @@ fun UiScope.AntCascader(options: List<AntCascaderOption>, path: KMutableProperty
 fun UiScope.AntTreeSelect(nodes: List<AntTreeNode>, selected: KMutableProperty0<List<String>>,
                           multiple: Boolean = false) =
     component(WowUI.AntDesign.AntTreeSelect()).Configure { tree ->
-        antWindow()?.let { tree.OverlayManager = it.Overlays; tree.ViewportRect = it.viewport() }
+        tree.OverlayManager = antWindow()?.Overlays
         tree.TreeData = nodes.antItems()
         tree.Multiple = multiple
         tree.OnChange = { selected.set(it.values()) }
@@ -76,7 +73,7 @@ fun UiScope.AntTransfer(items: List<AntTransferItem>, target: KMutableProperty0<
 
 fun UiScope.AntColorPicker(value: KMutableProperty0<ColorRgba?>, showText: Boolean = true) =
     component(WowUI.AntDesign.AntColorPicker()).Configure { picker ->
-        antWindow()?.let { picker.OverlayManager = it.Overlays; picker.ViewportRect = it.viewport() }
+        picker.OverlayManager = antWindow()?.Overlays
         picker.ShowText = showText
         picker.OnChange = { color, _ -> value.set(color) }
         picker.OnClear = { value.set(null) }

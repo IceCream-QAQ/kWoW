@@ -55,7 +55,7 @@ fun UiScope.AntTextArea(placeholder: String, text: KMutableProperty0<String>, ro
 fun UiScope.AntAutoComplete(text: KMutableProperty0<String>, options: List<AntAutoCompleteOption>,
                             placeholder: String = "") =
     component(WowUI.AntDesign.AntAutoComplete()).Configure { field ->
-        antWindow()?.let { field.OverlayManager = it.Overlays; field.ViewportRect = it.viewport() }
+        field.OverlayManager = antWindow()?.Overlays
         field.Placeholder = placeholder
         field.Options = options.antItems()
         field.OnChange = { text.set(it) }
@@ -64,7 +64,7 @@ fun UiScope.AntAutoComplete(text: KMutableProperty0<String>, options: List<AntAu
 fun UiScope.AntMentions(text: KMutableProperty0<String>, options: List<AntMentionOption>,
                         placeholder: String = "") =
     component(WowUI.AntDesign.AntMentions()).Configure { field ->
-        antWindow()?.let { field.OverlayManager = it.Overlays; field.ViewportRect = it.viewport() }
+        field.OverlayManager = antWindow()?.Overlays
         field.Placeholder = placeholder
         field.Options = options.antItems()
         field.OnChange = { text.set(it) }

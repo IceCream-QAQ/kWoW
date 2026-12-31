@@ -121,13 +121,14 @@ fun main(args: Array<String>) {
 | 日期和时间范围 | `AntRangePicker` 的两个端点为 `System.DateOnly?`，`AntTimeRangePicker` 则使用 `System.TimeOnly?`。清空时端点为 `null`。[日期示例](../samples/catalog/Choices.kt) |
 | 大表格 | `AntTable` 接收数据读取函数和稳定键。列可传 `compare` 来启用原生排序。用 `height` 限制表体视口。[万行示例](../samples/catalog/Records.kt) |
 | 浮层 | `AntModal`、`AntDrawer` 和 `AntTour` 通过可写的布尔属性控制开关。需要调用原生 API 的消息宿主可用 `.Ref` 获取。[反馈示例](../samples/catalog/Feedback.kt) |
+| 提示框 | `AntTooltip("提示内容", maxWidth = 192) { Text("悬停") }` 让 WowUI 根据字体和内容计算尺寸，达到宽度上限后换行。省略 `maxWidth` 时使用主题默认值。 |
 | 嵌套容器 | 在 `AntSplitter` 块内使用 `AntSplitterPanel`，每个面板可分别指定初始尺寸、最小尺寸和是否允许折叠。[布局示例](../samples/catalog/Basics.kt) |
 
 通过 `builder.antDesign { Theme = antTheme(dark = true, compact = true) }` 可设置初始主题。在 UI 线程上可通过 `antProvider()` 取得上下文中的 `ConfigProvider`，调用 `provider.UpdateTheme(antTheme(dark), provider.ButtonOverride)` 动态切换。图鉴的页面状态存放在路由出口之外，返回页面时保留上次调整的参数。
 
 ### 图标
 
-`Icon("sailboat", 24, Color.blue)` 按名称加载，`Icon({ name }, 24)` 会追踪名称变化。可用 `Icons.names` 列出规范名称，`Icons.find(name)` 查找名称及别名，未找到时返回 `null`。直接传入 `LucideIconData` 可以避开完整目录查找。图标来自 WowUI.Lucide.Icons 包，参见[上游许可说明](https://github.com/joesdu/wow-ui/blob/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948/src/WowUI.Lucide.Icons/THIRD-PARTY-NOTICES.md)。
+`Icon("sailboat", 24, Color.blue)` 按名称加载，`Icon({ name }, 24)` 会追踪名称变化。可用 `Icons.names` 列出规范名称，`Icons.find(name)` 查找名称及别名，未找到时返回 `null`。直接传入 `LucideIconData` 可以避开完整目录查找。图标来自 WowUI.Lucide.Icons 包，参见[上游许可说明](https://github.com/joesdu/wow-ui/blob/c75cf9f8facfec4cf363bb0f5d126acf7ec26062/src/WowUI.Lucide.Icons/THIRD-PARTY-NOTICES.md)。
 
 ### 路由
 

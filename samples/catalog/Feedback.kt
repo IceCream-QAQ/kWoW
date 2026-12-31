@@ -82,8 +82,9 @@ internal class Popups : Demo(
         }
         panel(p, p.t("气泡提示", "Anchored overlays")) {
             AntSpace(24) {
-                AntTooltip(p.t("这里显示补充信息", "Extra information")) {
-                    Text(p.t("悬停提示", "Hover me")).padding(10).foregroundColor(p.accent)
+                AntTooltip(p.t("北岬灯塔每十二秒闪烁一次，晴天能见距离约为十八海里。",
+                    "The beacon flashes every twelve seconds and is visible up to eighteen nautical miles."), maxWidth = 192) {
+                    Text(p.t("悬停提示", "Hover me")).id("tooltip-trigger").padding(10).foregroundColor(p.accent)
                 }
                 AntPopover(p.t("位置", "Location"), "35° 42′ N") {
                     Text(p.t("查看位置", "Show coordinates")).padding(10).foregroundColor(p.accent)

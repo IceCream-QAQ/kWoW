@@ -7,7 +7,6 @@ import System.Threading.ThreadLocal
 import WowUI.AntDesign.AntConfigContext
 import WowUI.AntDesign.ConfigProvider
 import WowUI.Core.ActionDisposable
-import WowUI.Core.LayoutRect
 import WowUI.Core.WowComponent
 import WowUI.Hosting.IWowUIDesignSystem
 import WowUI.Hosting.WowUIContext
@@ -40,8 +39,6 @@ class AntWindowServices : IWowUIDesignSystem {
 
 fun antWindow(): WowUIContext? =
     windows.Value?.lastOrNull { it.Scheduler === ReactiveScheduler.Current }
-
-internal fun WowUIContext.viewport() = LayoutRect(0f, 0f, ViewportWidth, ViewportHeight)
 
 fun antProvider(): ConfigProvider? {
     val window = antWindow() ?: return null

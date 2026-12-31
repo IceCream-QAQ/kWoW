@@ -4,14 +4,18 @@
 
 ## 实现边界
 
-`View` 继承 [WowUI 的 DeclarativeComponent](https://github.com/joesdu/wow-ui/blob/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948/src/WowUI.Controls/DeclarativeUi.cs)。每个构建块收集原生描述对象，挂载后由 WowUI 的 `NodeArena`、响应式调度器、布局引擎和桌面会话管理。DSL、示例与检查程序用 Kotlin 编写。构建无需另行下载两个参考仓库。
+`View` 继承 [WowUI 的 DeclarativeComponent](https://github.com/joesdu/wow-ui/blob/c75cf9f8facfec4cf363bb0f5d126acf7ec26062/src/WowUI.Controls/DeclarativeUi.cs)。每个构建块收集原生描述对象，挂载后由 WowUI 的 `NodeArena`、响应式调度器、布局引擎和桌面会话管理。DSL、示例与检查程序用 Kotlin 编写。构建无需另行下载两个参考仓库。
 
-- **版本**　WowUI 0.1.3 的 NuGet 元数据对应 [0fb0da0](https://github.com/joesdu/wow-ui/tree/0fb0da0c10ef9dbf5e3631046f1c4c57220e6948)。[DotKt 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) 的 SDK、工具链和运行时标准库都来自 NuGet.org。升级时需用同一版本重编 Kotlin 类库、示例和测试。
+- **版本**　WowUI 0.2.1 的 NuGet 元数据对应 [c75cf9f](https://github.com/joesdu/wow-ui/tree/c75cf9f8facfec4cf363bb0f5d126acf7ec26062)。[DotKt 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) 的 SDK、工具链和运行时标准库都来自 NuGet.org。升级时需用同一版本重编 Kotlin 类库、示例和测试。
 - **范围回调**　日期和时间范围控件通过 [RangeBinding.cs](../src/WowUI.Kotlin.AntDesign.Interop/RangeBinding.cs) 把原生回调中的 CLR 元组分成两个可空参数，避免依赖嵌套可空类型的投影方式。适配程序集随 Ant Design 包一起分发。
 - **编译兼容**　实测 DotKt 0.9.44 的 `dll2klib` 处理 Sdcb.SimdCodecs.Abstractions 2.1.0 的 C# 14 扩展块时仍报 `malformed C# 14 static extension graph`。仅过滤 Abstractions 会导致其他编解码器无法解析 `IStreamingImageDecoder`。[构建目标](../src/WowUI.Kotlin/buildTransitive/evil-kt.kWoW.targets) 针对此版本组合跳过 `Sdcb.SimdCodecs.*` 的 Kotlin 元数据投影。Kotlin 代码无法直接导入这些编解码类型，CLR 编译引用和运行时 DLL 均保留。升级后需复测这条规则。
-- **桌面根节点**　WowUI 0.1.3 在同步视口时会用窗口尺寸替换根节点内联样式。kWoW 宿主默认关闭 `StretchRootToWindow`，让根节点保留背景、间距等设置。应用可通过 `options { ... }` 显式覆盖。
+- **桌面根节点**　WowUI 0.2.1 在同步视口时会用窗口尺寸替换根节点内联样式。kWoW 宿主默认关闭 `StretchRootToWindow`，让根节点保留背景、间距等设置。应用可通过 `options { ... }` 显式覆盖。
 - **扩展布局**　原生布局回调提供布局表和节点 ID，编辑接口还需要对应的 arena。宿主按窗口用弱表关联两者，支持同线程多窗口。原生宿主嵌入时见[开发指南](guide.md)。
 - **工程配置**　[设计时目标](../scripts/DotKt.DesignTime.targets) 在 IDE 加载项目模型时跳过代码生成。还原后可运行 `dotnet msbuild src/WowUI.Kotlin/WowUI.Kotlin.csproj -getTargetResult:DotKtResolveFrontendClasspath` 检查前端类路径。首项为当前目标框架的 Kotlin 标准库。
+
+## 升级到 WowUI 0.2.1
+
+- **浮层**　kWoW 为控件指定当前窗口的浮层管理器，由 [Ant Design](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.AntDesign/Components/Basic/AntComponentBase.cs#L230-L265) 在打开浮层时读取根节点尺寸。回归测试将窗口从 1184 × 824 放大到 1240 × 872，再打开右侧抽屉。抽屉右边缘和高度均与新窗口一致。
 
 ## 复现
 
@@ -23,7 +27,7 @@
 | [ComponentChecks.kt](../tests/ComponentChecks.kt) | 默认与命名插槽、原生节点、叠层布局、批量写入、动态重建、取消订阅、双窗口调度器 |
 | [CatalogChecks.kt](../tests/CatalogChecks.kt) | SVG 图层、Ant 输入和开关、样式绑定、语言切换、路由往返、图标筛选与翻页 |
 | [ModuleChecks.kt](../tests/ModuleChecks.kt) | Ant 表单与进度联动、语言回退和复数、路由类型约束、查询参数、重定向和未找到页面 |
-| [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
+| [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
 | [verify-package.sh](../scripts/verify-package.sh) | 在独立目录和新缓存中通过 Hosting 传递引入核心包，再加入其余包，分别运行最小计数器和完整控件示例。外部依赖复用已还原的本机 NuGet 包源。 |
 
 ## 本次验证记录

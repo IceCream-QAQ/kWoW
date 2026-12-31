@@ -4,12 +4,12 @@
     "net11.0": {
       "WowUI.AntDesign": {
         "type": "Direct",
-        "requested": "[0.1.3, 0.1.3]",
-        "resolved": "0.1.3",
-        "contentHash": "EXCkFOA1zuNSjIJbYoRWC1rdpIeLs2LKrr8jsZUBfsgWOh7hPkkYMH5OlJn9bww2n03R3poNjxGcN8Ueomyq1Q==",
+        "requested": "[0.2.1, 0.2.1]",
+        "resolved": "0.2.1",
+        "contentHash": "sYEO8ZFVekRkMvSGGa46kxYx40MHipG51QnWq0VknFwtwKeY/dagG34oJF29/pGi539r3mx3xuVBfDNRxi6m4w==",
         "dependencies": {
-          "WowUI.Controls": "0.1.3",
-          "WowUI.Hosting": "0.1.3"
+          "WowUI.Controls": "0.2.1",
+          "WowUI.Hosting": "0.2.1"
         }
       },
       "CommunityToolkit.Mvvm": {
@@ -80,71 +80,79 @@
           "Sdcb.SimdCodecs.Abstractions": "2.1.0"
         }
       },
+      "WowUI.Compiler": {
+        "type": "Transitive",
+        "resolved": "0.2.1",
+        "contentHash": "YvOonm885W2mW97sVMw352b8e64tqoF8+DBGqSm2K11B+Im1YsQimGvcHaiHoAd35wk9zn2jKjX9MN9KcfDbSw=="
+      },
       "WowUI.Controls": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "3JxxaEWTNbZw61xcbw9DWARf3gkDf5HZ2Urx7l86cXTzdx9wuHKHvldKo75xlJGlvP8fNyE/2RSpMD6Sqx17CA==",
+        "resolved": "0.2.1",
+        "contentHash": "fLiwgWRLLYjF16BtOTuJiS0g3FkpeLzoB5REOH9K9EY3Woe5MwgmeEyYIcRQcf8NTtB4AVMEu/pSuvdttzQucw==",
         "dependencies": {
-          "WowUI.Core": "0.1.3",
-          "WowUI.Layout": "0.1.3",
-          "WowUI.Mvvm": "0.1.3",
-          "WowUI.Platform.Abstractions": "0.1.3",
-          "WowUI.Reactive": "0.1.3",
-          "WowUI.Style": "0.1.3"
+          "WowUI.Core": "0.2.1",
+          "WowUI.Layout": "0.2.1",
+          "WowUI.Mvvm": "0.2.1",
+          "WowUI.Platform.Abstractions": "0.2.1",
+          "WowUI.Reactive": "0.2.1",
+          "WowUI.Style": "0.2.1"
         }
       },
       "WowUI.Core": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "8FqauLB5KJ00+WYVJ4of/YMuyfE73B6QLr4zMnWYXNLULhISMedLb81BCko1QPOD2VYaQeFp8kYsCLD/SCOGig=="
+        "resolved": "0.2.1",
+        "contentHash": "c4N2FcZpSHrf++W3DvEAzlUvRHsXbqyAhXcZNijVPcSrQx51ajgaMvaerUZI7N7nspF57mZMyWAglwczJ+x7iw==",
+        "dependencies": {
+          "WowUI.Compiler": "0.2.1"
+        }
       },
       "WowUI.Hosting": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "w6zikUq+6rk8/f/aJida3/TPellpnbZa6ZbVXO5hWQsPUsDjlseUQ42dLojECCHNKJb+Bh2kDAVn5RrSpb4uTw==",
+        "resolved": "0.2.1",
+        "contentHash": "zlzMkl3xBlp+T7VJKqUhQtdu5BwWVbENe1HadTzQU7+dXN/sTUUCWk/YQBBx3S3pVKMHxRSJpKXv42bqKfxsLA==",
         "dependencies": {
-          "WowUI.Controls": "0.1.3"
+          "WowUI.Controls": "0.2.1"
         }
       },
       "WowUI.Layout": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "KbfEqc5wrZ82LTun9RzGyHJZv7x2D1me37LzWIc/tvzw2O3B4/e/b+4YIrYbfy1G4IHEz62V/FPKjoScfeIQQA==",
+        "resolved": "0.2.1",
+        "contentHash": "t921dMIDEkgtkDbRXO1WyjDBZv3ZXyOCzOUyVc84PjsSYPmtaN4OcKNWTU3J6hluenfTAXqgAFa+MUiD5SPyZw==",
         "dependencies": {
-          "WowUI.Core": "0.1.3",
-          "WowUI.Style": "0.1.3"
+          "WowUI.Core": "0.2.1",
+          "WowUI.Style": "0.2.1"
         }
       },
       "WowUI.Mvvm": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "vxqlB9DjS2qp3djJFiZw7gSjX/GMAnXsemfni//RhgQlJ/bNhfrJyijWWIlVR6zLxoDzP0K8IJprRYxCDVSN1A==",
+        "resolved": "0.2.1",
+        "contentHash": "g/uO9LQVHsRvO7c7LI77g+4yINwV9hQjv+cTpXMkga96HxeXYL07sJpg/Kr1S+9JgXqO2u4iY1RPqDAlI2PyVA==",
         "dependencies": {
           "CommunityToolkit.Mvvm": "8.4.2",
-          "WowUI.Reactive": "0.1.3"
+          "WowUI.Reactive": "0.2.1"
         }
       },
       "WowUI.Platform.Abstractions": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "dkhYDSDwcq0fsrJoq3rKL36ApPuC0KPW6WHKxFilFvUTYpVtSd4K8m7Wp20Ow55OMj1nPIGXAe8GGiQWqwPm4A==",
+        "resolved": "0.2.1",
+        "contentHash": "3hZXcRe3kGLHOCjItyMMewKzRYd8eOfVEqPk5bIy3IYZC3w1wen52uZCZrWDypjXfkpbrDLM38XYQgO3HtyqSA==",
         "dependencies": {
-          "WowUI.Core": "0.1.3",
-          "WowUI.Rendering.Abstractions": "0.1.3"
+          "WowUI.Core": "0.2.1",
+          "WowUI.Rendering.Abstractions": "0.2.1"
         }
       },
       "WowUI.Reactive": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "nvh0gAVezEJy3A9CpNyl3qssVH0aINNQoLcqntl+ZmWkvJmDQQvMxs+SvZrcriBiK65SzdYFc9RCL4Xc3iS4IQ==",
+        "resolved": "0.2.1",
+        "contentHash": "zvoNkyuoCPl64tmyUdPgNUGkftxhh/z0cWGprK3nKHvmC4XQNYMa4hfsGHJE5tF4Ex+AAPu63CaYXxDAMitmng==",
         "dependencies": {
-          "WowUI.Core": "0.1.3"
+          "WowUI.Core": "0.2.1"
         }
       },
       "WowUI.Rendering.Abstractions": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "pmdpK22dpW1EIFxMTcqieSTo0dco8TIj/8nJVC/UIk+p6A02kf1upn1R5gBrvJsfZRNcEgLQhky8pVrrnZ8jEg==",
+        "resolved": "0.2.1",
+        "contentHash": "ukLwp4tv6dDF62XiVBKb90zb8yxjYcDMRn5gMqfzUCM4Gsy8b7dN/pQbu+jHVSfSgWXKhIi/v0yxsl/0BnkPEA==",
         "dependencies": {
           "Sdcb.SimdCodecs.Abstractions": "2.1.0",
           "Sdcb.SimdCodecs.Bmp": "2.1.0",
@@ -153,18 +161,18 @@
           "Sdcb.SimdCodecs.Png": "2.1.0",
           "Sdcb.SimdCodecs.Qoi": "2.1.0",
           "Sdcb.SimdCodecs.Webp": "2.1.0",
-          "WowUI.Core": "0.1.3",
-          "WowUI.Layout": "0.1.3",
-          "WowUI.Reactive": "0.1.3",
-          "WowUI.Style": "0.1.3"
+          "WowUI.Core": "0.2.1",
+          "WowUI.Layout": "0.2.1",
+          "WowUI.Reactive": "0.2.1",
+          "WowUI.Style": "0.2.1"
         }
       },
       "WowUI.Style": {
         "type": "Transitive",
-        "resolved": "0.1.3",
-        "contentHash": "JN9x96efBw4EWc//4AUO3HQ6E80rV2Gah6B7z0h0fBUlxeiE6RD/zeK/yMpSXkKDUlIhnfTWyvpe34DHMFzNqw==",
+        "resolved": "0.2.1",
+        "contentHash": "H+HWIHoZNZJUPcJR3RQ7mE4bsWJKAYPPc+vzSP6jdxnbhnZp61sXMEJhZM0h58Pngeckf5PIjJoa6DPHnc8+hw==",
         "dependencies": {
-          "WowUI.Core": "0.1.3"
+          "WowUI.Core": "0.2.1"
         }
       }
     }

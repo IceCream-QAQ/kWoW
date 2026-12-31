@@ -14,6 +14,7 @@ import WowUI.AntDesign.AntSplitter as NativeSplitter
 import WowUI.AntDesign.AntImagePreviewGroup as NativeGroup
 import WowUI.AntDesign.AntUploadDragger as NativeDragger
 import WowUI.AntDesign.AntTour as NativeTour
+import WowUI.AntDesign.AntTooltip as NativeTooltip
 import WowUI.AntDesign.AntImage as NativeImage
 import WowUI.AntDesign.AntForm as NativeForm
 import System.DateOnly
@@ -134,6 +135,15 @@ private fun WowUIDesktopSession.mediaChecks(probe: GalleryProbe) {
 }
 
 private fun WowUIDesktopSession.overlayChecks(probe: GalleryProbe) {
+    val tooltip = probe.controls.getValue("AntTooltip") as NativeTooltip
+    check(tooltip.MaxWidth == 192f)
+    tooltip.Open = true
+    RenderFrame(16.0)
+    val rect = Arena.GetBoxModel(tooltip.TooltipNode).BorderBox
+    check(rect.Width in 1f..192f && rect.Height > 30f) { "Expected a wrapped tooltip, got $rect" }
+    tooltip.Open = false
+    RenderFrame(16.0)
+    check(!Context.Overlays.HasOpenOverlays)
     click("open-modal")
     val modal = probe.controls.getValue("AntModal") as NativeModal
     check(modal.Open && Context.Overlays.HasOpenOverlays)
@@ -142,11 +152,20 @@ private fun WowUIDesktopSession.overlayChecks(probe: GalleryProbe) {
     RenderFrame(16.0)
     check(!modal.Open && !Context.Overlays.HasOpenOverlays)
     check(Arena.GetText(element("overlay-status"))!!.contains("1"))
+    // Open after a resize so a viewport captured at mount would misplace the drawer.
+    check(Window.SetClientSize(1240, 872))
+    RenderFrame(16.0)
     click("open-drawer")
     check(Context.Overlays.HasOpenOverlays && Arena.IsAlive(element("drawer-body")))
+    val drawer = Arena.GetBoxModel(element("ant-drawer-content")).BorderBox
+    check(drawer.Right == Window.LogicalWidth && drawer.Height == Window.LogicalHeight) {
+        "Drawer does not match the resized viewport: $drawer"
+    }
     Input.OnVirtualKeyDown(VirtualKey.Escape, KeyModifiers.None)
     RenderFrame(16.0)
     check(!Context.Overlays.HasOpenOverlays)
+    check(Window.SetClientSize(1184, 824))
+    RenderFrame(16.0)
     click("open-tour")
     val tour = probe.controls.getValue("AntTour") as NativeTour
     check(tour.IsActive)
@@ -167,6 +186,8 @@ fun antDesignChecks() {
     val probe = GalleryProbe(catalog)
     val baseline = ReactiveScheduler.Current.ActiveEffectsCount
     headless(probe, 1184, 824, { catalog.install(this) }) {
+        val version = (NativeButton::class as Type).Assembly.GetName().Version!!.ToString(3)
+        check(Arena.GetText(element("engine-version")) == "WowUI  $version")
         println("Testing the studio, navigation and search")
         studioChecks(catalog, probe)
         for (path in catalog.destinations) {

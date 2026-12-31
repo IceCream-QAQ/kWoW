@@ -6,7 +6,7 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ## Ant Design 控件图鉴
 
-[16 个交互页面](samples/catalog)覆盖 WowUI.AntDesign 0.1.3 中全部 **102 个公开、可实例化的控件类型**。在侧栏输入「日期范围」或 `AntRangePicker`，选择搜索结果，页面会展示控件和 Kotlin 调用示例。也可以从每页下方的控件列表查看用法。
+[16 个交互页面](samples/catalog)覆盖 WowUI.AntDesign 0.2.1 中全部 **102 个公开、可实例化的控件类型**。在侧栏输入「日期范围」或 `AntRangePicker`，选择搜索结果，页面会展示控件和 Kotlin 调用示例。也可以从每页下方的控件列表查看用法。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/gallery/dark.png">
@@ -81,7 +81,7 @@ fun main(args: Array<String>) {
 
 ## 模块
 
-目前提供本地开发包 `0.1.0-dev`，目标版本为 WowUI **0.1.3**。桌面应用引用 Hosting 即可传递引入核心库。其余模块按需引用。
+目前提供本地开发包 `0.1.0-dev`，目标版本为 WowUI **0.2.1**。桌面应用引用 Hosting 即可传递引入核心库。其余模块按需引用。
 
 | NuGet 包 | Kotlin 导入 | 主要功能 |
 | --- | --- | --- |

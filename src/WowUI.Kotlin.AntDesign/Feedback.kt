@@ -11,12 +11,12 @@ import kotlin.reflect.KMutableProperty0
 fun UiScope.AntMessageHost(maxCount: Int = 5) =
     component(WowUI.AntDesign.AntMessageHost()).Configure { host ->
         host.MaxCount = maxCount
-        antWindow()?.let { host.OverlayManager = it.Overlays; host.ViewportWidth = it.ViewportWidth }
+        host.OverlayManager = antWindow()?.Overlays
     }
 
 fun UiScope.AntNotificationHost() =
     component(WowUI.AntDesign.AntNotificationHost()).Configure { host ->
-        antWindow()?.let { host.OverlayManager = it.Overlays; host.ViewportRect = it.viewport() }
+        host.OverlayManager = antWindow()?.Overlays
     }
 
 fun UiScope.AntModal(title: String, open: KMutableProperty0<Boolean>, onOk: () -> Unit = {},
@@ -32,7 +32,7 @@ fun UiScope.AntDrawer(title: String, open: KMutableProperty0<Boolean>,
                       placement: AntDrawerPlacement = AntDrawerPlacement.Right,
                       content: UiScope.() -> Unit) =
     component(WowUI.AntDesign.AntDrawer()).Configure { drawer ->
-        antWindow()?.let { drawer.OverlayManager = it.Overlays; drawer.ViewportRect = it.viewport() }
+        drawer.OverlayManager = antWindow()?.Overlays
         drawer.Title = title
         drawer.Placement = placement
         drawer.OnClose = { open.set(false) }
@@ -41,22 +41,28 @@ fun UiScope.AntDrawer(title: String, open: KMutableProperty0<Boolean>,
 fun UiScope.AntPopconfirm(title: String, confirm: () -> Unit,
                           content: UiScope.() -> Unit) =
     component(WowUI.AntDesign.AntPopconfirm()).Configure { pop ->
-        antWindow()?.let { pop.OverlayManager = it.Overlays; pop.ViewportRect = it.viewport() }
+        pop.OverlayManager = antWindow()?.Overlays
         pop.Title = title
         pop.OnConfirm = { confirm() }
     }.children(content)
 
 fun UiScope.AntPopover(title: String, text: String, content: UiScope.() -> Unit) =
     component(WowUI.AntDesign.AntPopover()).Configure { pop ->
-        antWindow()?.let { pop.OverlayManager = it.Overlays; pop.ViewportRect = it.viewport() }
+        pop.OverlayManager = antWindow()?.Overlays
         pop.Title = title
         pop.ContentText = text
     }.children(content)
 
 fun UiScope.AntTooltip(title: String, delayMs: Int = 100, content: UiScope.() -> Unit) =
+    AntTooltip(title, delayMs, maxWidth = null, content = content)
+
+/** A width cap lets WowUI measure and wrap the title with the trigger's font. */
+fun UiScope.AntTooltip(title: String, delayMs: Int = 100, maxWidth: Int?, content: UiScope.() -> Unit) =
     component(WowUI.AntDesign.AntTooltip()).Configure { tip ->
-        antWindow()?.let { tip.OverlayManager = it.Overlays; tip.ViewportRect = it.viewport() }
+        require(maxWidth == null || maxWidth > 0) { "Tooltip maxWidth must be positive" }
+        tip.OverlayManager = antWindow()?.Overlays
         tip.Title = title
+        tip.MaxWidth = maxWidth?.toFloat()
         tip.MouseEnterDelay = TimeSpan.FromMilliseconds(delayMs.toDouble())
     }.children(content)
 
@@ -84,7 +90,7 @@ fun UiScope.AntSpin(spinning: () -> Boolean, tip: String = "", content: UiScope.
 
 fun UiScope.AntTour(steps: List<AntTourStep>, open: KMutableProperty0<Boolean>) =
     component(WowUI.AntDesign.AntTour()).Configure { tour ->
-        antWindow()?.let { tour.OverlayManager = it.Overlays; tour.ViewportRect = it.viewport() }
+        tour.OverlayManager = antWindow()?.Overlays
         tour.Steps = steps.antItems()
         tour.OnClose = { open.set(false) }
         tour.OnFinish = { open.set(false) }

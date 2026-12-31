@@ -2,13 +2,13 @@
 
 A declarative Kotlin DSL for [WowUI](https://github.com/joesdu/wow-ui) on .NET 11, inspired by [kAwA](https://github.com/IceCream-QAQ/kAwA). DotKt builds the Kotlin sources into .NET assemblies. WowUI owns the retained nodes, signal graph, layout and rendering.
 
-Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) and WowUI 0.1.3 from NuGet.org. Rebuild Kotlin libraries and their consumers together when upgrading. Compiling Kotlin requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch). NuGet supplies `DotKt.Stdlib` transitively. The compiler toolchain stays in the build environment.
+Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) and WowUI 0.2.1 from NuGet.org. Rebuild Kotlin libraries and their consumers together when upgrading. Compiling Kotlin requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch). NuGet supplies `DotKt.Stdlib` transitively. The compiler toolchain stays in the build environment.
 
 | Package | Kotlin import | Features |
 | --- | --- | --- |
 | evil-kt.kWoW | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
 | evil-kt.kWoW.Hosting | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
-| evil-kt.kWoW.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.1.3, including forms, tables, overlays and hosts |
+| evil-kt.kWoW.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.2.1, including forms, tables, overlays and hosts |
 | evil-kt.kWoW.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
 | evil-kt.kWoW.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
 | evil-kt.kWoW.Router | `wowui.kotlin.router.*` | Routes, links and outlets |

@@ -101,7 +101,7 @@ internal val references = mapOf(
     "AntDrawer" to Reference("抽屉", "AntDrawer(\"Detail\", ::open) { Text(\"Cape Light\") }"),
     "AntPopconfirm" to Reference("气泡确认框", "AntPopconfirm(\"Remove?\", { remove() }) { Text(\"Remove\") }"),
     "AntPopover" to Reference("气泡卡片", "AntPopover(\"Station\", \"North Cape\") { Text(\"Details\") }"),
-    "AntTooltip" to Reference("文字提示", "AntTooltip(\"More information\") { Text(\"Hover\") }"),
+    "AntTooltip" to Reference("文字提示", "AntTooltip(\"More information\", maxWidth = 192) { Text(\"Hover\") }"),
     "AntTour" to Reference("漫游式引导", "AntTour(steps, ::open)"),
     "AntMessageHost" to Reference("全局提示", "AntMessageHost().Ref { messages = it }"),
     "AntNotificationHost" to Reference("通知提醒", "AntNotificationHost().Ref { notifications = it }"),
