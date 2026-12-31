@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.kWoW.Hosting</PackageId>
+    <PackageId>WowUI.Kotlin.Hosting</PackageId>
     <Description>Kotlin DSL for WowUI.Desktop on .NET.</Description>
   </PropertyGroup>
   <ItemGroup>

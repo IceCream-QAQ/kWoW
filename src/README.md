@@ -4,16 +4,16 @@ A declarative Kotlin DSL for [WowUI](https://github.com/joesdu/wow-ui) on .NET 1
 
 Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) and WowUI 0.2.1 from NuGet.org. Rebuild Kotlin libraries and their consumers together when upgrading. Compiling Kotlin requires Java 21+, the .NET 11 SDK and the .NET 10 runtime (10.0.12 or later patch). NuGet supplies `DotKt.Stdlib` transitively. The compiler toolchain stays in the build environment.
 
-| Package | Kotlin import | Features |
+| NuGet package | Import | Features |
 | --- | --- | --- |
-| evil-kt.kWoW | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
-| evil-kt.kWoW.Hosting | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
-| evil-kt.kWoW.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.2.1, including forms, tables, overlays and hosts |
-| evil-kt.kWoW.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
-| evil-kt.kWoW.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
-| evil-kt.kWoW.Router | `wowui.kotlin.router.*` | Routes, links and outlets |
-| evil-kt.shadcn | `shadcn.*` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
-| evil-kt.shadcn.kwow | `shadcn.kwow.*` | Kotlin bindings for 78 groups, named slots, value models, keyboard and pointer events |
+| WowUI.Kotlin | `wowui.kotlin.*` | Views, signals, bindings, layout, input, slots and keyed lists |
+| WowUI.Kotlin.Hosting | `wowui.kotlin.hosting.*` | Desktop applications, windows and headless sessions |
+| WowUI.Kotlin.AntDesign | `wowui.kotlin.antdesign.*` | All 102 public WowComponent types in WowUI.AntDesign 0.2.1, including forms, tables, overlays and hosts |
+| WowUI.Kotlin.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
+| WowUI.Kotlin.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
+| WowUI.Kotlin.Router | `wowui.kotlin.router.*` | Routes, links and outlets |
+| WowUI.Shadcn | C# `using shadcn;` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
+| WowUI.Kotlin.Shadcn | `shadcn.kwow.*` | Kotlin bindings for 78 groups, named slots, value models, keyboard and pointer events |
 
 With the core and hosting packages installed, create `Main.kt` in a DotKt executable project.
 
@@ -47,8 +47,8 @@ Run with `dotnet run` or use `dotnet run -- --headless` for a three-frame smoke 
 
 The desktop DSL defaults to WowUI.Gpu on all platforms, including macOS. Use `gpu { ... }` to configure it or `impeller { ... }` to select Impeller in the application block.
 
-For shadcn, reference `evil-kt.shadcn.kwow` and call `builder.shadcn()` inside `application`. Import components such as `shadcn.kwow.Card` and `shadcn.kwow.Button` directly. Use `import wowui.kotlin.Button as CoreButton` to use both buttons in one file. Recompile previous core consumers after the move from a member to an extension. The default is Nova with Neutral colors. Use `builder.shadcn { shadTheme(ShadStyle.Mira, ShadColor.Blue, dark = dark) }` to observe a dark mode signal. C# applications can reference only `evil-kt.shadcn` and use `using shadcn;` with `builder.UseShadcn()`. The API follows the [Vue component catalog](https://shadcn.icecreamqaq.com/components/) conventions for named slots and values. The 78 groups cover native use cases, with platform-specific differences for browser widgets, uploads, forms and tables. The native package includes the upstream MIT notice for the adapted [shadcn/ui](https://github.com/shadcn-ui/ui) styles and palettes.
+For shadcn, reference `WowUI.Kotlin.Shadcn` and call `builder.shadcn()` inside `application`. Import components such as `shadcn.kwow.Card` and `shadcn.kwow.Button` directly. Use `import wowui.kotlin.Button as CoreButton` to use both buttons in one file. Recompile previous core consumers after the move from a member to an extension. The default is Nova with Neutral colors. Use `builder.shadcn { shadTheme(ShadStyle.Mira, ShadColor.Blue, dark = dark) }` to observe a dark mode signal. C# applications can reference only `WowUI.Shadcn` and use `using shadcn;` with `builder.UseShadcn()`. The API follows the [Vue component catalog](https://shadcn.icecreamqaq.com/components/) conventions for named slots and values. The 78 groups cover native use cases, with platform-specific differences for browser widgets, uploads, forms and tables. The native package includes the upstream MIT notice for the adapted [shadcn/ui](https://github.com/shadcn-ui/ui) styles and palettes.
 
-For Ant Design, reference `evil-kt.kWoW.AntDesign`, import `wowui.kotlin.antdesign.*` and call `builder.antDesign()` inside `application`. This registers the native design system and connects overlays to the active window. Use `AntSlider(::level)` with a Float property delegated to `state`, or `AntProgress { level }` to track changes. The typed nodes expose `Configure`, `Bind`, `Ref` and slot APIs. The package includes a small CLR adapter for nullable date and time range callbacks.
+For Ant Design, reference `WowUI.Kotlin.AntDesign`, import `wowui.kotlin.antdesign.*` and call `builder.antDesign()` inside `application`. This registers the native design system and connects overlays to the active window. Use `AntSlider(::level)` with a Float property delegated to `state`, or `AntProgress { level }` to track changes. The typed nodes expose `Configure`, `Bind`, `Ref` and slot APIs. The package includes a small CLR adapter for nullable date and time range callbacks.
 
 The core package supplies a build target for DotKt 0.9.44 that skips Kotlin metadata projection for Sdcb.SimdCodecs 2.1.0. The CLR compile and runtime dependencies remain intact.

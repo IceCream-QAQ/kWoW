@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.shadcn.kwow</PackageId>
+    <PackageId>WowUI.Kotlin.Shadcn</PackageId>
     <Description>kWoW Kotlin DSL bindings for the native shadcn controls.</Description>
   </PropertyGroup>
   <ItemGroup>

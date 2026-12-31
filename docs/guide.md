@@ -83,7 +83,7 @@ fun notice() = view {
 
 ### Ant Design
 
-在桌面应用中同时引用 `evil-kt.kWoW.Hosting` 和 `evil-kt.kWoW.AntDesign`。在 `application` 中调用 `builder.antDesign()`。使用 `headless` 时传 `configure = { antDesign() }`。注册后，控件会使用当前窗口的浮层、焦点和主题服务。表单绑定接受指向可写属性的 `::property`，属性应由 `state` 或其他原生信号驱动。
+在桌面应用中同时引用 `WowUI.Kotlin.Hosting` 和 `WowUI.Kotlin.AntDesign`。在 `application` 中调用 `builder.antDesign()`。使用 `headless` 时传 `configure = { antDesign() }`。注册后，控件会使用当前窗口的浮层、焦点和主题服务。表单绑定接受指向可写属性的 `::property`，属性应由 `state` 或其他原生信号驱动。
 
 ```kotlin
 import wowui.kotlin.*
@@ -179,7 +179,7 @@ val messages = translations("zh-CN", fallback = "en") {
 
 ### shadcn
 
-项目引用 `evil-kt.shadcn.kwow`，导入 `shadcn.kwow.*`。需要使用 shadcn 按钮时显式导入 `shadcn.kwow.Button`，然后在 `application` 块里调用 `builder.shadcn()`。默认使用 Nova 风格和 Neutral 中性灰。在 `ui` 块里可以直接用 `Input(::name, placeholder = "名称")`、`Switch(::dark, "深色模式")` 或 `Progress { percent }`。详见 [78 组组件索引](shadcn-components.md)和[主题设置](shadcn.md)。
+项目引用 `WowUI.Kotlin.Shadcn`，导入 `shadcn.kwow.*`。需要使用 shadcn 按钮时显式导入 `shadcn.kwow.Button`，然后在 `application` 块里调用 `builder.shadcn()`。默认使用 Nova 风格和 Neutral 中性灰。在 `ui` 块里可以直接用 `Input(::name, placeholder = "名称")`、`Switch(::dark, "深色模式")` 或 `Progress { percent }`。详见 [78 组组件索引](shadcn-components.md)和[主题设置](shadcn.md)。
 
 核心库的 `Button` 已从 `UiScope` 成员移到同包的扩展函数。已有 `import wowui.kotlin.*` 的代码重新编译即可。使用逐项导入时，请补上 `import wowui.kotlin.Button`。同时使用两种按钮时可以给其中一个导入取别名。
 

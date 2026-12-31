@@ -109,24 +109,24 @@ fun main(args: Array<String>) {
 
 ## 模块
 
-目前提供本地开发包 `0.1.0-dev`，目标版本为 WowUI **0.2.1**。桌面应用引用 Hosting 即可传递引入核心库。其余模块按需引用。
+kWoW 的 8 个 NuGet 包使用 `WowUI.Kotlin` 系列和 `WowUI.Shadcn` 这两组名称。当前本地开发版为 `0.1.0-dev`，依赖 WowUI **0.2.1**。桌面应用引用 `WowUI.Kotlin.Hosting` 即可传递引入核心库。
 
 | NuGet 包 | 导入 | 主要功能 |
 | --- | --- | --- |
-| [evil-kt.kWoW](src/WowUI.Kotlin) | `wowui.kotlin.*` | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
-| [evil-kt.kWoW.Hosting](src/WowUI.Kotlin.Hosting) | `wowui.kotlin.hosting.*` | 桌面窗口、多窗口和无窗口测试 |
-| [evil-kt.shadcn](src/shadcn) | C# `using shadcn;` | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
-| [evil-kt.shadcn.kwow](src/shadcn.kwow) | `shadcn.kwow.*` | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
-| [evil-kt.kWoW.AntDesign](src/WowUI.Kotlin.AntDesign) | `wowui.kotlin.antdesign.*` | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
-| [evil-kt.kWoW.Icons](src/WowUI.Kotlin.Icons) | `wowui.kotlin.icons.*` | Lucide 原生图标、名称查询和响应式替换 |
-| [evil-kt.kWoW.Router](src/WowUI.Kotlin.Router) | `wowui.kotlin.router.*` | 路由表、参数、重定向、链接和页面出口 |
-| [evil-kt.kWoW.Localization](src/WowUI.Kotlin.Localization) | `wowui.kotlin.localization.*` | 语言回退、命名参数、复数和动态切换 |
+| [WowUI.Kotlin](src/WowUI.Kotlin) | `wowui.kotlin.*` | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
+| [WowUI.Kotlin.Hosting](src/WowUI.Kotlin.Hosting) | `wowui.kotlin.hosting.*` | 桌面窗口、多窗口和无窗口测试 |
+| [WowUI.Shadcn](src/shadcn) | C# `using shadcn;` | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
+| [WowUI.Kotlin.Shadcn](src/shadcn.kwow) | `shadcn.kwow.*` | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
+| [WowUI.Kotlin.AntDesign](src/WowUI.Kotlin.AntDesign) | `wowui.kotlin.antdesign.*` | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
+| [WowUI.Kotlin.Icons](src/WowUI.Kotlin.Icons) | `wowui.kotlin.icons.*` | Lucide 原生图标、名称查询和响应式替换 |
+| [WowUI.Kotlin.Router](src/WowUI.Kotlin.Router) | `wowui.kotlin.router.*` | 路由表、参数、重定向、链接和页面出口 |
+| [WowUI.Kotlin.Localization](src/WowUI.Kotlin.Localization) | `wowui.kotlin.localization.*` | 语言回退、命名参数、复数和动态切换 |
 
 ## 本地打包与使用
 
-普通 C# 项目使用 `Microsoft.NET.Sdk` 和 `net11.0`，只需引用 `evil-kt.shadcn`。该包没有 Kotlin 标准库依赖。[C# 接入示例](docs/shadcn.md#直接使用-c)展示了如何挂载控件和处理点击。
+普通 C# 项目使用 `Microsoft.NET.Sdk` 和 `net11.0`，只需引用 `WowUI.Shadcn`。该包没有 Kotlin 标准库依赖。[C# 接入示例](docs/shadcn.md#直接使用-c)展示了如何挂载控件和处理点击。
 
-Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核心包和 `DotKt.Stdlib`。引用编译好的绑定包也不需要在 C# 工程中安装 Kotlin 编译器。
+Kotlin DSL 使用 `WowUI.Kotlin.Shadcn`，它会传递引入原生包、kWoW 核心包和 `DotKt.Stdlib`。引用编译好的绑定包也不需要在 C# 工程中安装 Kotlin 编译器。
 
 ```sh
 ./scripts/verify.sh
@@ -136,7 +136,7 @@ Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核
 
 在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。加上 `--nuget-org` 可在同一轮中从官方源验证外部依赖。
 
-在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
+在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入以下规则。只将本项目的包映射到本地目录，让 `WowUI.Controls` 等上游依赖继续从 NuGet.org 还原。将示例路径替换为实际的绝对路径。
 
 ```xml
 <!-- packageSources -->
@@ -144,8 +144,9 @@ Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核
 
 <!-- packageSourceMapping -->
 <packageSource key="kwow">
-  <package pattern="evil-kt.kWoW*" />
-  <package pattern="evil-kt.shadcn*" />
+  <package pattern="WowUI.Kotlin" />
+  <package pattern="WowUI.Kotlin.*" />
+  <package pattern="WowUI.Shadcn" />
 </packageSource>
 ```
 
@@ -158,7 +159,7 @@ Kotlin DSL 使用 `evil-kt.shadcn.kwow`，它会传递引入原生包、kWoW 核
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="evil-kt.kWoW.Hosting" Version="[0.1.0-dev]" />
+    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-dev]" />
   </ItemGroup>
 </Project>
 ```

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.shadcn</PackageId>
+    <PackageId>WowUI.Shadcn</PackageId>
     <Description>Native shadcn-style controls and themes for WowUI.</Description>
     <PackageTags>wowui;shadcn;ui;controls</PackageTags>
     <ImplicitUsings>enable</ImplicitUsings>

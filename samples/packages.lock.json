@@ -505,67 +505,67 @@
           "WowUI.Core": "0.2.1"
         }
       },
-      "evil-kt.kWoW": {
+      "wowui.kotlin": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Controls": "[0.2.1, 0.2.1]"
         }
       },
-      "evil-kt.kWoW.AntDesign": {
+      "wowui.kotlin.antdesign": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.AntDesign": "[0.2.1, 0.2.1]",
-          "evil-kt.kWoW": "[0.1.0-dev, )"
+          "WowUI.Kotlin": "[0.1.0-dev, )"
         }
       },
-      "evil-kt.kWoW.Hosting": {
+      "wowui.kotlin.hosting": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Desktop": "[0.2.1, 0.2.1]",
-          "WowUI.Rendering.Impeller": "[0.2.1, 0.2.1]",
-          "evil-kt.kWoW": "[0.1.0-dev, )"
+          "WowUI.Kotlin": "[0.1.0-dev, )",
+          "WowUI.Rendering.Impeller": "[0.2.1, 0.2.1]"
         }
       },
-      "evil-kt.kWoW.Icons": {
+      "wowui.kotlin.icons": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
-          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]",
-          "evil-kt.kWoW": "[0.1.0-dev, )"
+          "WowUI.Kotlin": "[0.1.0-dev, )",
+          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
         }
       },
-      "evil-kt.kWoW.Localization": {
+      "wowui.kotlin.localization": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Hosting": "[0.2.1, 0.2.1]",
-          "evil-kt.kWoW": "[0.1.0-dev, )"
+          "WowUI.Kotlin": "[0.1.0-dev, )"
         }
       },
-      "evil-kt.kWoW.Router": {
+      "wowui.kotlin.router": {
         "type": "Project",
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
-          "WowUI.Router": "[0.2.1, 0.2.1]",
-          "evil-kt.kWoW": "[0.1.0-dev, )"
+          "WowUI.Kotlin": "[0.1.0-dev, )",
+          "WowUI.Router": "[0.2.1, 0.2.1]"
         }
       },
-      "evil-kt.shadcn": {
+      "WowUI.Kotlin.Shadcn": {
+        "type": "Project",
+        "dependencies": {
+          "DotKt.Stdlib": "[0.9.44, )",
+          "WowUI.Kotlin": "[0.1.0-dev, )",
+          "WowUI.Shadcn": "[0.1.0-dev, )"
+        }
+      },
+      "WowUI.Shadcn": {
         "type": "Project",
         "dependencies": {
           "WowUI.Hosting": "[0.2.1, 0.2.1]",
           "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
-        }
-      },
-      "evil-kt.shadcn.kwow": {
-        "type": "Project",
-        "dependencies": {
-          "DotKt.Stdlib": "[0.9.44, )",
-          "evil-kt.kWoW": "[0.1.0-dev, )",
-          "evil-kt.shadcn": "[0.1.0-dev, )"
         }
       }
     }

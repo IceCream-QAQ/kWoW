@@ -16,11 +16,13 @@ elif [[ $# != 0 ]]; then
     echo "Usage: $0 [--nuget-org]" >&2
     exit 2
 fi
-for name in "" .Hosting .AntDesign .Icons .Localization .Router; do
-    test -s "$feed/evil-kt.kWoW$name.$version.nupkg"
-done
-for name in shadcn shadcn.kwow; do
-    test -s "$feed/evil-kt.$name.$version.nupkg"
+packages=(
+    WowUI.Kotlin WowUI.Kotlin.Hosting WowUI.Kotlin.AntDesign
+    WowUI.Kotlin.Icons WowUI.Kotlin.Localization WowUI.Kotlin.Router
+    WowUI.Shadcn WowUI.Kotlin.Shadcn
+)
+for package in "${packages[@]}"; do
+    test -s "$feed/$package.$version.nupkg" || { echo "Missing $package $version" >&2; exit 1; }
 done
 cat > "$work/NuGet.Config" <<EOF
 <configuration>
@@ -31,8 +33,9 @@ cat > "$work/NuGet.Config" <<EOF
   </packageSources>
   <packageSourceMapping>
     <packageSource key="local">
-      <package pattern="evil-kt.kWoW*" />
-      <package pattern="evil-kt.shadcn*" />
+      <package pattern="WowUI.Kotlin" />
+      <package pattern="WowUI.Kotlin.*" />
+      <package pattern="WowUI.Shadcn" />
     </packageSource>
     <packageSource key="dependencies"><package pattern="*" /></packageSource>
   </packageSourceMapping>
@@ -65,13 +68,13 @@ EOF
     fi
 )
 awk '/^```csharp/ { copy=1; next } /^```/ { copy=0 } copy' docs/shadcn.md > "$work/native.cs"
-run_csharp_consumer native evil-kt.shadcn
-if grep -Eiq '"(DotKt\.[^"/]+|evil-kt\.kWoW[^"/]*|evil-kt\.shadcn\.kwow)/' "$work/native/obj/project.assets.json"; then
+run_csharp_consumer native WowUI.Shadcn
+if grep -Eiq '"(DotKt\.[^"/]+|WowUI\.Kotlin(\.[^"/]+)?)/' "$work/native/obj/project.assets.json"; then
     echo "The native shadcn package must stay independent of Kotlin" >&2
     exit 1
 fi
 test ! -e "$work/native/bin/Release/net11.0/DotKt.Stdlib.dll"
-echo "C# native shadcn passed without DotKt"
+echo "C# WowUI.Shadcn passed without DotKt"
 
 cat > "$work/binding.cs" <<'EOF'
 using System;
@@ -81,10 +84,13 @@ using shadcn.kwow;
 var progress = new ProgressScope(12f, 48f, Variant.Default);
 if (progress.percent != 25f) throw new InvalidOperationException("Kotlin property returned an incorrect percentage");
 EOF
-run_csharp_consumer binding evil-kt.shadcn.kwow
+run_csharp_consumer binding WowUI.Kotlin.Shadcn
+for package in WowUI.Kotlin WowUI.Shadcn; do
+    grep -Fq "\"$package/$version\"" "$work/binding/obj/project.assets.json"
+done
 grep -Fq "\"DotKt.Stdlib/$dotkt_version\"" "$work/binding/obj/project.assets.json"
 test -s "$work/binding/bin/Release/net11.0/DotKt.Stdlib.dll"
-echo "C# shadcn.kwow passed with DotKt.Stdlib $dotkt_version"
+echo "C# WowUI.Kotlin.Shadcn passed with DotKt.Stdlib $dotkt_version"
 
 cp global.json "$work/"
 mkdir "$work/consumer"
@@ -95,16 +101,16 @@ cat > "$work/consumer/Consumer.csproj" <<EOF
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="evil-kt.kWoW.Hosting" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[$version]" />
   </ItemGroup>
   <ItemGroup Condition="Exists('Preferences.kt') Or Exists('Catalog.kt')">
-    <PackageReference Include="evil-kt.shadcn.kwow" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.Shadcn" Version="[$version]" />
   </ItemGroup>
   <ItemGroup Condition="Exists('Catalog.kt')">
-    <PackageReference Include="evil-kt.kWoW.AntDesign" Version="[$version]" />
-    <PackageReference Include="evil-kt.kWoW.Icons" Version="[$version]" />
-    <PackageReference Include="evil-kt.kWoW.Localization" Version="[$version]" />
-    <PackageReference Include="evil-kt.kWoW.Router" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.AntDesign" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.Icons" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.Localization" Version="[$version]" />
+    <PackageReference Include="WowUI.Kotlin.Router" Version="[$version]" />
   </ItemGroup>
 </Project>
 EOF
@@ -124,6 +130,10 @@ mv "$work/consumer/Preferences.kt" "$work/Preferences.kt"
 cp samples/*.kt "$work/consumer/"
 cp -R samples/catalog "$work/consumer/"
 run_consumer catalog --renderer impeller --theme dark
+for package in "${packages[@]}"; do
+    grep -Fq "\"$package/$version\"" "$work/consumer/obj/project.assets.json" ||
+        { echo "Consumer did not restore $package $version" >&2; exit 1; }
+done
 # Exercise the interop dependency from the NuGet package, away from project references.
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" catalog --engine=gpu --route=/dates --headless
 dotnet "$work/consumer/bin/Release/net11.0/Consumer.dll" shadcn --dark --route=/themes --headless

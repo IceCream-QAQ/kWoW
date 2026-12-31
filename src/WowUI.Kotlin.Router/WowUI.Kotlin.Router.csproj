@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.kWoW.Router</PackageId>
+    <PackageId>WowUI.Kotlin.Router</PackageId>
     <Description>Kotlin Router DSL for WowUI on .NET.</Description>
   </PropertyGroup>
   <ItemGroup>

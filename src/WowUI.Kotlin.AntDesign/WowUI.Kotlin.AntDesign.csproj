@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.kWoW.AntDesign</PackageId>
+    <PackageId>WowUI.Kotlin.AntDesign</PackageId>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeAntInterop</TargetsForTfmSpecificBuildOutput>
     <Description>Kotlin DSL for WowUI.AntDesign on .NET.</Description>
   </PropertyGroup>

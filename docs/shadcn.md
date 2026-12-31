@@ -8,8 +8,8 @@
 
 | 模块 | NuGet 包 | 使用方式 |
 | --- | --- | --- |
-| [shadcn](../src/shadcn) | `evil-kt.shadcn` | C# 工程用 `using shadcn;`。直接依赖 WowUI.Hosting 和 WowUI.Lucide.Icons |
-| [shadcn.kwow](../src/shadcn.kwow) | `evil-kt.shadcn.kwow` | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入原生组件和 kWoW 核心包 |
+| [shadcn](../src/shadcn) | `WowUI.Shadcn` | C# 工程用 `using shadcn;`。直接依赖 WowUI.Hosting 和 WowUI.Lucide.Icons |
+| [shadcn.kwow](../src/shadcn.kwow) | `WowUI.Kotlin.Shadcn` | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
 
 两个包都以 .NET 11、WowUI 0.2.1 为目标。安装本地包见[本地打包与使用](../README.md#本地打包与使用)。原生包可以单独安装，无需 Kotlin、DotKt、Ant Design 或浏览器。绑定包传递依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`，两者都在 NuGet.org 上。
 
@@ -35,7 +35,7 @@
 
 ## Kotlin DSL
 
-桌面项目引用 `evil-kt.kWoW.Hosting` 和 `evil-kt.shadcn.kwow`。在 `application` 中调用 `builder.shadcn()` 采用默认主题。需要动态切换时传入读取状态的函数。
+桌面项目引用 `WowUI.Kotlin.Hosting` 和 `WowUI.Kotlin.Shadcn`。在 `application` 中调用 `builder.shadcn()` 采用默认主题。需要动态切换时传入读取状态的函数。
 
 ```kotlin
 import shadcn.kwow.Button
@@ -146,7 +146,7 @@ Collapsible(defaultOpen = true) {
 
 ## 组合组件和作用域插槽
 
-[周报示例源码](examples/WeeklyReport.kt)可作为引用 `evil-kt.kWoW.Hosting` 和 `evil-kt.shadcn.kwow` 的 Kotlin 桌面工程入口。示例使用本地数据，切换日期范围会更新图表和表格。提交问卷只改变窗口状态。
+[周报示例源码](examples/WeeklyReport.kt)可作为引用 `WowUI.Kotlin.Hosting` 和 `WowUI.Kotlin.Shadcn` 的 Kotlin 桌面工程入口。示例使用本地数据，切换日期范围会更新图表和表格。提交问卷只改变窗口状态。
 
 ![多系列柱状图、分组表头、步骤条、问卷和代码块的 Metal 渲染截图](gallery/shadcn-bindings.png)
 
@@ -312,12 +312,12 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="evil-kt.shadcn" Version="[0.1.0-dev]" />
+    <PackageReference Include="WowUI.Shadcn" Version="[0.1.0-dev]" />
   </ItemGroup>
 </Project>
 ```
 
-直接使用原生控件时，依赖图中没有 `DotKt.Stdlib`。如果 C# 项目还需要 Kotlin 绑定中的公开类型，可以改为引用 `evil-kt.shadcn.kwow`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。
+直接使用原生控件时，依赖图中没有 `DotKt.Stdlib`。如果 C# 项目还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。
 
 [隔离安装测试](../scripts/verify-package.sh)还从 C# 调用了 Kotlin 类的计算属性。引用绑定包后，表达式 `new shadcn.kwow.ProgressScope(12f, 48f, shadcn.Variant.Default).percent` 返回 `25f`。C# 应用通常直接用原生控件的属性和事件即可。
 

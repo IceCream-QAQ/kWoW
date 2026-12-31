@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.kWoW.Localization</PackageId>
+    <PackageId>WowUI.Kotlin.Localization</PackageId>
     <Description>Kotlin Localization DSL for WowUI on .NET.</Description>
   </PropertyGroup>
   <ItemGroup>

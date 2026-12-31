@@ -1,10 +1,10 @@
 <Project Sdk="DotKt.Sdk">
   <PropertyGroup>
-    <PackageId>evil-kt.kWoW</PackageId>
+    <PackageId>WowUI.Kotlin</PackageId>
     <Description>Declarative Kotlin views, reactive bindings and layout for WowUI on .NET.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="buildTransitive/evil-kt.kWoW.targets" Pack="true" PackagePath="buildTransitive/evil-kt.kWoW.targets" />
+    <None Update="buildTransitive/WowUI.Kotlin.targets" Pack="true" PackagePath="buildTransitive/WowUI.Kotlin.targets" />
     <PackageReference Include="WowUI.Controls" Version="$(WowUIVersion)" />
   </ItemGroup>
 </Project>

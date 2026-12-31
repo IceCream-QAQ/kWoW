@@ -8,7 +8,7 @@
 
 - **版本**　WowUI 0.2.1 的 NuGet 元数据对应 [c75cf9f](https://github.com/joesdu/wow-ui/tree/c75cf9f8facfec4cf363bb0f5d126acf7ec26062)。[DotKt 0.9.44](https://github.com/tmyt/dotkt/releases/tag/v0.9.44) 的 SDK、工具链和运行时标准库都来自 NuGet.org。升级时需用同一版本重编 Kotlin 类库、示例和测试。
 - **范围回调**　日期和时间范围控件通过 [RangeBinding.cs](../src/WowUI.Kotlin.AntDesign.Interop/RangeBinding.cs) 把原生回调中的 CLR 元组分成两个可空参数，避免依赖嵌套可空类型的投影方式。适配程序集随 Ant Design 包一起分发。
-- **编译兼容**　实测 DotKt 0.9.44 的 `dll2klib` 处理 Sdcb.SimdCodecs.Abstractions 2.1.0 的 C# 14 扩展块时仍报 `malformed C# 14 static extension graph`。仅过滤 Abstractions 会导致其他编解码器无法解析 `IStreamingImageDecoder`。[构建目标](../src/WowUI.Kotlin/buildTransitive/evil-kt.kWoW.targets) 针对此版本组合跳过 `Sdcb.SimdCodecs.*` 的 Kotlin 元数据投影。Kotlin 代码无法直接导入这些编解码类型，CLR 编译引用和运行时 DLL 均保留。升级后需复测这条规则。
+- **编译兼容**　实测 DotKt 0.9.44 的 `dll2klib` 处理 Sdcb.SimdCodecs.Abstractions 2.1.0 的 C# 14 扩展块时仍报 `malformed C# 14 static extension graph`。仅过滤 Abstractions 会导致其他编解码器无法解析 `IStreamingImageDecoder`。[构建目标](../src/WowUI.Kotlin/buildTransitive/WowUI.Kotlin.targets) 针对此版本组合跳过 `Sdcb.SimdCodecs.*` 的 Kotlin 元数据投影。Kotlin 代码无法直接导入这些编解码类型，CLR 编译引用和运行时 DLL 均保留。升级后需复测这条规则。
 - **桌面根节点**　WowUI 0.2.1 在同步视口时会用窗口尺寸替换根节点内联样式。kWoW 宿主默认关闭 `StretchRootToWindow`，让根节点保留背景、间距等设置。应用可通过 `options { ... }` 显式覆盖。
 - **扩展布局**　原生布局回调提供布局表和节点 ID，编辑接口还需要对应的 arena。宿主按窗口用弱表关联两者，支持同线程多窗口。原生宿主嵌入时见[开发指南](guide.md)。
 - **工程配置**　[设计时目标](../scripts/DotKt.DesignTime.targets) 在 IDE 加载项目模型时跳过代码生成。还原后可运行 `dotnet msbuild src/WowUI.Kotlin/WowUI.Kotlin.csproj -getTargetResult:DotKtResolveFrontendClasspath` 检查前端类路径。首项为当前目标框架的 Kotlin 标准库。
@@ -67,14 +67,14 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 
 ## 本次验证记录
 
-macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。
+macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个上游 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。本仓库的 8 个包单独管理版本。
 
 DotKt 0.9.44 升级验证使用两个独立的 `Microsoft.NET.Sdk` 项目。它们从本地目录读取 kWoW 产物，用空缓存从 NuGet.org 获取第三方依赖，都没有配置 DotKt SDK。原生包测试实际挂载并点击 `Switch`。绑定包测试在 C# 中读取 `ProgressScope.percent` 并校验结果。
 
 | 唯一的直接包引用 | 还原的 DotKt 包 | 输出目录中的 Kotlin 标准库 |
 | --- | --- | --- |
-| `evil-kt.shadcn` | 无 | 无 |
-| `evil-kt.shadcn.kwow` | `DotKt.Stdlib 0.9.44` | `DotKt.Stdlib.dll` |
+| `WowUI.Shadcn` | 无 | 无 |
+| `WowUI.Kotlin.Shadcn` | `DotKt.Stdlib 0.9.44` | `DotKt.Stdlib.dll` |
 
 | 示例 | 无窗口后端 | WowUI.Gpu Metal 双线程 | 首帧节点数 |
 | --- | --- | --- | ---: |
