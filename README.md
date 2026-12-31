@@ -124,15 +124,18 @@ kWoW 的 8 个 NuGet 包使用 `WowUI.Kotlin` 系列和 `WowUI.Shadcn` 这两组
 
 ## 本地打包与使用
 
+[NuGet 发布指南](docs/releasing.md)说明版本号、隔离安装、校验清单和 GitHub Actions 的配置。默认只验证，手动运行也不会向 NuGet.org 上传文件。
+
 普通 C# 项目使用 `Microsoft.NET.Sdk` 和 `net11.0`，只需引用 `WowUI.Shadcn`。该包没有 Kotlin 标准库依赖。[C# 接入示例](docs/shadcn.md#直接使用-c)展示了如何挂载控件和处理点击。
 
 Kotlin DSL 使用 `WowUI.Kotlin.Shadcn`，它会传递引入原生包、kWoW 核心包和 `DotKt.Stdlib`。引用编译好的绑定包也不需要在 C# 工程中安装 Kotlin 编译器。
 
 ```sh
 ./scripts/verify.sh
+./scripts/verify.sh --version 0.1.0-preview.1 --nuget-org
 ```
 
-脚本以 Release 配置运行[交互测试](tests)、六个无窗口示例入口并把八个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存验证两个标准 C# 工程、[最小 Kotlin 应用](src/README.md)、[shadcn 绑定](docs/shadcn.md)及完整示例。打包后可另行运行 `./scripts/verify-package.sh --nuget-org`，让隔离工程只从本地产物目录获取本仓库的包，从 NuGet.org 还原所有外部依赖。两条命令都不会发布包。
+打包验证还需 Bash、Python 3、Git 和 unzip。第一条命令将开发包写入 `artifacts/packages/`，第二条将演练包写入 `artifacts/releases/0.1.0-preview.1/`。每个目录包含 8 个包和 `SHA256SUMS`。脚本运行[交互测试](tests)、六个无窗口示例入口，并在独立目录里验证 C#、Kotlin、包内示例和完整图鉴。传入 `--nuget-org` 可从官方源重新获取外部依赖。
 
 在有图形桌面的开发机上运行 `./scripts/verify.sh --desktop`，会依次打开原生窗口，渲染 Ant Design 的 16 页和 shadcn 的 10 页后自动关闭。加上 `--nuget-org` 可在同一轮中从官方源验证外部依赖。
 

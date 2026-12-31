@@ -22,7 +22,7 @@
 
 ## 复现
 
-在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。
+在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。无窗口路径可以在没有图形桌面的构建机上运行。指定版本、隔离输出目录和标签发布演练见 [NuGet 发布指南](releasing.md)。
 
 在有图形桌面和 GPU 的机器上，使用 `./scripts/verify.sh --desktop` 同时检查真实窗口。完成 Release 构建后可以分别复测两种后端。
 
@@ -64,6 +64,7 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [ShadcnRender.kt](../tests/ShadcnRender.kt) | 按[复测说明](../scripts/shadcn/README.md)另行取帧。与实际 Vue 组件做 156 对[明暗画面对比](shadcn-render.md)，并验证浮层尺寸和图片解码 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
 | [verify-package.sh](../scripts/verify-package.sh) | 用两个标准 C# 工程分别引用原生包和绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
+| [包清单检查](../packaging/nuget.py) 和 [发布测试](../packaging/test_nuget.py) | 校验包 ID、元数据、依赖、程序集版本、提交号、文档、图标、许可证及 SHA-256。覆盖无效标签、同版本冲突、索引错误、缺包、混入旧包及文件被替换。 |
 
 ## 本次验证记录
 
