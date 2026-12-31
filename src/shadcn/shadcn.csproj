@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>evil-kt.shadcn</PackageId>
+    <Description>Native shadcn-style controls and themes for WowUI.</Description>
+    <PackageTags>wowui;shadcn;ui;controls</PackageTags>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Update="SHADCN-LICENSE.txt" Pack="true" PackagePath="/" />
+    <PackageReference Include="WowUI.Hosting" Version="$(WowUIVersion)" />
+    <PackageReference Include="WowUI.Lucide.Icons" Version="$(WowUIVersion)" />
+  </ItemGroup>
+</Project>

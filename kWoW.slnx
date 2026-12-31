@@ -6,6 +6,7 @@
   <Project Path="src/WowUI.Kotlin.Icons/WowUI.Kotlin.Icons.csproj" />
   <Project Path="src/WowUI.Kotlin.Router/WowUI.Kotlin.Router.csproj" />
   <Project Path="src/WowUI.Kotlin.Localization/WowUI.Kotlin.Localization.csproj" />
+  <Project Path="src/shadcn/shadcn.csproj" />
   <Project Path="samples/Samples.csproj" />
   <Project Path="tests/Tests.csproj" />
 </Solution>

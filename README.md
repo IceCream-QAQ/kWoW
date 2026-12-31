@@ -87,10 +87,11 @@ fun main(args: Array<String>) {
 
 目前提供本地开发包 `0.1.0-dev`，目标版本为 WowUI **0.2.1**。桌面应用引用 Hosting 即可传递引入核心库。其余模块按需引用。
 
-| NuGet 包 | Kotlin 导入 | 主要功能 |
+| NuGet 包 | 导入 | 主要功能 |
 | --- | --- | --- |
 | [evil-kt.kWoW](src/WowUI.Kotlin) | `wowui.kotlin.*` | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
 | [evil-kt.kWoW.Hosting](src/WowUI.Kotlin.Hosting) | `wowui.kotlin.hosting.*` | 桌面窗口、多窗口和无窗口测试 |
+| [evil-kt.shadcn](src/shadcn) | C# `using shadcn;` | 原生组件、交互行为、风格与配色，无 Kotlin 依赖 |
 | [evil-kt.kWoW.AntDesign](src/WowUI.Kotlin.AntDesign) | `wowui.kotlin.antdesign.*` | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
 | [evil-kt.kWoW.Icons](src/WowUI.Kotlin.Icons) | `wowui.kotlin.icons.*` | Lucide 原生图标、名称查询和响应式替换 |
 | [evil-kt.kWoW.Router](src/WowUI.Kotlin.Router) | `wowui.kotlin.router.*` | 路由表、参数、重定向、链接和页面出口 |
@@ -102,7 +103,7 @@ fun main(args: Array<String>) {
 ./scripts/verify.sh
 ```
 
-脚本以 Release 配置运行[交互测试](tests)、四个无窗口示例并把六个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
+脚本以 Release 配置运行[交互测试](tests)、四个无窗口示例并把七个包写入 `artifacts/packages/`。最后在独立临时目录里，用新的 NuGet 缓存安装 Hosting，编译运行[包内示例](src/README.md)，再加入其他模块运行图鉴首页和日期页。脚本只做本地验证。
 
 在另一个空目录里复制本仓库的 `NuGet.Config`，在 `packageSources` 中加入本地包目录，并在 `packageSourceMapping` 中加入对应规则。将示例路径替换为实际的绝对路径。
 
@@ -111,7 +112,10 @@ fun main(args: Array<String>) {
 <add key="kwow" value="/path/to/kWoW/artifacts/packages" />
 
 <!-- packageSourceMapping -->
-<packageSource key="kwow"><package pattern="evil-kt.kWoW*" /></packageSource>
+<packageSource key="kwow">
+  <package pattern="evil-kt.kWoW*" />
+  <package pattern="evil-kt.shadcn*" />
+</packageSource>
 ```
 
 新建 `CounterApp.csproj`，将上面的 Kotlin 示例保存为同目录的 `Main.kt`，运行 `dotnet run`。

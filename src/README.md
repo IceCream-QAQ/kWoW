@@ -12,6 +12,7 @@ Kotlin projects use [DotKt.Sdk 0.9.44](https://github.com/tmyt/dotkt/releases/ta
 | evil-kt.kWoW.Icons | `wowui.kotlin.icons.*` | Lucide descriptors and name lookup |
 | evil-kt.kWoW.Localization | `wowui.kotlin.localization.*` | Reactive messages and locale fallback |
 | evil-kt.kWoW.Router | `wowui.kotlin.router.*` | Routes, links and outlets |
+| evil-kt.shadcn | `shadcn.*` | 78 native WowUI controls with Lucide icons, eight styles and 24 color themes. Independent of Kotlin and Ant Design |
 
 With the core and hosting packages installed, create `Main.kt` in a DotKt executable project.
 

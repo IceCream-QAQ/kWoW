@@ -10,6 +10,7 @@
     <PackageTags>kotlin;dotkt;wowui;ui;dsl</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)src/README.md" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)src/README.md" Pack="true" PackagePath="/"
+          Condition="'$(MSBuildProjectName)' != 'shadcn'" />
   </ItemGroup>
 </Project>
