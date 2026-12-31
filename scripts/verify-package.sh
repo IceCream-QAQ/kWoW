@@ -64,7 +64,7 @@ EOF
         exit 1
     fi
     grep -Fq "\"DotKt.Stdlib/$dotkt_version\"" obj/project.assets.json
-    for assembly in shadcn shadcn.impl DotKt.Stdlib; do
+    for assembly in shadcn shadcn.interop DotKt.Stdlib; do
         test -s "bin/Release/net11.0/$assembly.dll"
     done
 )
@@ -77,6 +77,10 @@ var controls = Array.FindAll(api.GetExportedTypes(),
     t => !t.IsAbstract && t.IsSubclassOf(typeof(ShadComponent)));
 if (api.GetName().Name != "shadcn" || controls.Length != 78)
     throw new InvalidOperationException("Native components must remain discoverable in shadcn.dll");
+var references = api.GetReferencedAssemblies();
+if (!Array.Exists(references, reference => reference.Name == "DotKt.Stdlib") ||
+    Array.Exists(references, reference => reference.Name == "shadcn.impl"))
+    throw new InvalidOperationException("Expected Kotlin controls exported directly from shadcn.dll");
 
 foreach (var type in controls)
 {

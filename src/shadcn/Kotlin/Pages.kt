@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Core.*
@@ -13,13 +13,68 @@ import WowUI.Reactive.ReactiveScheduler
 import WowUI.Style.CssLength
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class CarouselState {
-    fun Carousel.stride(): Float {
-        val box = HostArena.GetBoxModel(PanelCore).ContentBox
-        return maxOf(1f, (if (Vertical) box.Height else box.Width) / Capacity)
-    }
+@kotlin.clr.ClrEnum
+enum class SlideAlign(value: Int) {
+    Start(0),
+    Center(1),
+    End(2),
+}
+
+open class Carousel : ShadControl() {
+    var Index: Int = 0
+    var Count: Int = 0
+    var Loop: Boolean = false
+    var Vertical: Boolean = false
+    var Controls: Boolean = true
+    var WatchDrag: Boolean = true
+    var DragThreshold: Float = 48f
+    var SlidesToScroll: Int = 1
+    var SlidesInView: Int = 1
+    var Align: SlideAlign = shadcn.SlideAlign.Center
+    var ContainScroll: Boolean = true
+    var DragFree: Boolean = false
+    var SkipSnaps: Boolean = false
+    var RightToLeft: Boolean = false
+    var Active: Boolean = true
+    var Duration: Float = 25f
+    var WatchFocus: Boolean = true
+    var VisibleIndices: IntArray = intArrayOf()
+        internal set
+
+    val SlidePosition: Float
+        get() = if (DragFree) _freeOrigin else Index.toFloat()
+
+    internal val DirectionSign: Int
+        get() = if (!Vertical && RightToLeft) -1 else 1
+
+    var PreviousLabel: String? = null
+    var NextLabel: String? = null
+    var InitApi: System.Action1<Carousel>? = null
+
+    var IndexChanged: System.Action1<Int>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    protected var Panel: NodeId = NodeId.None
+    protected var Previous: NodeId = NodeId.None
+    protected var Indicator: NodeId = NodeId.None
+    protected var Next: NodeId = NodeId.None
+    protected var Bar: NodeId = NodeId.None
+
+    internal val Capacity: Int
+        get() = Math.Min(SlidesInView, Count)
+
+    internal val Alignment: Float
+        get() = alignment()
+
+    internal val Stride: Float
+        get() {
+            val box = HostArena.GetBoxModel(Panel).ContentBox
+            return maxOf(1f, (if (Vertical) box.Height else box.Width) / Capacity)
+        }
+
+    fun ScrollTo(next: Int) = scrollTo(next)
 
     private val _slides = System.Collections.Generic.List<ConditionalSlot>()
     private var _released = 0.0
@@ -36,27 +91,27 @@ class CarouselState {
     private var _forwardIcon: LucideIcon? = null
     private var _start = 0f
 
-    fun Carousel.forward() {
-        MoveCore(1)
+    fun Forward() {
+        Move(1)
     }
 
-    fun Carousel.back() {
-        MoveCore(-1)
+    fun Back() {
+        Move(-1)
     }
 
-    fun Carousel.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-        PanelCore = CreateChild(ctx, root, PartId("panel"))
-        ComposePagesCore(ctx, d)
-        BarCore = CreateChild(ctx, root, PartId("controls"))
-        val bar = BarCore
-        PreviousCore = CreateAction(ctx, bar, "previous", "") { MoveCore(-1) }
-        IndicatorCore = MountPart(ctx, bar, d, "progress", "", PartId("indicator"))
-        NextCore = CreateAction(ctx, bar, "next", "") { MoveCore(1) }
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        Panel = CreateChild(ctx, root, PartId("panel"))
+        ComposePages(ctx, d)
+        Bar = CreateChild(ctx, root, PartId("controls"))
+        val bar = Bar
+        Previous = CreateAction(ctx, bar, "previous", "") { Move(-1) }
+        Indicator = MountPart(ctx, bar, d, "progress", "", PartId("indicator"))
+        Next = CreateAction(ctx, bar, "next", "") { Move(1) }
         if (this !is shadcn.Questionnaire) {
-            if (!MountSlot("prev", ctx, PreviousCore, d))
-                _backIcon = MountPartIcon(ctx, PreviousCore, d, "previous-icon", LucideArrowLeft.Data)
-            if (!MountSlot("next", ctx, NextCore, d))
-                _forwardIcon = MountPartIcon(ctx, NextCore, d, "next-icon", LucideArrowRight.Data)
+            if (!MountSlot("prev", ctx, Previous, d))
+                _backIcon = MountPartIcon(ctx, Previous, d, "previous-icon", LucideArrowLeft.Data)
+            if (!MountSlot("next", ctx, Next, d))
+                _forwardIcon = MountPartIcon(ctx, Next, d, "next-icon", LucideArrowRight.Data)
         }
         HostArena.AddEventListener(
             root,
@@ -72,13 +127,13 @@ class CarouselState {
                 )
                     return@handler
                 ConsumeEvent(e)
-                MoveCore((if ((key == VirtualKey.Left || key == VirtualKey.Up)) -1 else 1) * DirectionSign)
+                Move((if ((key == VirtualKey.Left || key == VirtualKey.Up)) -1 else 1) * DirectionSign)
             },
         )
         if (this is shadcn.Questionnaire) return
         fun axis(e: RoutedEvent): Float = if (Vertical) e.PointerY else e.PointerX
         HostArena.AddEventListener(
-            PanelCore,
+            Panel,
             EventKind.PointerDown,
             handler@{ e ->
                 if (!WatchDrag || Disabled || !Active || e.PointerButton != 0) return@handler
@@ -89,11 +144,11 @@ class CarouselState {
             },
         )
         HostArena.AddEventListener(
-            PanelCore,
+            Panel,
             EventKind.PointerMove,
             handler@{ e ->
                 if (_pointer != e.PointerId || Math.Abs(axis(e) - _start) < DragThreshold) return@handler
-                HostArena.SetPointerCapture(PanelCore, e.PointerId)
+                HostArena.SetPointerCapture(Panel, e.PointerId)
                 _displacement = axis(e) - _start
                 _released = 0.0
                 paintSlides()
@@ -102,7 +157,7 @@ class CarouselState {
         fun release(e: RoutedEvent) {
             if (_pointer != e.PointerId) return
             _pointer = null
-            HostArena.ReleasePointerCapture(PanelCore, e.PointerId)
+            HostArena.ReleasePointerCapture(Panel, e.PointerId)
             val distance = (_start - axis(e)) * DirectionSign
             if (e.Kind != EventKind.PointerCancel && Math.Abs(distance) >= DragThreshold && distance != 0f) {
                 val step = Stride
@@ -129,7 +184,7 @@ class CarouselState {
                             )
                         else 1
                     val before = Index
-                    MoveCore(Math.Sign(distance) * jump)
+                    Move(Math.Sign(distance) * jump)
                     if (before != Index) _displacement = (Math.Sign(distance) * step - distance) * DirectionSign
                 }
             }
@@ -138,12 +193,12 @@ class CarouselState {
             if (_released == 0.0) _displacement = 0f
             paintSlides()
         }
-        HostArena.AddEventListener(PanelCore, EventKind.PointerUp, { p0 -> release(p0) })
-        HostArena.AddEventListener(PanelCore, EventKind.PointerCancel, { p0 -> release(p0) })
+        HostArena.AddEventListener(Panel, EventKind.PointerUp, { p0 -> release(p0) })
+        HostArena.AddEventListener(Panel, EventKind.PointerCancel, { p0 -> release(p0) })
     }
 
-    fun Carousel.onMounted() {
-        BaseCarouselOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         if (this !is shadcn.Questionnaire)
             WatchAnimationFrames({ ms ->
                 _elapsed += ms
@@ -158,15 +213,15 @@ class CarouselState {
         InitApi?.invoke(this)
     }
 
-    fun Carousel.composePages(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
+    protected open fun ComposePages(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
         _slides.Clear()
         if (SlidesInView < 1) throw System.ArgumentOutOfRangeException("SlidesInView")
         if (DragFree) {
             _freeIndex = -1
-            Interop.Overflow(HostArena, PanelCore, OverflowMode.Hidden, OverflowMode.Hidden)
+            Interop.Overflow(HostArena, Panel, OverflowMode.Hidden, OverflowMode.Hidden)
             for (i in 0 until Count) {
                 val index = i
-                val slide = CreateChild(ctx, PanelCore, PartId("slide-${i}"))
+                val slide = CreateChild(ctx, Panel, PartId("slide-${i}"))
                 Interop.NoShrink(HostArena, slide)
                 val content = NewBranch(slide, d)
                 _slides.Add(content)
@@ -180,11 +235,11 @@ class CarouselState {
             }
             return
         }
-        _page = NewBranch(PanelCore, d)
+        _page = NewBranch(Panel, d)
         if (SlidesInView == 1) return
         for (i in 0 until Math.Min(SlidesInView, Count)) {
             val index = i
-            val slide = CreateChild(ctx, PanelCore, PartId("slide-${i}"))
+            val slide = CreateChild(ctx, Panel, PartId("slide-${i}"))
             _slides.Add(NewBranch(slide, d))
             HostArena.AddEventListener(
                 slide,
@@ -198,17 +253,17 @@ class CarouselState {
         }
     }
 
-    private fun Carousel.constrainOrigin(start: Float): Float =
+    private fun constrainOrigin(start: Float): Float =
         if (Loop && Count > Capacity) start
         else if (ContainScroll) Math.Clamp(start, 0f, (Count - Capacity).toFloat())
         else Math.Clamp(start, -Alignment, Count - 1 - Alignment)
 
-    private fun Carousel.paintFreeSlides(offset: Float) {
+    private fun paintFreeSlides(offset: Float) {
         if (Index != _freeIndex) {
             _freeIndex = Index
             _freeOrigin = constrainOrigin(Index - Alignment)
         }
-        StyleNode(PanelCore) { s ->
+        StyleNode(Panel) { s ->
             (if (Vertical) s.FlexColumn().Height(180f) else s.FlexRow().Width(0f))
                 .FlexGrow(1f)
                 .Color(CurrentTheme.Foreground)
@@ -233,14 +288,14 @@ class CarouselState {
         VisibleIndices = visible.sortedBy { it.first }.map { it.second }.toIntArray()
     }
 
-    private fun Carousel.paintSlides() {
+    private fun paintSlides() {
         val offset =
             ((_displacement * (if (_released > 0.0) Math.Pow(1.0 - _elapsed / _released, 3.0) else 1.0))).toFloat()
         if (DragFree) {
             paintFreeSlides(offset)
             return
         }
-        StyleNode(PanelCore) { s ->
+        StyleNode(Panel) { s ->
             (if (Vertical || _slides.Count == 0) s.FlexColumn() else s.FlexRow())
                 .Gap(8f)
                 .FlexGrow(1f)
@@ -250,7 +305,7 @@ class CarouselState {
         }
     }
 
-    fun Carousel.showPage(t: ShadTheme) {
+    protected open fun ShowPage(t: ShadTheme) {
         paintSlides()
         if (DragFree) return
         if (_slides.Count == 0) {
@@ -276,7 +331,7 @@ class CarouselState {
         }
     }
 
-    fun Carousel.scrollTo(nextInput: Int) {
+    private fun scrollTo(nextInput: Int) {
         var next = nextInput
         if (!Active || Disabled || Count < 1) return
         if (Loop) next = ((next % Count) + Count) % Count else next = Math.Clamp(next, 0, Count - 1)
@@ -290,64 +345,70 @@ class CarouselState {
         if (changed) IndexChanged?.invoke(next)
     }
 
-    fun Carousel.move(delta: Int) {
+    protected open fun Move(delta: Int) {
         ScrollTo(Index + delta * Math.Max(1, SlidesToScroll))
     }
 
-    fun Carousel.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Count <= 0 || Index < 0 || Index >= Count) throw System.ArgumentOutOfRangeException("Index")
-        if (this is shadcn.Questionnaire) region(RootNode, t, 16f)
+        if (this is shadcn.Questionnaire) region(RootNode, theme, 16f)
         else {
             StyleNode(RootNode) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow()).AlignCenter().Gap(8f) }
-            if (Controls && HostArena.GetTopology(PreviousCore).Parent == BarCore) {
-                HostArena.DetachFromParent(PreviousCore)
-                HostArena.InsertBefore(RootNode, PreviousCore, PanelCore)
-                HostArena.DetachFromParent(NextCore)
-                HostArena.AppendChild(RootNode, NextCore)
+            if (Controls && HostArena.GetTopology(Previous).Parent == Bar) {
+                HostArena.DetachFromParent(Previous)
+                HostArena.InsertBefore(RootNode, Previous, Panel)
+                HostArena.DetachFromParent(Next)
+                HostArena.AppendChild(RootNode, Next)
             }
-            ShowNode(BarCore, false)
+            ShowNode(Bar, false)
         }
         if (this is shadcn.Questionnaire)
-            StyleNode(PanelCore) { s -> s.FlexColumn().Gap(8f).FlexGrow(1f).Color(t.Foreground) }
-        ShowNode(PreviousCore, Controls)
-        ShowNode(NextCore, Controls)
+            StyleNode(Panel) { s -> s.FlexColumn().Gap(8f).FlexGrow(1f).Color(theme.Foreground) }
+        ShowNode(Previous, Controls)
+        ShowNode(Next, Controls)
         if (_backIcon != null) _backIcon!!.Icon = if (Vertical) LucideArrowUp.Data else LucideArrowLeft.Data
         if (_forwardIcon != null) _forwardIcon!!.Icon = if (Vertical) LucideArrowDown.Data else LucideArrowRight.Data
-        ShowPageCore(t)
-        SetPartText(IndicatorCore, "${Index + 1} / ${Count}")
-        textStyle(IndicatorCore, t.MutedForeground, 13f)
+        ShowPage(theme)
+        SetPartText(Indicator, "${Index + 1} / ${Count}")
+        textStyle(Indicator, theme.MutedForeground, 13f)
         actionStyle(
-            PreviousCore,
+            Previous,
             false,
             true,
             false,
             !Active || !Loop && Index == 0,
             PreviousLabel ?: local("上一项", "Previous"),
         )
-        actionStyle(
-            NextCore,
-            false,
-            true,
-            false,
-            !Active || !Loop && Index == Count - 1,
-            NextLabel ?: local("下一项", "Next"),
-        )
+        actionStyle(Next, false, true, false, !Active || !Loop && Index == Count - 1, NextLabel ?: local("下一项", "Next"))
     }
 
-    fun Carousel.slidePosition(): Float = if (DragFree) _freeOrigin else Index.toFloat()
-
-    fun Carousel.directionSign(): Int = if (!Vertical && RightToLeft) -1 else 1
-
-    fun Carousel.tag(): ElementTag = ElementTag.Div
-
-    fun Carousel.capacity(): Int = Math.Min(SlidesInView, Count)
-
-    fun Carousel.alignment(): Float =
+    private fun alignment(): Float =
         if (Align == shadcn.SlideAlign.End) (Capacity - 1).toFloat()
         else if (Align == shadcn.SlideAlign.Center) (Capacity - 1) / 2f else 0f
 }
 
-class QuestionnaireState {
+class Questionnaire : Carousel() {
+    var Validate: System.Func2<Int, Boolean>? = null
+    var NoValidate: Boolean = false
+    var ShowProgress: Boolean = true
+    var Shortcuts: Boolean = false
+    var LetterShortcuts: Boolean = false
+    var SubmitLabel: String? = null
+    var SkipLabel: String? = null
+    var RequiredItems: IntArray = intArrayOf()
+    var DisabledItems: IntArray = intArrayOf()
+    var DefaultSkipped: IntArray = intArrayOf()
+    var Errors: Array<String> = emptyArray()
+    var OnSubmit: System.Action? = null
+    var OnReset: System.Action? = null
+    var OnInvalid: System.Action1<Int>? = null
+    var SkippedChanged: System.Action2<Int, Boolean>? = null
+    var StatusChanged: System.Action2<Int, Boolean>? = null
+
+    var InvalidItems: IntArray = intArrayOf()
+
+    var AnswerChanged: System.Action2<Int, Boolean>? = null
+
     private var _error = NodeId.None
     private var _skip = NodeId.None
     private var _actions = NodeId.None
@@ -356,20 +417,20 @@ class QuestionnaireState {
     private val _questions = System.Collections.Generic.List<ConditionalSlot>()
     private var _nextLabel: ConditionalSlot? = null
 
-    fun Questionnaire.isSkipped(index: Int): Boolean = _skipped.Contains(index)
+    fun IsSkipped(index: Int): Boolean = _skipped.Contains(index)
 
-    fun Questionnaire.setSkipped(index: Int, skipped: Boolean) {
+    fun SetSkipped(index: Int, skipped: Boolean) {
         if (skipped) _skipped.Add(index) else _skipped.Remove(index)
     }
 
-    fun Questionnaire.composePages(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
+    protected override fun ComposePages(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
         _questions.Clear()
         for (i in 0 until Count) {
-            _questions.Add(NewBranch(CreateChild(ctx, PanelCore, PartId("question-${i}")), d))
+            _questions.Add(NewBranch(CreateChild(ctx, Panel, PartId("question-${i}")), d))
         }
     }
 
-    fun Questionnaire.showPage(t: ShadTheme) {
+    protected override fun ShowPage(t: ShadTheme) {
         // A visited page owns its local answers until the form is reset.
         for (i in 0 until _questions.Count) {
             val page = _questions[i]
@@ -379,8 +440,8 @@ class QuestionnaireState {
         }
     }
 
-    fun Questionnaire.onMounted() {
-        BaseQuestionnaireOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         if (AnswerChanged == null) return
         val arena = HostArena
         val root = RootNode
@@ -432,9 +493,9 @@ class QuestionnaireState {
         )
     }
 
-    private fun Questionnaire.answered(): Boolean = readAnswer(Index) ?: (Validate != null)
+    private fun answered(): Boolean = readAnswer(Index) ?: (Validate != null)
 
-    private fun Questionnaire.readAnswer(index: Int): Boolean? {
+    private fun readAnswer(index: Int): Boolean? {
         val page = _questions[index].Parent
         var found = false
         for (field in HostArena.mounted().filterIsInstance<shadcn.ShadControl>()) {
@@ -463,21 +524,21 @@ class QuestionnaireState {
         return if (found) false else null
     }
 
-    fun Questionnaire.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _skipped.Clear()
         for (i in DefaultSkipped) _skipped.Add(i)
         _invalid = -1
-        BaseQuestionnaireCompose(ctx, root, d)
-        HostArena.DetachFromParent(IndicatorCore)
-        HostArena.InsertBefore(root, IndicatorCore, PanelCore)
+        super.Compose(ctx, root, d)
+        HostArena.DetachFromParent(Indicator)
+        HostArena.InsertBefore(root, Indicator, Panel)
         _error = MountPart(ctx, root, d, "error", "", PartId("error"))
-        HostArena.MoveBefore(root, _error, BarCore)
+        HostArena.MoveBefore(root, _error, Bar)
         _actions = MountPart(ctx, root, d, "actions", null, PartId("actions"))
-        _skip = CreateAction(ctx, BarCore, "skip", "") { Skip() }
-        HostArena.MoveBefore(BarCore, _skip, NextCore)
-        MountSlot("previous-label", ctx, PreviousCore, d)
+        _skip = CreateAction(ctx, Bar, "skip", "") { Skip() }
+        HostArena.MoveBefore(Bar, _skip, Next)
+        MountSlot("previous-label", ctx, Previous, d)
         MountSlot("skip-label", ctx, _skip, d)
-        _nextLabel = if (HasSlot("next-label") || HasSlot("submit-label")) NewBranch(NextCore, d) else null
+        _nextLabel = if (HasSlot("next-label") || HasSlot("submit-label")) NewBranch(Next, d) else null
         HostArena.AddEventListener(
             root,
             EventKind.KeyDown,
@@ -500,7 +561,7 @@ class QuestionnaireState {
         )
     }
 
-    fun Questionnaire.reset() {
+    fun Reset() {
         _skipped.Clear()
         for (i in DefaultSkipped) _skipped.Add(i)
         for (page in _questions) {
@@ -513,14 +574,14 @@ class QuestionnaireState {
         OnReset?.invoke()
     }
 
-    fun Questionnaire.skip() {
+    fun Skip() {
         if (Disabled || RequiredItems.contains(Index)) return
         _skipped.Add(Index)
         SkippedChanged?.invoke(Index, true)
         advance(1)
     }
 
-    fun Questionnaire.move(delta: Int) {
+    protected override fun Move(delta: Int) {
         if (Disabled) return
         if (delta > 0) {
             val valid =
@@ -540,7 +601,7 @@ class QuestionnaireState {
         advance(delta)
     }
 
-    private fun Questionnaire.advance(delta: Int) {
+    private fun advance(delta: Int) {
         _invalid = -1
         var next = Index + delta
         while (next >= 0 && next < Count && DisabledItems.contains(next)) {
@@ -549,40 +610,40 @@ class QuestionnaireState {
         if (next >= Count) {
             OnParametersUpdated()
             OnSubmit?.invoke()
-        } else if (next >= 0) BaseQuestionnaireMove(next - Index)
+        } else if (next >= 0) super.Move(next - Index)
     }
 
-    fun Questionnaire.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (DisabledItems.contains(Index) && (0 until Count).any { i -> !DisabledItems.contains(i) })
             Index = (0 until Count).first { i -> !DisabledItems.contains(i) }
-        BaseQuestionnaireUpdate(t)
-        ShowNode(IndicatorCore, ShowProgress)
-        SetPartText(IndicatorCore, local("第 ${Index + 1} 题，共 ${Count} 题", "Question ${Index + 1} of ${Count}"))
-        StyleNode(IndicatorCore) { s -> s.Height(16f).FontSize(12f).FontWeight(600).Color(t.MutedForeground) }
+        super.Update(theme)
+        ShowNode(Indicator, ShowProgress)
+        SetPartText(Indicator, local("第 ${Index + 1} 题，共 ${Count} 题", "Question ${Index + 1} of ${Count}"))
+        StyleNode(Indicator) { s -> s.Height(16f).FontSize(12f).FontWeight(600).Color(theme.MutedForeground) }
         ShowNode(_error, _invalid == Index || InvalidItems.contains(Index))
         SetPartText(_error, Errors.getOrNull(Index) ?: local("请填写此题", "Please answer this question"))
-        textStyle(_error, t.Destructive, 13f)
-        ShowNode(BarCore, _actions.IsNone)
-        StyleNode(BarCore) { s ->
+        textStyle(_error, theme.Destructive, 13f)
+        ShowNode(Bar, _actions.IsNone)
+        StyleNode(Bar) { s ->
             s.FlexRow().Gap(8f).AlignCenter()
             s.Declaration.JustifyContent = Optional<UByte>(true, 2u)
         }
-        ShowNode(PreviousCore, (0 until Index).any { i -> !DisabledItems.contains(i) })
+        ShowNode(Previous, (0 until Index).any { i -> !DisabledItems.contains(i) })
         ShowNode(_skip, !RequiredItems.contains(Index))
-        HostArena.SetText(PreviousCore, if (HasSlot("previous-label")) null else PreviousLabel ?: local("上一步", "Back"))
+        HostArena.SetText(Previous, if (HasSlot("previous-label")) null else PreviousLabel ?: local("上一步", "Back"))
         HostArena.SetText(_skip, if (HasSlot("skip-label")) null else SkipLabel ?: local("跳过", "Skip"))
         val last = (Index + 1 until Index + 1 + Count - Index - 1).all { p0 -> DisabledItems.contains(p0) }
         val label = GetSlot(if (last) "submit-label" else "next-label")
         _nextLabel?.Update(if (last) 1 else 0, label)
         HostArena.SetText(
-            NextCore,
+            Next,
             if (label != null) null
             else if (last) SubmitLabel ?: local("提交", "Submit") else NextLabel ?: local("下一题", "Next"),
         )
         actionStyle(_skip, false, true)
-        actionStyle(NextCore, true)
-        for (button in arrayOf<NodeId>(PreviousCore, _skip, NextCore)) {
-            val main = button == NextCore
+        actionStyle(Next, true)
+        for (button in arrayOf<NodeId>(Previous, _skip, Next)) {
+            val main = button == Next
             StyleNode(button) { s ->
                 s.FlexRow()
                     .AlignCenter()
@@ -591,11 +652,13 @@ class QuestionnaireState {
                     .Padding(0f, 15f)
                     .FontSize(15f)
                     .FontWeight(500)
-                    .BorderRadius(t.controlRadius)
-                    .Border(1f, if (main) t.Primary else t.Border)
-                    .Background(if (main) t.Primary else if (IsNodeHovered(button)) t.Accent else t.Background)
-                    .Color(if (main) t.PrimaryForeground else t.Foreground)
-                focusRing(s, t, button)
+                    .BorderRadius(theme.controlRadius)
+                    .Border(1f, if (main) theme.Primary else theme.Border)
+                    .Background(
+                        if (main) theme.Primary else if (IsNodeHovered(button)) theme.Accent else theme.Background
+                    )
+                    .Color(if (main) theme.PrimaryForeground else theme.Foreground)
+                focusRing(s, theme, button)
             }
         }
     }

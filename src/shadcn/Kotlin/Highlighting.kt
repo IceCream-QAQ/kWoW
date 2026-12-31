@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Globalization.CultureInfo
 import System.Globalization.NumberStyles
@@ -11,10 +11,10 @@ import WowUI.Style.Optional
 import kotlin.clr.byref
 
 /** Token-level CSS values only. Shiki's HTML and JavaScript are never evaluated. */
-class TokenStyleState {
+class TokenStyle {
     private val properties = mutableMapOf<String, String>()
 
-    fun set(name: String, value: String) {
+    fun Set(name: String, value: String) {
         properties[name.trim().lowercase()] = value.trim()
     }
 
@@ -44,7 +44,7 @@ class TokenStyleState {
         return ColorRgba((c shr 24).toUByte(), (c shr 16).toUByte(), (c shr 8).toUByte(), c.toUByte())
     }
 
-    fun apply(style: InlineStyleBuilder, dark: Boolean) {
+    internal fun Apply(style: InlineStyleBuilder, dark: Boolean) {
         val prefix = if (dark) "--shiki-dark" else "--shiki-light"
         fun read(name: String, suffix: String): String {
             val value = properties[prefix + suffix] ?: properties[name].orEmpty()

@@ -1,10 +1,9 @@
-package shadcn.impl
+package shadcn
 
 import WowUI.Controls.InlineStyleBuilder
 import WowUI.Core.*
 import WowUI.Style.BoxShadowLayer
 import WowUI.Style.ColorRgba
-import shadcn.*
 
 private fun ShadComponent.translationKey(en: String): String =
     when (en) {
@@ -46,12 +45,12 @@ private fun ShadComponent.translationKey(en: String): String =
                 .joinToString("")
     }
 
-fun ShadComponent.local(zh: String, en: String, key: String? = null): String {
+internal fun ShadComponent.local(zh: String, en: String, key: String? = null): String {
     val custom = Provider?.Resolve(key ?: translationKey(en), en)
     return custom ?: if ((Locale ?: Provider?.Locale)?.startsWith("en", ignoreCase = true) == true) en else zh
 }
 
-fun ShadComponent.focusControl(id: String) {
+internal fun ShadComponent.focusControl(id: String) {
     val focus = Window?.Focus ?: return
     for (child in HostArena.mounted()) {
         if (child !is ShadComponent || child.Id != id || child.RootNode.IsNone) continue
@@ -62,15 +61,15 @@ fun ShadComponent.focusControl(id: String) {
     }
 }
 
-fun ShadComponent.region(node: NodeId, theme: ShadTheme, gap: Float = 8f) {
+internal fun ShadComponent.region(node: NodeId, theme: ShadTheme, gap: Float = 8f) {
     StyleNode(node) { it.FlexColumn().Gap(gap).FontSize(theme.metrics.text).Color(theme.Foreground) }
 }
 
-fun ShadComponent.textStyle(node: NodeId, foreground: ColorRgba, size: Float, weight: Int = 400) {
+internal fun ShadComponent.textStyle(node: NodeId, foreground: ColorRgba, size: Float, weight: Int = 400) {
     if (!node.IsNone) StyleNode(node) { it.FontSize(size).FontWeight(weight).Color(foreground) }
 }
 
-fun ShadControl.watchInteraction(node: NodeId) {
+internal fun ShadControl.watchInteraction(node: NodeId) {
     val refresh = System.Action1<RoutedEvent> { OnParametersUpdated() }
     HostArena.AddEventListener(node, EventKind.PointerEnter, refresh)
     HostArena.AddEventListener(node, EventKind.PointerLeave, refresh)
@@ -78,7 +77,7 @@ fun ShadControl.watchInteraction(node: NodeId) {
     HostArena.AddEventListener(node, EventKind.Blur, refresh)
 }
 
-fun ShadControl.activate(node: NodeId, action: System.Action) {
+internal fun ShadControl.activate(node: NodeId, action: System.Action) {
     watchInteraction(node)
     fun blocked() =
         IsNodeDisabled(node) || (HostArena.GetState(node) and ElementStateFlags.Disabled) != ElementStateFlags.None
@@ -100,14 +99,14 @@ fun ShadControl.activate(node: NodeId, action: System.Action) {
     )
 }
 
-fun ShadControl.focusRing(style: InlineStyleBuilder, theme: ShadTheme, node: NodeId) {
+internal fun ShadControl.focusRing(style: InlineStyleBuilder, theme: ShadTheme, node: NodeId) {
     if (IsNodeDisabled(node)) style.Opacity(0.5f)
     else if (IsNodeFocused(node)) {
         style.BoxShadow(BoxShadowLayer(0f, 0f, 0f, theme.metrics.focusWidth, theme.Ring.WithAlpha(0.5f)))
     }
 }
 
-fun ShadControl.checkBoxStyle(box: NodeId, trigger: NodeId, theme: ShadTheme, selected: Boolean) {
+internal fun ShadControl.checkBoxStyle(box: NodeId, trigger: NodeId, theme: ShadTheme, selected: Boolean) {
     val size = if (theme.editorial) 18f else 16f
     StyleNode(box) { s ->
         val border =
@@ -132,7 +131,7 @@ fun ShadControl.checkBoxStyle(box: NodeId, trigger: NodeId, theme: ShadTheme, se
     }
 }
 
-fun ShadControl.actionStyle(
+internal fun ShadControl.actionStyle(
     node: NodeId,
     selected: Boolean = false,
     outline: Boolean = false,

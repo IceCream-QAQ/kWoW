@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Controls.OverlayKind
@@ -9,6 +9,7 @@ import WowUI.Layout.LayoutStyleTable
 import WowUI.Layout.OverflowMode
 import WowUI.Layout.PositionType
 import WowUI.Lucide.Icons.*
+import WowUI.Rendering.Abstractions.ImageFit
 import WowUI.Rendering.Abstractions.NodeImageBinding
 import WowUI.Style.ColorRgba
 import WowUI.Style.CssLength
@@ -16,25 +17,38 @@ import WowUI.Style.CssTextAlign
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
 import kotlin.clr.byref
-import shadcn.*
 
-class TourState {
-    fun Tour.anchor(): NodeId {
-        val window = Window ?: return RootNode
-        if (Step >= Targets.size) return RootNode
-        fun find(parent: NodeId): NodeId {
-            if (HostArena.GetDebugName(parent) == Targets[Step]) return parent
-            var child = HostArena.GetTopology(parent).FirstChild
-            while (!child.IsNone) {
-                val match = find(child)
-                if (!match.IsNone) return match
-                child = HostArena.GetTopology(child).NextSibling
+class Tour : Popup() {
+    protected override val ShowBackdrop: Boolean
+        get() = true
+
+    protected override val BackdropAlpha: UByte
+        get() = 0u
+
+    var OnFinish: System.Action? = null
+    var Targets: Array<String> = emptyArray()
+    var Steps: Array<String> = emptyArray()
+    var Step: Int = 0
+    var StepChanged: System.Action1<Int>? = null
+    var Titles: Array<String> = emptyArray()
+    var Sides: Array<Side> = emptyArray()
+    protected override val Anchor: NodeId
+        get() {
+            val window = Window ?: return RootNode
+            if (Step >= Targets.size) return RootNode
+            fun find(parent: NodeId): NodeId {
+                if (HostArena.GetDebugName(parent) == Targets[Step]) return parent
+                var child = HostArena.GetTopology(parent).FirstChild
+                while (!child.IsNone) {
+                    val match = find(child)
+                    if (!match.IsNone) return match
+                    child = HostArena.GetTopology(child).NextSibling
+                }
+                return NodeId.None
             }
-            return NodeId.None
+            val target = find(window.Root)
+            return if (target.IsNone) RootNode else target
         }
-        val target = find(window.Root)
-        return if (target.IsNone) RootNode else target
-    }
 
     private lateinit var _titleContent: ConditionalSlot
     private lateinit var _stepContent: ConditionalSlot
@@ -49,7 +63,7 @@ class TourState {
     private var _viewport = LayoutRect(0f, 0f, 0f, 0f)
     private var _displayed = -1
 
-    private fun Tour.advance(next: Int) {
+    private fun advance(next: Int) {
         if (next >= Steps.size) {
             Close()
             OnFinish?.invoke()
@@ -61,7 +75,7 @@ class TourState {
         StepChanged?.invoke(next)
     }
 
-    fun Tour.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         _displayed = Step
         _heading = CreateChild(ctx, panel, PartId("heading"))
         _titleContent = NewBranch(_heading, d)
@@ -74,33 +88,33 @@ class TourState {
         _next = CreateAction(ctx, bar, "next", "") { advance(Step + 1) }
     }
 
-    fun Tour.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Step.toUInt() >= Steps.size.toUInt()) throw System.ArgumentOutOfRangeException("Step")
         if (Step < Sides.size) Side = Sides[Step]
-        BaseTourUpdate(t)
+        super.Update(theme)
         if ((Entry != null && Entry!!.IsOpen == true)) highlight()
     }
 
-    fun Tour.onMounted() {
-        BaseTourOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         WatchAnimationFrames({ _ -> highlight() }) {
             val entry = Entry
             entry != null &&
                 entry.IsOpen &&
-                (ViewportCore != _viewport ||
+                (Viewport != _viewport ||
                     HostArena.IsAlive(entry.AnchorNode) &&
                         OverlayPositioner.ComputeNodeViewportRect(HostArena, entry.AnchorNode) != _targetBox)
         }
     }
 
-    private fun Tour.highlight() {
+    private fun highlight() {
         val entry = Entry
         if (!((entry != null && entry.IsOpen == true)) || entry.BackdropNode.IsNone) return
         val anchor = entry.AnchorNode
         val box =
             if (HostArena.IsAlive(anchor)) OverlayPositioner.ComputeNodeViewportRect(HostArena, anchor)
             else LayoutRect(0f, 0f, 0f, 0f)
-        val view = ViewportCore
+        val view = Viewport
         if (entry.BackdropNode != _backdrop) {
             // Keep the portal's hit testing and lifetime, but leave its target visible.
             _backdrop = entry.BackdropNode
@@ -125,7 +139,7 @@ class TourState {
         shade(3, right, top, view.Width - right, bottom - top)
     }
 
-    private fun Tour.shade(index: Int, x: Float, y: Float, width: Float, height: Float) {
+    private fun shade(index: Int, x: Float, y: Float, width: Float, height: Float) {
         val node = _shades[index]
         var layout by byref(LayoutStyleTable.Edit(HostArena, node))
         layout.InsetLeft = LayoutLength.Px(x)
@@ -135,8 +149,8 @@ class TourState {
         HostArena.MarkDirty(node, DirtyFlags.Layout or DirtyFlags.Paint)
     }
 
-    fun Tour.drawPanel(t: ShadTheme) {
-        BaseTourDrawPanel(t)
+    protected override fun DrawPanel(t: ShadTheme) {
+        super.DrawPanel(t)
         val title = GetSlot("title-${Step}") ?: GetSlot("title")
         val description = GetSlot("description-${Step}") ?: (GetSlot("description") ?: DefaultSlot)
         _titleContent.Update(Step, title)
@@ -158,23 +172,54 @@ class TourState {
         actionStyle(_next, true)
         if (Entry != null && _displayed != Step) {
             _displayed = Step
-            Entry!!.AnchorNode = AnchorCore
-            Window?.Overlays?.RepositionToAnchor(Entry!!, ViewportCore, PlacementCore)
+            Entry!!.AnchorNode = Anchor
+            Window?.Overlays?.RepositionToAnchor(Entry!!, Viewport, Placement)
         }
     }
 
-    fun Tour.initializeDefaults() {
+    private fun initializeDefaults() {
         Width = 288f
         Height = 108f
         Offset = 10f
     }
 
-    fun Tour.showBackdrop(): Boolean = true
-
-    fun Tour.backdropAlpha(): UByte = 0u
+    init {
+        initializeDefaults()
+    }
 }
 
-class ImageViewerState {
+class ImageViewer : Popup() {
+    var Images: Array<String> = emptyArray()
+    var ImageKeys: Array<String> = emptyArray()
+    var AltTexts: Array<String> = emptyArray()
+    var Index: Int = 0
+    var IndexChanged: System.Action1<Int>? = null
+    var ImagesChanged: System.Action1<Array<String>>? = null
+    var Removed: System.Action2<String, Int>? = null
+    var Editable: Boolean = false
+    var IsLoaded: Boolean = false
+        internal set
+
+    var LoadFailed: Boolean = false
+        internal set
+
+    var Fit: ImageFit = ImageFit.None
+    protected override val ShowTrigger: Boolean
+        get() = HasSlot("thumbnail") || super.ShowTrigger
+
+    var ThumbnailButtons: Boolean = false
+    protected override val ClickOpens: Boolean
+        get() = !ThumbnailButtons
+
+    var Zoom: Float = 1f
+        internal set
+
+    var Rotation: Int = 0
+        internal set
+
+    protected override val Kind: OverlayKind
+        get() = OverlayKind.Modal
+
     private var _caption = NodeId.None
     private var _remove = NodeId.None
     private var _loading = NodeId.None
@@ -184,12 +229,12 @@ class ImageViewerState {
     private var _buttons: Array<NodeId> = emptyArray()
     private var _src: String? = null
 
-    fun ImageViewer.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (!HasSlot("trigger") && HasSlot("thumbnail")) SetSlot("trigger", GetSlot("thumbnail"))
-        BaseImageViewerCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
     }
 
-    fun ImageViewer.openAt(index: Int) {
+    fun OpenAt(index: Int) {
         if (Disabled || index.toUInt() >= Images.size.toUInt()) return
         val changed = Index != index
         Index = index
@@ -198,7 +243,7 @@ class ImageViewerState {
         if (changed) IndexChanged?.invoke(index)
     }
 
-    fun ImageViewer.removeCurrent() {
+    fun RemoveCurrent() {
         if (!Editable || Index.toUInt() >= Images.size.toUInt()) return
         val index = Index
         val item = Images[index]
@@ -215,13 +260,13 @@ class ImageViewerState {
         if (Index != index) IndexChanged?.invoke(Index)
     }
 
-    private fun ImageViewer.move(delta: Int) {
+    private fun move(delta: Int) {
         Index = (Index + delta + Images.size) % Images.size
         Reset()
         IndexChanged?.invoke(Index)
     }
 
-    fun ImageViewer.reset() {
+    fun Reset() {
         Zoom = 1f
         Rotation = 0
         _y = 0f
@@ -229,7 +274,7 @@ class ImageViewerState {
         OnParametersUpdated()
     }
 
-    fun ImageViewer.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         val heading = ctx.value.CreateText(panel, local("图片查看器", "Image viewer"), PartId("heading"))
         StyleNode(heading) { s ->
             s.FlexRow().AlignCenter().JustifyCenter().FontSize(16f).FontWeight(600)
@@ -316,7 +361,7 @@ class ImageViewerState {
             )
     }
 
-    private fun ImageViewer.transform() {
+    private fun transform() {
         StyleNode(_image) { s ->
             s.Width(CssLength.Percent(100f)).Height(CssLength.Percent(100f)).Translate(_x, _y)
             s.Declaration.ScaleY = Optional<Float>(true, Zoom)
@@ -326,8 +371,8 @@ class ImageViewerState {
         HostArena.SetText(_buttons[2], Interop.Format(Zoom * 100f, "0") + "%")
     }
 
-    fun ImageViewer.drawPanel(t: ShadTheme) {
-        BaseImageViewerDrawPanel(t)
+    protected override fun DrawPanel(t: ShadTheme) {
+        super.DrawPanel(t)
         if (Index.toUInt() >= Images.size.toUInt()) throw System.ArgumentOutOfRangeException("Index")
         HostArena.SetText(_caption, "${Index + 1} / ${Images.size}")
         val alt = AltTexts.getOrNull(Index)
@@ -393,15 +438,13 @@ class ImageViewerState {
         transform()
     }
 
-    fun ImageViewer.showTrigger(): Boolean = HasSlot("thumbnail") || BaseImageViewerShowTrigger
-
-    fun ImageViewer.clickOpens(): Boolean = !ThumbnailButtons
-
-    fun ImageViewer.kind(): OverlayKind = OverlayKind.Modal
-
-    fun ImageViewer.initializeDefaults() {
+    private fun initializeDefaults() {
         Modal = true
         Width = 600f
         Height = 340f
+    }
+
+    init {
+        initializeDefaults()
     }
 }

@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Core.*
@@ -7,9 +7,13 @@ import WowUI.Layout.ScrollBounds
 import WowUI.Layout.ScrollBoundsChangedCallback
 import WowUI.Style.ColorRgba
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class CalendarYearsState {
+internal class CalendarYears : Select() {
+    companion object {
+        internal const val RowHeight = 28
+        internal const val PoolSize = 16
+    }
+
     private var _min = 0
     private var _first = 0
     private var _activeYear = 0
@@ -17,21 +21,21 @@ class CalendarYearsState {
     private var _below = NodeId.None
     private var _yearRows: Array<NodeId> = emptyArray()
 
-    fun CalendarYears.setRange(min: Int, max: Int) {
+    internal fun SetRange(min: Int, max: Int) {
         if (_min == min && Items.size == max - min + 1) return
         if (Open) Close()
         _min = min
         Items = (min until min + max - min + 1).map { y -> y.toString() }.toTypedArray()
     }
 
-    private fun CalendarYears.choose(index: Int) {
+    private fun choose(index: Int) {
         if (Disabled || index.toUInt() >= Items.size.toUInt()) return
         SelectedIndex = index
         Close()
         SelectionChanged?.invoke(index)
     }
 
-    fun CalendarYears.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         _activeYear = Math.Clamp(SelectedIndex, 0, Items.size - 1)
         _first = Math.Clamp(_activeYear - 6, 0, Math.Max(0, Items.size - shadcn.CalendarYears.PoolSize))
         _above = CreateChild(ctx, panel, PartId("above"))
@@ -66,7 +70,7 @@ class CalendarYearsState {
             val start = windowStart(offset)
             if (_first == start) return
             _first = start
-            DrawPanelCore(CurrentTheme)
+            DrawPanel(CurrentTheme)
             if (
                 Window != null &&
                     _yearRows.contains(Window!!.Focus.FocusedNode) &&
@@ -118,7 +122,7 @@ class CalendarYearsState {
                     )
                 LayoutStyleTable.SetScrollOffset(arena, panel, 0f, offset)
                 sync(LayoutStyleTable.GetScrollBounds(arena, panel), false)
-                DrawPanelCore(CurrentTheme)
+                DrawPanel(CurrentTheme)
                 if (((_activeYear - _first)).toUInt() < _yearRows.size.toUInt())
                     Window?.Focus?.Focus(_yearRows[_activeYear - _first], FocusOrigin.Keyboard)
             },
@@ -126,11 +130,11 @@ class CalendarYearsState {
         )
     }
 
-    fun CalendarYears.drawPanel(t: ShadTheme) {
-        StyleNode(PanelCore) { s ->
+    protected override fun DrawPanel(t: ShadTheme) {
+        StyleNode(Panel) { s ->
             s.FlexColumn().Padding(4f).Border(1f, t.Border).BorderRadius(t.Radius).Background(t.Popover).FlexGrow(1f)
         }
-        MakeScrollable(PanelCore)
+        MakeScrollable(Panel)
         StyleNode(_above) { s -> s.Height((_first * shadcn.CalendarYears.RowHeight).toFloat()) }
         StyleNode(_below) { s ->
             s.Height(((Items.size - _first - _yearRows.size) * shadcn.CalendarYears.RowHeight).toFloat())

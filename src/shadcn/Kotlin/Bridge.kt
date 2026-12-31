@@ -1,7 +1,6 @@
-package shadcn.impl
+package shadcn
 
-import WowUI.Core.NodeArena
-import WowUI.Core.WowComponent
+import WowUI.Core.*
 
 internal fun NodeArena.mounted(): List<WowComponent> {
     val components = MountedComponents

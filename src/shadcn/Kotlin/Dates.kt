@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.DateOnly
 import System.Globalization.CultureInfo
@@ -13,9 +13,87 @@ import WowUI.Style.ColorRgba
 import WowUI.Style.CssTextAlign
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class CalendarState {
+@kotlin.clr.ClrEnum
+enum class CalendarLayout(value: Int) {
+    Label(0),
+    MonthAndYear(1),
+    Month(2),
+    Year(3),
+}
+
+@kotlin.clr.ClrEnum
+enum class WeekdayFormat(value: Int) {
+    Narrow(0),
+    Short(1),
+    Long(2),
+}
+
+@kotlin.clr.ClrEnum
+enum class FixedDate(value: Int) {
+    None(0),
+    Start(1),
+    End(2),
+}
+
+private class MonthGrid {
+    var Root = NodeId.None
+    var Label = NodeId.None
+    val Headings = Array(7) { NodeId.None }
+    val Days = Array(42) { NodeId.None }
+    val Rows = Array(6) { NodeId.None }
+    val Slots = arrayOfNulls<ConditionalSlot>(42)
+    val Discs = Array(42) { NodeId.None }
+    private val dates = arrayOfNulls<DateOnly>(42)
+
+    fun Day(index: Int): DateOnly? = dates[index]
+
+    fun SetDay(index: Int, value: DateOnly?) {
+        dates[index] = value
+    }
+
+    fun IndexOf(value: DateOnly): Int = dates.indexOf(value)
+}
+
+open class Calendar : ShadControl() {
+    var Value: System.DateOnly? = null
+    var Values: Array<System.DateOnly> = emptyArray()
+    var MinValue: System.DateOnly? = null
+    var MaxValue: System.DateOnly? = null
+    var Placeholder: System.DateOnly? = null
+    var Today: System.DateOnly? = null
+    internal val CurrentDay: System.DateOnly
+        get() = Today ?: DateOnly.FromDateTime(System.DateTime.Today)
+
+    var IsDateDisabled: System.Func2<System.DateOnly, Boolean>? = null
+    var IsDateUnavailable: System.Func2<System.DateOnly, Boolean>? = null
+    var RenderDay: System.Func2<System.DateOnly, WowComponent>? = null
+    var NextPage: System.Func2<System.DateOnly, System.DateOnly>? = null
+    var PrevPage: System.Func2<System.DateOnly, System.DateOnly>? = null
+    var ValueChanged: System.Action1<System.DateOnly>? = null
+    var SelectionChanged: DateChanged? = null
+    var ValuesChanged: System.Action1<Array<System.DateOnly>>? = null
+    var PlaceholderChanged: System.Action1<System.DateOnly>? = null
+    var WeekStartsOn: Int = 1
+    var Multiple: Boolean = false
+    var ReadOnly: Boolean = false
+    var PagedNavigation: Boolean = false
+    var PreventDeselect: Boolean = false
+    var InitialFocus: Boolean = false
+    var FixedWeeks: Boolean = false
+    var DisableDaysOutsideCurrentView: Boolean = false
+    var CalendarLabel: String? = null
+    var WeekdayFormat: WeekdayFormat = shadcn.WeekdayFormat.Narrow
+    var Layout: CalendarLayout = shadcn.CalendarLayout.Label
+    var MinYear: Int = 1
+    var MaxYear: Int = 9999
+    var NumberOfMonths: Int = 1
+    var Month: System.DateOnly = System.DateOnly.MinValue
+        internal set
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
     private var _lastValue: DateOnly? = null
     private var _lastPlaceholder: DateOnly? = null
     private var _monthSelect: shadcn.Select? = null
@@ -26,9 +104,9 @@ class CalendarState {
     private var _next = NodeId.None
     private var _prevYear = NodeId.None
     private var _nextYear = NodeId.None
-    private val _months = System.Collections.Generic.List<shadcn.Calendar.Grid>()
+    private val _months = System.Collections.Generic.List<MonthGrid>()
 
-    fun Calendar.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _months.Clear()
         validateBounds()
         val header = CreateChild(ctx, root, PartId("header"))
@@ -78,7 +156,7 @@ class CalendarState {
         val months = CreateChild(ctx, root, PartId("months"))
         StyleNode(months) { s -> s.FlexRow().Gap(16f) }
         for (m in 0 until NumberOfMonths) {
-            val grid = shadcn.Calendar.Grid().also { it.Root = CreateChild(ctx, months, PartId("month-${m}")) }
+            val grid = MonthGrid().also { it.Root = CreateChild(ctx, months, PartId("month-${m}")) }
             _months.Add(grid)
             if (NumberOfMonths > 1) grid.Label = ctx.value.CreateText(grid.Root)
             for (r in 0 until 7) {
@@ -97,7 +175,7 @@ class CalendarState {
                                 "",
                                 {
                                     val date = grid.Day(i)
-                                    if (!ReadOnly && (date != null) && !BlockedCore(date)) PickCore(date)
+                                    if (!ReadOnly && (date != null) && !Blocked(date)) Pick(date)
                                 },
                             )
                         val day = grid.Days[i]
@@ -115,12 +193,12 @@ class CalendarState {
         _lastPlaceholder = Placeholder
     }
 
-    fun Calendar.onMounted() {
-        BaseCalendarOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         if (InitialFocus) focusDay(Value ?: (Placeholder ?: Month))
     }
 
-    private fun Calendar.validateBounds() {
+    private fun validateBounds() {
         if (
             (NumberOfMonths < 1 || NumberOfMonths > 12) ||
                 (WeekStartsOn < 0 || WeekStartsOn > 6) ||
@@ -133,18 +211,18 @@ class CalendarState {
             throw System.ArgumentException("Invalid calendar bounds.")
     }
 
-    private fun Calendar.setMonth(date: DateOnly) {
+    private fun setMonth(date: DateOnly) {
         var n = (date.Year - 1) * 12 + date.Month - 1
         n = Math.Clamp(n, (MinYear - 1) * 12, MaxYear * 12 - NumberOfMonths)
         Month = DateOnly(n / 12 + 1, n % 12 + 1, 1)
     }
 
-    private fun Calendar.page(delta: Int) {
+    private fun page(delta: Int) {
         val next = if (delta < 0) PrevPage else NextPage
         if (next == null) ChangeMonth(delta * (if (PagedNavigation) NumberOfMonths else 1)) else go(next(Month))
     }
 
-    private fun Calendar.go(date: DateOnly) {
+    private fun go(date: DateOnly) {
         setMonth(date)
         Placeholder = Month
         _lastPlaceholder = Placeholder
@@ -152,7 +230,7 @@ class CalendarState {
         PlaceholderChanged?.invoke(Month)
     }
 
-    fun Calendar.changeMonth(delta: Int) {
+    fun ChangeMonth(delta: Int) {
         if (
             Disabled ||
                 ((Month.Year - 1) * 12L + Month.Month - 1L + delta < 0L ||
@@ -162,7 +240,7 @@ class CalendarState {
         go(Month.AddMonths(delta))
     }
 
-    private fun Calendar.focusDay(day: DateOnly) {
+    private fun focusDay(day: DateOnly) {
         for (grid in _months) {
             val index = grid.IndexOf(day)
             if (index >= 0 && HostArena.IsFocusable(grid.Days[index])) {
@@ -172,7 +250,7 @@ class CalendarState {
         }
     }
 
-    private fun Calendar.navigate(date: DateOnly?, e: RoutedEvent) {
+    private fun navigate(date: DateOnly?, e: RoutedEvent) {
         if (Disabled || !(date != null)) return
         val step =
             when {
@@ -187,15 +265,15 @@ class CalendarState {
         val day = date.DayNumber + step
         if (day < 0 || day > DateOnly.MaxValue.DayNumber) return
         val target = DateOnly.FromDayNumber(day)
-        if (BlockedCore(target)) return
+        if (Blocked(target)) return
         if (!inView(target)) go(target)
         focusDay(target)
     }
 
-    private fun Calendar.inView(date: DateOnly): Boolean =
+    private fun inView(date: DateOnly): Boolean =
         date >= Month && (date.Year - Month.Year) * 12 + date.Month - Month.Month < NumberOfMonths
 
-    fun Calendar.blocked(date: DateOnly): Boolean =
+    protected open fun Blocked(date: System.DateOnly): Boolean =
         date.Year < MinYear ||
             date.Year > MaxYear ||
             (MinValue != null && date < MinValue!!) ||
@@ -203,11 +281,11 @@ class CalendarState {
             IsDateDisabled?.invoke(date) == true ||
             IsDateUnavailable?.invoke(date) == true
 
-    fun Calendar.selected(date: DateOnly): Boolean = if (Multiple) Values.contains(date) else date == Value
+    protected open fun Selected(date: System.DateOnly): Boolean = if (Multiple) Values.contains(date) else date == Value
 
-    fun Calendar.interior(date: DateOnly): Boolean = false
+    protected open fun Interior(date: System.DateOnly): Boolean = false
 
-    fun Calendar.pick(date: DateOnly) {
+    protected open fun Pick(date: System.DateOnly) {
         if (Multiple) {
             if (PreventDeselect && Values.contains(date) && Values.size == 1) return
             Values =
@@ -220,11 +298,11 @@ class CalendarState {
         if (date == Value && PreventDeselect) return
         Value = if (Value == date) null else date
         OnParametersUpdated()
-        NotifySelection(Value)
+        SelectionChanged?.invoke(Value)
         if (Value != null) ValueChanged?.invoke(date)
     }
 
-    fun Calendar.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         validateBounds()
         if (_months.Count != NumberOfMonths)
             throw System.InvalidOperationException("Rebuild calendar to change month count.")
@@ -236,7 +314,7 @@ class CalendarState {
             s.FlexColumn()
                 .Gap(if (this is shadcn.RangeCalendar) 12f else 8f)
                 .Padding(8f)
-                .Color(t.Foreground)
+                .Color(theme.Foreground)
                 .FontSize(14f)
         }
         Interop.Semantics(
@@ -250,14 +328,14 @@ class CalendarState {
             _monthSelect!!.Items = culture.DateTimeFormat.MonthNames.take(12).toTypedArray()
             _monthSelect!!.SelectedIndex = Month.Month - 1
             _monthSelect!!.Disabled = Disabled
-            _monthSelect!!.Theme = t
+            _monthSelect!!.Theme = theme
             _monthSelect!!.OnParametersUpdated()
         }
         if (_yearSelect != null) {
             _yearSelect!!.SetRange(MinYear, MaxYear)
             _yearSelect!!.SelectedIndex = Month.Year - MinYear
             _yearSelect!!.Disabled = Disabled
-            _yearSelect!!.Theme = t
+            _yearSelect!!.Theme = theme
             _yearSelect!!.OnParametersUpdated()
         }
         if (!_periodLabel.IsNone)
@@ -279,7 +357,7 @@ class CalendarState {
                 .AlignCenter()
                 .JustifyCenter()
                 .FontWeight(600)
-                .Color(t.Foreground)
+                .Color(theme.Foreground)
                 .FontSize(14f)
             s.Declaration.TextAlign = Optional<CssTextAlign>(true, CssTextAlign.Center)
         }
@@ -300,18 +378,18 @@ class CalendarState {
                     .AlignCenter()
                     .JustifyCenter()
                     .FontSize(15f)
-                    .BorderRadius(t.controlRadius)
-                    .Border(1f, t.Input)
-                    .Background(if (IsNodeHovered(nav)) t.Muted else ColorRgba(0u, 0u, 0u, 0u))
-                focusRing(s, t, nav)
+                    .BorderRadius(theme.controlRadius)
+                    .Border(1f, theme.Input)
+                    .Background(if (IsNodeHovered(nav)) theme.Muted else ColorRgba(0u, 0u, 0u, 0u))
+                focusRing(s, theme, nav)
             }
         }
         for (m in 0 until NumberOfMonths) {
-            drawMonth(t, culture, _months[m], Month.AddMonths(m))
+            drawMonth(theme, culture, _months[m], Month.AddMonths(m))
         }
     }
 
-    private fun Calendar.drawMonth(t: ShadTheme, culture: CultureInfo, g: shadcn.Calendar.Grid, month: DateOnly) {
+    private fun drawMonth(t: ShadTheme, culture: CultureInfo, g: MonthGrid, month: DateOnly) {
         StyleNode(g.Root) { s -> s.FlexColumn().Gap(8f).Width(0f).FlexGrow(1f) }
         if (!g.Label.IsNone) HostArena.SetText(g.Label, month.ToString("Y", culture))
         for (col in 0 until 7) {
@@ -345,9 +423,9 @@ class CalendarState {
             val day = DateOnly.FromDayNumber(Math.Clamp(n, 0, DateOnly.MaxValue.DayNumber))
             g.SetDay(i, if (valid) day else null)
             val node = g.Days[i]
-            val selected = valid && SelectedCore(day)
+            val selected = valid && Selected(day)
             val blocked =
-                !valid || BlockedCore(day) || Disabled || DisableDaysOutsideCurrentView && day.Month != month.Month
+                !valid || Blocked(day) || Disabled || DisableDaysOutsideCurrentView && day.Month != month.Month
             val slot = g.Slots[i]
             if (slot != null && RenderDay != null)
                 slot.Update(n) { ctx, parent, before, d ->
@@ -361,7 +439,7 @@ class CalendarState {
                 if (day == (if (Value != null && inView(Value!!)) Value else Month) && day.Month == month.Month) 0
                 else -1,
             )
-            val middle = InteriorCore(day)
+            val middle = Interior(day)
             val today = day == CurrentDay
             StyleNode(node) { s ->
                 s.FlexRow()
@@ -393,116 +471,140 @@ class CalendarState {
             }
         }
     }
-
-    fun Calendar.currentDay(): DateOnly = Today ?: DateOnly.FromDateTime(System.DateTime.Today)
-
-    fun Calendar.tag(): ElementTag = ElementTag.Div
 }
 
-fun RangeCalendar.rangeCalendarSelected(date: DateOnly): Boolean = date == Value || date == End || InteriorCore(date)
+class RangeCalendar : Calendar() {
+    var End: System.DateOnly? = null
+    var MaximumDays: Int = Int.MAX_VALUE
+    var AllowNonContiguousRanges: Boolean = false
+    var FixedDate: FixedDate = shadcn.FixedDate.None
+    var IsDateHighlightable: System.Func2<System.DateOnly, Boolean>? = null
+    var RangeChanged: DateRangeChanged? = null
+    var ValidRangeChanged: System.Action2<System.DateOnly, System.DateOnly>? = null
+    var StartChanged: DateChanged? = null
 
-fun RangeCalendar.rangeCalendarInterior(date: DateOnly): Boolean =
-    Value != null && End != null && date > Value!! && date < End!! && (IsDateHighlightable?.invoke(date) ?: true)
+    protected override fun Selected(date: System.DateOnly): Boolean = date == Value || date == End || Interior(date)
 
-fun RangeCalendar.rangeCalendarBlocked(date: DateOnly): Boolean {
-    if (BaseRangeCalendarBlocked(date)) return true
-    if (FixedDate == shadcn.FixedDate.End && (End != null))
-        return date > End!! || End!!.DayNumber - date.DayNumber >= MaximumDays
-    val start = Value
-    if (start == null) return false
-    return (FixedDate == shadcn.FixedDate.Start && date < start) ||
-        (!(End != null) || FixedDate == shadcn.FixedDate.Start) &&
-            Math.Abs(date.DayNumber - start.DayNumber) >= MaximumDays
-}
+    protected override fun Interior(date: System.DateOnly): Boolean =
+        Value != null && End != null && date > Value!! && date < End!! && (IsDateHighlightable?.invoke(date) ?: true)
 
-fun RangeCalendar.rangeCalendarPick(date: DateOnly) {
-    var start = Value
-    var end = End
-    if (FixedDate == shadcn.FixedDate.None && date == start && (end != null) && date == end) {
-        if (PreventDeselect) return
-        end = null
-        start = end
-    } else if (FixedDate == shadcn.FixedDate.End && (end != null)) start = date
-    else if (FixedDate == shadcn.FixedDate.Start && (start != null)) end = date
-    else if ((end != null) || !(start != null)) {
-        start = date
-        end = null
-    } else if (date < start) {
-        end = start
-        start = date
-    } else end = date
-    if (
-        !AllowNonContiguousRanges &&
-            (start != null) &&
-            (end != null) &&
-            (IsDateDisabled != null || IsDateUnavailable != null)
-    ) {
-        for (n in start.DayNumber + 1 until end.DayNumber) {
-            if (BaseRangeCalendarBlocked(DateOnly.FromDayNumber(n))) return
+    protected override fun Blocked(date: System.DateOnly): Boolean {
+        if (super.Blocked(date)) return true
+        if (FixedDate == shadcn.FixedDate.End && (End != null))
+            return date > End!! || End!!.DayNumber - date.DayNumber >= MaximumDays
+        val start = Value
+        if (start == null) return false
+        return (FixedDate == shadcn.FixedDate.Start && date < start) ||
+            (!(End != null) || FixedDate == shadcn.FixedDate.Start) &&
+                Math.Abs(date.DayNumber - start.DayNumber) >= MaximumDays
+    }
+
+    protected override fun Pick(date: System.DateOnly) {
+        var start = Value
+        var end = End
+        if (FixedDate == shadcn.FixedDate.None && date == start && (end != null) && date == end) {
+            if (PreventDeselect) return
+            end = null
+            start = end
+        } else if (FixedDate == shadcn.FixedDate.End && (end != null)) start = date
+        else if (FixedDate == shadcn.FixedDate.Start && (start != null)) end = date
+        else if ((end != null) || !(start != null)) {
+            start = date
+            end = null
+        } else if (date < start) {
+            end = start
+            start = date
+        } else end = date
+        if (
+            !AllowNonContiguousRanges &&
+                (start != null) &&
+                (end != null) &&
+                (IsDateDisabled != null || IsDateUnavailable != null)
+        ) {
+            for (n in start.DayNumber + 1 until end.DayNumber) {
+                if (super.Blocked(DateOnly.FromDayNumber(n))) return
+            }
         }
+        val changed = start != Value
+        Value = start
+        End = end
+        OnParametersUpdated()
+        if (changed) StartChanged?.invoke(start)
+        RangeChanged?.invoke(start, end)
+        if (start != null && (end != null)) ValidRangeChanged?.invoke(start, end)
     }
-    val changed = start != Value
-    Value = start
-    End = end
-    OnParametersUpdated()
-    if (changed) NotifyStart(start)
-    NotifyRange(start, end)
-    if (start != null && (end != null)) ValidRangeChanged?.invoke(start, end)
 }
 
-class DatePickerState {
-    fun DatePicker.caption(): String {
-        val start = Value ?: return Placeholder ?: local("选择日期", "Pick a date")
-        val culture = CultureInfo.InvariantCulture
-        if (!Range) return start.ToString(local("yyyy年M月d日", "MMM d, yyyy"), culture)
-        val finish = End?.ToString("yyyy-MM-dd", culture) ?: ""
-        return start.ToString("yyyy-MM-dd", culture) + " — " + finish
-    }
+class DatePicker : Popup() {
+    var Value: System.DateOnly? = null
+    var MinValue: System.DateOnly? = null
+    var MaxValue: System.DateOnly? = null
+    var Placeholder: String? = null
+    var ValueChanged: System.Action1<System.DateOnly>? = null
+    var Range: Boolean = false
+    var End: System.DateOnly? = null
+    var RangeChanged: DateRangeChanged? = null
+    var Clearable: Boolean = false
+    var ClearLabel: String? = null
+    var Shortcuts: Array<String> = emptyArray()
+    var Starts: Array<System.DateOnly> = emptyArray()
+    var Ends: Array<System.DateOnly> = emptyArray()
+    protected override val Caption: String
+        get() {
+            val start = Value ?: return Placeholder ?: local("选择日期", "Pick a date")
+            val culture = CultureInfo.InvariantCulture
+            if (!Range) return start.ToString(local("yyyy年M月d日", "MMM d, yyyy"), culture)
+            val finish = End?.ToString("yyyy-MM-dd", culture) ?: ""
+            return start.ToString("yyyy-MM-dd", culture) + " — " + finish
+        }
+
+    protected override val PopupHeight: Float
+        get() = Height + (if (Clearable || Shortcuts.size != 0) 42f else 0f)
 
     private var _displayText = NodeId.None
     private var _calendar: shadcn.Calendar? = null
 
-    fun DatePicker.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (!HasSlot("trigger") && HasSlot()) SetSlot("trigger", DefaultSlot)
-        BaseDatePickerCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
         if (!HasSlot("trigger")) {
             MountPartIcon(ctx, root, d, "calendar-icon", LucideCalendar.Data)
-            _displayText = ctx.value.CreateText(root, CaptionCore)
+            _displayText = ctx.value.CreateText(root, Caption)
         }
     }
 
-    fun DatePicker.drawTrigger(t: ShadTheme) {
+    protected override fun DrawTrigger(theme: ShadTheme) {
         if (_displayText.IsNone) return
         HostArena.SetText(RootNode, null)
-        HostArena.SetText(_displayText, CaptionCore)
+        HostArena.SetText(_displayText, Caption)
         StyleNode(RootNode) { s ->
             s.FlexRow()
                 .AlignCenter()
                 .Gap(7f)
-                .Height(t.metrics.heights.normal)
+                .Height(theme.metrics.heights.normal)
                 .Padding(0f, 10f)
-                .BorderRadius(t.controlRadius)
-                .Border(1f, t.Input)
-                .Color(if (Value != null) t.Foreground else t.MutedForeground)
-                .FontSize(t.labelSize)
-            if (IsNodeHovered(RootNode)) s.Background(t.Accent)
-            focusRing(s, t, RootNode)
+                .BorderRadius(theme.controlRadius)
+                .Border(1f, theme.Input)
+                .Color(if (Value != null) theme.Foreground else theme.MutedForeground)
+                .FontSize(theme.labelSize)
+            if (IsNodeHovered(RootNode)) s.Background(theme.Accent)
+            focusRing(s, theme, RootNode)
         }
     }
 
-    fun DatePicker.pickRange(start: DateOnly?, end: DateOnly?) {
+    private fun pickRange(start: DateOnly?, end: DateOnly?) {
         Value = start
         End = end
         if ((end != null) || !(start != null)) Close() else OnParametersUpdated()
-        NotifyRange(start, end)
+        RangeChanged?.invoke(start, end)
     }
 
-    fun DatePicker.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         val calendar =
             if (Range)
                 shadcn.RangeCalendar().also {
                     it.End = End
-                    BindRange(it)
+                    it.RangeChanged = { start, end -> pickRange(start, end) }
                 }
             else
                 shadcn.Calendar().also {
@@ -547,8 +649,8 @@ class DatePickerState {
         }
     }
 
-    fun DatePicker.drawPanel(t: ShadTheme) {
-        BaseDatePickerDrawPanel(t)
+    protected override fun DrawPanel(t: ShadTheme) {
+        super.DrawPanel(t)
         if (_calendar == null) return
         _calendar!!.Value = Value
         val range = _calendar as? shadcn.RangeCalendar
@@ -559,10 +661,12 @@ class DatePickerState {
         _calendar!!.OnParametersUpdated()
     }
 
-    fun DatePicker.initializeDefaults() {
+    private fun initializeDefaults() {
         Width = 310f
         Height = 344f
     }
 
-    fun DatePicker.popupHeight(): Float = Height + (if (Clearable || Shortcuts.size != 0) 42f else 0f)
+    init {
+        initializeDefaults()
+    }
 }

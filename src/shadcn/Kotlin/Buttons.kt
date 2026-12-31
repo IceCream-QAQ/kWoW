@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Core.*
@@ -8,11 +8,11 @@ import WowUI.Lucide.Icons.LucideIcon
 import WowUI.Lucide.Icons.LucideLoaderCircle
 import WowUI.Lucide.Icons.LucideMinus
 import WowUI.Platform.Abstractions.InputServicesAmbient
+import WowUI.Reactive.ReactiveScheduler
 import WowUI.Style.ColorRgba
 import WowUI.Style.CssTextDecorationLine
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
 internal class ButtonColors(val background: ColorRgba, val foreground: ColorRgba, val outlined: Boolean = false)
 
@@ -42,14 +42,63 @@ internal fun ShadTheme.buttonColors(variant: Variant, hover: Boolean): ButtonCol
     }
 }
 
-class ButtonState {
+@kotlin.clr.ClrEnum
+enum class Variant(value: Int) {
+    Default(0),
+    Secondary(1),
+    Outline(2),
+    Ghost(3),
+    Destructive(4),
+    Link(5),
+    Success(6),
+    Warning(7),
+    Info(8),
+    Muted(9),
+    Tinted(10),
+    Exception(11),
+}
+
+@kotlin.clr.ClrEnum
+enum class Size(value: Int) {
+    Default(0),
+    Xs(1),
+    Sm(2),
+    Lg(3),
+    Icon(4),
+    IconXs(5),
+    IconSm(6),
+    IconLg(7),
+}
+
+@kotlin.clr.ClrEnum
+enum class ButtonType(value: Int) {
+    Button(0),
+    Submit(1),
+    Reset(2),
+}
+
+class Button : ShadControl() {
+    var Type: ButtonType = shadcn.ButtonType.Button
+    var Value: String? = null
+    var OnSubmit: System.Action? = null
+    var OnReset: System.Action? = null
+    var OnInvalid: System.Action? = null
+    var Text: String = ""
+    var Variant: Variant = shadcn.Variant.Default
+    var Size: Size = shadcn.Size.Default
+    var OnClick: System.Action? = null
+    var Loading: Boolean = false
+    var CopyValue: String? = null
+    var Copied: Boolean = false
+    var CopiedChanged: System.Action1<Boolean>? = null
+
     private var _copiedFor = 0.0
     private lateinit var _loader: ConditionalSlot
     private var _label = NodeId.None
 
-    fun Button.isDisabled(node: NodeId): Boolean = Disabled || Loading
+    protected override fun IsDisabled(node: NodeId): Boolean = Disabled || Loading
 
-    fun Button.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, disposables: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         activate(
             root,
             handler@{
@@ -74,12 +123,12 @@ class ButtonState {
                 }
             },
         )
-        _loader = NewBranch(root, disposables)
-        if (!MountSlot(ctx, root, disposables)) _label = ctx.value.CreateText(root, Text, PartId("label"))
+        _loader = NewBranch(root, d)
+        if (!MountSlot(ctx, root, d)) _label = ctx.value.CreateText(root, Text, PartId("label"))
         _loader.SetTrailingNode(HostArena.GetTopology(root).FirstChild)
     }
 
-    private fun Button.loadingIcon(
+    private fun loadingIcon(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -89,8 +138,8 @@ class ButtonState {
         icon.Spin = true
     }
 
-    fun Button.onMounted() {
-        BaseButtonOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         if (CopyValue != null)
             WatchAnimationFrames(
                 handler@{ ms ->
@@ -105,7 +154,7 @@ class ButtonState {
             }
     }
 
-    fun Button.update(theme: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         val hover = IsNodeHovered(RootNode)
         val parts = theme.buttonColors(Variant, hover)
         val background = parts.background
@@ -175,101 +224,135 @@ class ButtonState {
     }
 }
 
-fun ShadCheckable.setupCheckable(root: NodeId) {
-    activate(root) {
-        if (Pending) return@activate
-        val previous = Checked
-        try {
-            if (BeforeChange?.invoke(!previous, previous) == false) return@activate
-        } catch (ex: System.Exception) {
-            val report = ChangeError ?: throw ex
-            report(ex)
-            return@activate
+abstract class ShadCheckable : ShadControl() {
+    var Label: String = ""
+    var Checked: Boolean = false
+    var CheckedChanged: System.Action1<Boolean>? = null
+    var BeforeChange: System.Func3<Boolean, Boolean, Boolean>? = null
+    var Value: String? = null
+    var BeforeChangeAsync: System.Func3<Boolean, Boolean, System.Threading.Tasks.Task1<Boolean>>? = null
+    var Pending: Boolean = false
+        internal set
+
+    fun SetChangeGuard(guard: System.Action3<Boolean, Boolean, ChangeRequest>) {
+        BeforeChangeAsync = { next, previous ->
+            val request = ChangeRequest()
+            guard(next, previous, request)
+            request.Result
         }
-        if (BeforeChangeAsync == null) {
-            applyChange(!previous)
-        } else {
-            Pending = true
-            OnParametersUpdated()
-            AwaitGuard(previous) { allowed, error ->
-                Pending = false
-                if (allowed && !Disabled && Checked == previous) applyChange(!previous) else OnParametersUpdated()
-                if (error != null) ChangeError?.invoke(error)
+    }
+
+    var ChangeError: System.Action1<System.Exception>? = null
+
+    private fun AwaitGuard(previous: Boolean, complete: System.Action2<Boolean, System.Exception?>) {
+        RunAsync(
+            Clr.Guard(
+                checkNotNull(BeforeChangeAsync),
+                previous,
+                Window?.Scheduler ?: ReactiveScheduler.Current,
+                complete,
+            )
+        )
+    }
+
+    protected abstract fun UpdateCheck(theme: ShadTheme)
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        activate(root) {
+            if (Pending) return@activate
+            val previous = Checked
+            try {
+                if (BeforeChange?.invoke(!previous, previous) == false) return@activate
+            } catch (ex: System.Exception) {
+                val report = ChangeError ?: throw ex
+                report(ex)
+                return@activate
+            }
+            if (BeforeChangeAsync == null) {
+                applyChange(!previous)
+            } else {
+                Pending = true
+                OnParametersUpdated()
+                AwaitGuard(previous) { allowed, error ->
+                    Pending = false
+                    if (allowed && !Disabled && Checked == previous) applyChange(!previous) else OnParametersUpdated()
+                    if (error != null) ChangeError?.invoke(error)
+                }
             }
         }
     }
-}
 
-private fun ShadCheckable.applyChange(value: Boolean) {
-    Checked = value
-    val check = this as? shadcn.Checkbox
-    if (check != null) check.Indeterminate = false
-    OnParametersUpdated()
-    CheckedChanged?.invoke(value)
-}
+    private fun applyChange(value: Boolean) {
+        Checked = value
+        val check = this as? shadcn.Checkbox
+        if (check != null) check.Indeterminate = false
+        OnParametersUpdated()
+        CheckedChanged?.invoke(value)
+    }
 
-fun ShadCheckable.shadCheckableOnUnmounting() {
-    Pending = false
-    BaseShadCheckableOnUnmounting()
-}
+    protected override fun OnUnmounting() {
+        Pending = false
+        super.OnUnmounting()
+    }
 
-fun ShadCheckable.shadCheckableUpdate(theme: ShadTheme) {
-    ApplyControlState(RootNode, SemanticsRole.CheckBox, AriaLabel ?: Label, Checked, Value)
-    HostArena.SetStateFlag(RootNode, ElementStateFlags.Loading, Pending)
-    UpdateCheckCore(theme)
-}
-
-fun Toggle.toggleCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, disposables: ClrRef<DisposableBag>) {
-    BaseToggleCompose(ctx, root, disposables)
-    MountSlot(ctx, root, disposables)
-}
-
-fun Toggle.toggleUpdateCheck(theme: ShadTheme) {
-    if (!HasSlot()) HostArena.SetText(RootNode, theme.caption(Label))
-    val height = theme.metrics.heights.forSize(Size)
-    StyleNode(RootNode) { s ->
-        s.FlexRow()
-            .AlignCenter()
-            .JustifyCenter()
-            .Height(height)
-            .Padding(0f, theme.metrics.padding.forSize(Size))
-            .FontSize(theme.labelSize)
-            .FontWeight(theme.labelWeight)
-            .BorderRadius(Math.Min(theme.controlRadius, height / 2f))
-            .Color(if (Checked) theme.AccentForeground else theme.Foreground)
-            .Background(
-                if (Checked) theme.Primary else if (IsNodeHovered(RootNode)) theme.Muted else ColorRgba(0u, 0u, 0u, 0u)
-            )
-        if (Checked) s.Color(theme.PrimaryForeground)
-        if (Outline) s.Border(1f, theme.Input)
-        focusRing(s, theme, RootNode)
+    protected final override fun Update(theme: ShadTheme) {
+        ApplyControlState(RootNode, SemanticsRole.CheckBox, AriaLabel ?: Label, Checked, Value)
+        HostArena.SetStateFlag(RootNode, ElementStateFlags.Loading, Pending)
+        UpdateCheck(theme)
     }
 }
 
-class CheckboxState {
+class Toggle : ShadCheckable() {
+    var Outline: Boolean = false
+    var Size: Size = shadcn.Size.Default
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        MountSlot(ctx, root, d)
+    }
+
+    protected override fun UpdateCheck(theme: ShadTheme) {
+        if (!HasSlot()) HostArena.SetText(RootNode, theme.caption(Label))
+        val height = theme.metrics.heights.forSize(Size)
+        StyleNode(RootNode) { s ->
+            s.FlexRow()
+                .AlignCenter()
+                .JustifyCenter()
+                .Height(height)
+                .Padding(0f, theme.metrics.padding.forSize(Size))
+                .FontSize(theme.labelSize)
+                .FontWeight(theme.labelWeight)
+                .BorderRadius(Math.Min(theme.controlRadius, height / 2f))
+                .Color(if (Checked) theme.AccentForeground else theme.Foreground)
+                .Background(
+                    if (Checked) theme.Primary
+                    else if (IsNodeHovered(RootNode)) theme.Muted else ColorRgba(0u, 0u, 0u, 0u)
+                )
+            if (Checked) s.Color(theme.PrimaryForeground)
+            if (Outline) s.Border(1f, theme.Input)
+            focusRing(s, theme, RootNode)
+        }
+    }
+}
+
+class Checkbox : ShadCheckable() {
+    var Indeterminate: Boolean = false
+    var ButtonAppearance: Boolean = false
+
     private var _box = NodeId.None
     private var _text = NodeId.None
     private var _indicator: ConditionalSlot? = null
     private var _mark: LucideIcon? = null
 
-    fun Checkbox.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, disposables: ClrRef<DisposableBag>) {
-        BaseCheckboxCompose(ctx, root, disposables)
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
         _box = CreateChild(ctx, root, "shad-checkbox-box")
-        _text =
-            MountPart(
-                ctx,
-                root,
-                disposables,
-                "label",
-                if (Label.length > 0) Label else null,
-                "shad-checkbox-label",
-                true,
-            )
-        if (HasSlot("indicator")) _indicator = NewBranch(_box, disposables)
-        else _mark = MountPartIcon(ctx, _box, disposables, "mark", LucideCheck.Data, 13f)
+        _text = MountPart(ctx, root, d, "label", if (Label.length > 0) Label else null, "shad-checkbox-label", true)
+        if (HasSlot("indicator")) _indicator = NewBranch(_box, d)
+        else _mark = MountPartIcon(ctx, _box, d, "mark", LucideCheck.Data, 13f)
     }
 
-    fun Checkbox.updateCheck(theme: ShadTheme) {
+    protected override fun UpdateCheck(theme: ShadTheme) {
         if (_mark != null) {
             _mark!!.Icon = if (Indeterminate) LucideMinus.Data else LucideCheck.Data
             ShowNode(_mark!!.RootNode, Checked || Indeterminate)
@@ -308,24 +391,26 @@ class CheckboxState {
     }
 }
 
-class SwitchState {
+class Switch : ShadCheckable() {
+    var LeftLabel: String? = null
+    var Size: Size = shadcn.Size.Default
+
     private var _left = NodeId.None
     private var _right = NodeId.None
     private var _track = NodeId.None
     private var _thumb = NodeId.None
 
-    fun Switch.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, disposables: ClrRef<DisposableBag>) {
-        BaseSwitchCompose(ctx, root, disposables)
-        _left = MountPart(ctx, root, disposables, "left-label", LeftLabel, "shad-switch-left-label")
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        _left = MountPart(ctx, root, d, "left-label", LeftLabel, "shad-switch-left-label")
         val labeled = !_left.IsNone || Label.length > 0 || HasSlot("label") || HasSlot()
         _track = if (labeled) CreateChild(ctx, root, "shad-switch-track") else root
         _thumb = CreateChild(ctx, _track, "shad-switch-thumb")
-        MountSlot("thumb", ctx, _thumb, disposables)
-        _right =
-            MountPart(ctx, root, disposables, "label", if (Label.length > 0) Label else null, "shad-switch-label", true)
+        MountSlot("thumb", ctx, _thumb, d)
+        _right = MountPart(ctx, root, d, "label", if (Label.length > 0) Label else null, "shad-switch-label", true)
     }
 
-    fun Switch.updateCheck(theme: ShadTheme) {
+    protected override fun UpdateCheck(theme: ShadTheme) {
         val m = theme.metrics
         val small = Size == shadcn.Size.Sm
         val width = if (small) 24f else m.switchWidth

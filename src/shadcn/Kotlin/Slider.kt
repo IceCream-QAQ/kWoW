@@ -1,21 +1,39 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Controls.OverlayPositioner
 import WowUI.Core.*
 import WowUI.Style.ColorRgba
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class SliderState {
+class Slider : ShadControl() {
+    var Value: Float = 0f
+    var Min: Float = 0f
+    var Max: Float = 100f
+    var Step: Float = 1f
+    var ValueChanged: System.Action1<Float>? = null
+    var Values: FloatArray? = null
+    var ValuesChanged: System.Action1<FloatArray>? = null
+    var ValuesCommitted: System.Action1<FloatArray>? = null
+    var ValueCommitted: System.Action1<Float>? = null
+    var Vertical: Boolean = false
+    var Inverted: Boolean = false
+    var MinStepsBetweenThumbs: Int = 0
+    var EdgeAlignment: Boolean = false
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    internal val Reversed: Boolean
+        get() = Inverted xor Vertical xor (!Vertical && Direction == LayoutDirection.Rtl)
+
     private var _thumbs: Array<NodeId> = emptyArray()
     private var _segments: Array<NodeId> = emptyArray()
     private var _active = 0
     private var _changed = false
 
-    private fun Slider.at(index: Int): Float = Math.Clamp(Values?.get(index) ?: Value, Min, Max)
+    private fun at(index: Int): Float = Math.Clamp(Values?.get(index) ?: Value, Min, Max)
 
-    fun Slider.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         val count = Values?.size ?: 1
         if (count == 0) throw System.ArgumentException("A slider requires at least one thumb.")
         _active = 0
@@ -103,7 +121,7 @@ class SliderState {
         )
     }
 
-    private fun Slider.position(e: RoutedEvent): Float {
+    private fun position(e: RoutedEvent): Float {
         val box = OverlayPositioner.ComputeNodeViewportRect(HostArena, RootNode)
         val inset = if (EdgeAlignment) 0f else CurrentTheme.metrics.thumbSize / 2f
         val position = if (Vertical) e.PointerY - box.Y else e.PointerX - box.X
@@ -116,7 +134,7 @@ class SliderState {
         return Min + (if (Reversed) 1f - ratio else ratio) * (Max - Min)
     }
 
-    private fun Slider.change(value: Float) {
+    private fun change(value: Float) {
         val gap = Step * MinStepsBetweenThumbs
         val lo = if (_active > 0) at(_active - 1) + gap else Min
         val hi = if (_active + 1 < _thumbs.size) at(_active + 1) - gap else Max
@@ -132,13 +150,13 @@ class SliderState {
         if (Values == null) ValueChanged?.invoke(next) else ValuesChanged?.invoke(Values!!)
     }
 
-    private fun Slider.commit() {
+    private fun commit() {
         if (!_changed) return
         _changed = false
         if (Values == null) ValueCommitted?.invoke(Value) else ValuesCommitted?.invoke(Values!!)
     }
 
-    fun Slider.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (
             !(Max - Min).isFinite() ||
                 Min >= Max ||
@@ -154,8 +172,8 @@ class SliderState {
                 throw System.ArgumentException("Values must be ordered and respect the configured step gap.")
         }
         ApplyControlState(RootNode, SemanticsRole.Group, AriaLabel ?: "Slider", null, at(_active).toString())
-        val height = t.metrics.trackHeight
-        val size = t.metrics.thumbSize
+        val height = theme.metrics.trackHeight
+        val size = theme.metrics.thumbSize
         StyleNode(RootNode) { s ->
             (if (Vertical) s.FlexColumn().Width(size).Height(160f) else s.FlexRow().Height(height))
                 .AlignCenter()
@@ -170,33 +188,30 @@ class SliderState {
             StyleNode(_segments[i]) { s ->
                 (if (Vertical) s.Height(0f).Width(height) else s.Width(0f).Height(height))
                     .FlexGrow(Math.Max(0f, ratio - prev))
-                    .BorderRadius(if (t.sharp) 0f else height / 2f)
-                    .Background(if (fill) t.Primary else t.Muted)
+                    .BorderRadius(if (theme.sharp) 0f else height / 2f)
+                    .Background(if (fill) theme.Primary else theme.Muted)
             }
             prev = ratio
             if (i == _thumbs.size) continue
             val thumb = _thumbs[i]
             ApplyControlState(thumb, SemanticsRole.Button, AriaLabel ?: "Slider", null, at(idx).toString())
             StyleNode(thumb) { s ->
-                s.Width(if (!Vertical && t.Style == shadcn.ShadStyle.Luma) 24f else size)
+                s.Width(if (!Vertical && theme.Style == shadcn.ShadStyle.Luma) 24f else size)
                     .Height(size)
-                    .BorderRadius(if (t.sharp) 0f else size / 2f)
-                    .Background(if (t.editorial) t.Primary else ColorRgba(255u, 255u, 255u))
+                    .BorderRadius(if (theme.sharp) 0f else size / 2f)
+                    .Background(if (theme.editorial) theme.Primary else ColorRgba(255u, 255u, 255u))
                 val margin = if (EdgeAlignment) -size / 2f else 0f
                 s.Margin(if (Vertical) margin else 0f, if (Vertical) 0f else margin)
-                if (!t.editorial)
+                if (!theme.editorial)
                     s.Border(
                         1f,
-                        if ((t.Style == shadcn.ShadStyle.Vega || t.Style == shadcn.ShadStyle.Maia)) t.Primary
-                        else t.Ring,
+                        if ((theme.Style == shadcn.ShadStyle.Vega || theme.Style == shadcn.ShadStyle.Maia))
+                            theme.Primary
+                        else theme.Ring,
                     )
                 if (size > 12f) s.BoxShadow(DefaultShadow)
-                if (!Disabled) focusRing(s, t, thumb)
+                if (!Disabled) focusRing(s, theme, thumb)
             }
         }
     }
-
-    fun Slider.tag(): ElementTag = ElementTag.Div
-
-    fun Slider.reversed(): Boolean = Inverted xor Vertical xor (!Vertical && Direction == LayoutDirection.Rtl)
 }

@@ -8,6 +8,12 @@
         "resolved": "0.9.44",
         "contentHash": "4M2mrwhmSTss5zZ0APwjxYm1vwXqsn04FnGSwqpXHh+9akznbeVJMJFsLl1YibkA2n2vCS2vF9uuzzNMASHS2A=="
       },
+      "DotKt.Toolchain": {
+        "type": "Direct",
+        "requested": "[0.9.44, )",
+        "resolved": "0.9.44",
+        "contentHash": "CZW9YnRtkUVV4Yr7o71qsi4qXpy9K6Yzh9dG4w6Th4qu8npEZArl0T6qj4KgSNGPRdQJ2rGosGtdgDXqUxT65Q=="
+      },
       "WowUI.Hosting": {
         "type": "Direct",
         "requested": "[0.2.1, 0.2.1]",
@@ -181,10 +187,10 @@
           "WowUI.Core": "0.2.1"
         }
       },
-      "Shadcn.Implementation": {
+      "shadcn.interop": {
         "type": "Project",
         "dependencies": {
-          "DotKt.Stdlib": "[0.9.44, )"
+          "WowUI.Hosting": "[0.2.1, 0.2.1]"
         }
       }
     }

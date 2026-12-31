@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Core.*
@@ -12,9 +12,38 @@ import WowUI.Style.CssWhiteSpace
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
 import kotlin.clr.byref
-import shadcn.*
 
-class TableState {
+open class Table : ShadControl() {
+    var Columns: Array<String> = emptyArray()
+    var Caption: String? = null
+    var RowKeys: Array<String> = emptyArray()
+    var Widths: IntArray = intArrayOf()
+    var MinWidths: IntArray = intArrayOf()
+    var Alignments: Array<String> = emptyArray()
+    var FixedColumns: IntArray = intArrayOf()
+    var RightFixedColumns: IntArray = intArrayOf()
+    var StartColumns: IntArray = intArrayOf()
+    var EndColumns: IntArray = intArrayOf()
+
+    var OverflowColumns: IntArray = intArrayOf()
+    var CellSpan: System.Func3<Int, Int, Int>? = null
+    var RowSpan: System.Func3<Int, Int, Int>? = null
+    var StickyHeader: Boolean = false
+    var MaxHeight: Float = 0f
+    var Cells: Array<String> = emptyArray()
+    var Sortable: IntArray = intArrayOf()
+    var SortIndex: Int = -1
+    var Descending: Boolean = false
+    var Empty: String? = null
+    var Query: String = ""
+    var SortChanged: System.Action2<Int, Boolean>? = null
+    var RowClicked: System.Action1<Int>? = null
+    var VisibleRows: IntArray = intArrayOf()
+        internal set
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
     private data class Group(val depth: Int, val start: Int, val span: Int, val title: String)
 
     private data class Heading(val row: NodeId, val cell: NodeId, val start: Int, val span: Int)
@@ -45,17 +74,17 @@ class TableState {
     private var _sort = -1
     private var _descending = false
 
-    fun Table.clearHeaderGroups() {
+    fun ClearHeaderGroups() {
         _groups.clear()
     }
 
-    fun Table.addHeaderGroup(depth: Int, start: Int, span: Int, title: String) {
+    fun AddHeaderGroup(depth: Int, start: Int, span: Int, title: String) {
         if (depth < 0 || start < 0 || span < 1 || start + span > Columns.size)
             throw System.ArgumentOutOfRangeException("span")
         _groups.add(Group(depth, start, span, title))
     }
 
-    fun Table.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (Columns.size == 0) throw System.ArgumentException("Declare at least one column.")
         _last = null
         _caption = MountPart(ctx, root, d, "caption", Caption, PartId("caption"))
@@ -102,7 +131,7 @@ class TableState {
         _footer = MountPart(ctx, _table, d, "footer", null, PartId("footer"))
     }
 
-    fun Table.sort(column: Int) {
+    fun Sort(column: Int) {
         if (Disabled || !Sortable.contains(column)) return
         Descending = SortIndex == column && !Descending
         SortIndex = column
@@ -110,7 +139,7 @@ class TableState {
         SortChanged?.invoke(column, Descending)
     }
 
-    private fun Table.filter() {
+    private fun filter() {
         val count = Cells.size / Columns.size
         if (RowKeys.size != 0 && (RowKeys.size != count || RowKeys.distinct().count() != count))
             throw System.ArgumentException("Row keys must be unique and match the data length.")
@@ -136,7 +165,7 @@ class TableState {
         VisibleRows = rows.toIntArray()
     }
 
-    private fun Table.buildRows(
+    private fun buildRows(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -204,14 +233,7 @@ class TableState {
         }
     }
 
-    private fun Table.columnStyle(
-        node: NodeId,
-        index: Int,
-        span: Int,
-        t: ShadTheme,
-        header: Boolean,
-        rowSpan: Int = 1,
-    ) {
+    private fun columnStyle(node: NodeId, index: Int, span: Int, t: ShadTheme, header: Boolean, rowSpan: Int = 1) {
         var width = 0f
         var grow = 0
         for (c in index until index + span) {
@@ -258,31 +280,33 @@ class TableState {
         }
     }
 
-    fun Table.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Columns.size != _headers.size || Cells.size % Columns.size != 0 || SortIndex >= Columns.size)
             throw System.ArgumentException("Row width and sort index must match the declared columns.")
         val rtl = Direction == LayoutDirection.Rtl
         _left = (FixedColumns + if (rtl) EndColumns else StartColumns).distinct().toIntArray()
         _right = (RightFixedColumns + if (rtl) StartColumns else EndColumns).distinct().toIntArray()
-        region(RootNode, t, 0f)
+        region(RootNode, theme, 0f)
         SetPartText(_caption, Caption)
-        textStyle(_caption, t.MutedForeground, 13f)
-        if (!_footer.IsNone) StyleNode(_footer) { s -> s.FlexRow().Gap(8f).Padding(8f).Background(t.Muted) }
-        StyleNode(_table) { s -> s.FlexColumn().Border(1f, t.Border).BorderRadius(t.controlRadius).Color(t.Foreground) }
+        textStyle(_caption, theme.MutedForeground, 13f)
+        if (!_footer.IsNone) StyleNode(_footer) { s -> s.FlexRow().Gap(8f).Padding(8f).Background(theme.Muted) }
+        StyleNode(_table) { s ->
+            s.FlexColumn().Border(1f, theme.Border).BorderRadius(theme.controlRadius).Color(theme.Foreground)
+        }
         Interop.MaxHeight(HostArena, _table, if (MaxHeight > 0f) LayoutLength.Px(MaxHeight) else LayoutLength.Auto)
         MakeScrollable(_table, true)
         StyleNode(_header) { s ->
-            s.FlexRow().Background(t.Card).BorderColor(t.Border)
+            s.FlexRow().Background(theme.Card).BorderColor(theme.Border)
             s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 1f, 0f))
         }
-        if (_headingArea != _table) StyleNode(_headingArea) { s -> s.FlexColumn().Background(t.Card) }
+        if (_headingArea != _table) StyleNode(_headingArea) { s -> s.FlexColumn().Background(theme.Card) }
         for (part in _groupCells) {
             val row = part.row
             val cell = part.cell
             val start = part.start
             val span = part.span
-            if (start == 0) StyleNode(row) { s -> s.FlexRow().Background(t.Muted) }
-            columnStyle(cell, start, span, t, true)
+            if (start == 0) StyleNode(row) { s -> s.FlexRow().Background(theme.Muted) }
+            columnStyle(cell, start, span, theme, true)
         }
         if (StickyHeader) {
             var header by byref(LayoutStyleTable.Edit(HostArena, if (_headingArea == _table) _header else _headingArea))
@@ -307,7 +331,7 @@ class TableState {
                     if (i != SortIndex) null
                     else if (Descending) local("降序", "Descending") else local("升序", "Ascending"),
                 )
-            columnStyle(node, i, 1, t, true)
+            columnStyle(node, i, 1, theme, true)
         }
         if (
             _last == null ||
@@ -323,9 +347,9 @@ class TableState {
             filter()
             _body.Update(++_revision, WowSlot { p0, p1, p2, p3 -> buildRows(p0, p1, p2, p3) })
         }
-        region(_body.Parent, t, 0f)
+        region(_body.Parent, theme, 0f)
         SetPartText(_empty, Empty ?: local("没有记录", "No records"))
-        textStyle(_empty, t.MutedForeground, 14f)
+        textStyle(_empty, theme.MutedForeground, 14f)
         ShowNode(_empty, VisibleRows.size == 0)
         for (r in 0 until _rows.size) {
             val parts = _rows[r]
@@ -338,29 +362,30 @@ class TableState {
                     if (cells[0].IsNone) "" else HostArena.GetText(cells[0]) ?: "",
                 )
             StyleNode(row) { s ->
-                s.FlexRow().Height(if (r == _rows.size - 1) 36f else 37f).BorderColor(t.Border)
+                s.FlexRow().Height(if (r == _rows.size - 1) 36f else 37f).BorderColor(theme.Border)
                 s.Declaration.AlignItems = Optional<UByte>(true, 1u)
                 if (r != _rows.size - 1) s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 1f, 0f))
-                if (IsNodeHovered(row)) s.Background(t.Muted)
-                if (RowClicked != null) focusRing(s, t, row)
+                if (IsNodeHovered(row)) s.Background(theme.Muted)
+                if (RowClicked != null) focusRing(s, theme, row)
             }
             for (col in 0 until cells.size) {
                 if (cells[col].IsNone) continue
                 val span = _spans.getValue(cells[col])
-                columnStyle(cells[col], col, span.columns, t, false, span.rows)
+                columnStyle(cells[col], col, span.columns, theme, false, span.rows)
             }
         }
     }
 
-    fun Table.tag(): ElementTag = ElementTag.Div
-
-    fun Table.span(row: Int, col: Int): Int = Math.Clamp(CellSpan?.invoke(row, col) ?: 1, 0, Columns.size - col)
+    internal fun Span(row: Int, col: Int): Int = Math.Clamp(CellSpan?.invoke(row, col) ?: 1, 0, Columns.size - col)
 }
 
-class DataTableState {
+class DataTable : Table() {
+    var SearchPlaceholder: String? = null
+    var QueryChanged: System.Action1<String>? = null
+
     private lateinit var _filter: shadcn.Input
 
-    fun DataTable.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _filter =
             ctx.value.MountChild(
                 shadcn.Input().also {
@@ -376,13 +401,13 @@ class DataTableState {
                 root,
                 d,
             )
-        BaseDataTableCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
     }
 
-    fun DataTable.update(t: ShadTheme) {
-        BaseDataTableUpdate(t)
-        region(RootNode, t, 8f)
-        _filter.Theme = t
+    protected override fun Update(theme: ShadTheme) {
+        super.Update(theme)
+        region(RootNode, theme, 8f)
+        _filter.Theme = theme
         _filter.Placeholder = SearchPlaceholder ?: local("筛选记录…", "Filter rows…")
         _filter.Value = Query
         _filter.OnParametersUpdated()

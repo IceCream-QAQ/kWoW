@@ -1,6 +1,7 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
+import WowUI.Controls.InlineStyleBuilder
 import WowUI.Controls.OverlayPositioner
 import WowUI.Core.*
 import WowUI.Layout.OverflowMode
@@ -9,9 +10,45 @@ import WowUI.Lucide.Icons.LucideGripVertical
 import WowUI.Lucide.Icons.LucideIcon
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class ResizablePanelGroupState {
+class ResizablePanelGroup : ShadControl() {
+    var Size: Float = 50f
+    var MinSize: Float = 10f
+    var MaxSize: Float = 90f
+    var Vertical: Boolean = false
+    var SizeChanged: System.Action1<Float>? = null
+    var KeyboardResizeBy: Float = 5f
+    var HandleTabIndex: Int = 0
+    var HitAreaMargin: Float = 0f
+    var Pixels: Boolean = false
+    var ReverseOrder: Boolean = false
+    var HandleStyle: System.Action1<InlineStyleBuilder>? = null
+    val HandleExtent: Float
+        get() = 8f + 2f * Math.Max(0f, HitAreaMargin)
+
+    internal val Available: Float
+        get() = available()
+
+    val Layout: FloatArray
+        get() = layout()
+
+    var Collapsible: Boolean = false
+    var Collapsed: Boolean = false
+    var CollapsedSize: Float = 0f
+    var WithHandle: Boolean = false
+    var AutoSaveId: String? = null
+    var RestoreSize: PanelSizeReader? = null
+    var StoreSize: System.Action2<String, Float>? = null
+    var Dragging: System.Action1<Boolean>? = null
+    var CollapsedChanged: System.Action1<Boolean>? = null
+    var LayoutChanged: System.Action1<FloatArray>? = null
+    var ResizeChanged: System.Action2<Float, Float>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    var Panes: Array<PanelSpec> = emptyArray()
+    var RequestedLayout: FloatArray = floatArrayOf()
+
     private var _first = NodeId.None
     private var _last = NodeId.None
     private var _handle = NodeId.None
@@ -24,24 +61,21 @@ class ResizablePanelGroupState {
     private var _extent = 0f
     private var _handleSpace = 0f
 
-    private fun ResizablePanelGroup.measureExtent(): Float {
+    private fun measureExtent(): Float {
         val box = HostArena.GetBoxModel(RootNode).ContentBox
         return System.MathF.Max(0f, (if (Vertical) box.Height else box.Width) - _handleSpace)
     }
 
-    private fun ResizablePanelGroup.toPixels(i: Int, size: Float): Float =
-        if (Panes[i].Pixels) size else size * (_extent / 100f)
+    private fun toPixels(i: Int, size: Float): Float = if (Panes[i].Pixels) size else size * (_extent / 100f)
 
-    private fun ResizablePanelGroup.fromPixels(i: Int, px: Float): Float =
-        if (Panes[i].Pixels) px else px * 100f / _extent
+    private fun fromPixels(i: Int, px: Float): Float = if (Panes[i].Pixels) px else px * 100f / _extent
 
-    private fun ResizablePanelGroup.lower(i: Int): Float =
-        toPixels(i, if (Panes[i].Collapsed) Panes[i].CollapsedSize else Panes[i].Min)
+    private fun lower(i: Int): Float = toPixels(i, if (Panes[i].Collapsed) Panes[i].CollapsedSize else Panes[i].Min)
 
-    private fun ResizablePanelGroup.upper(i: Int): Float =
+    private fun upper(i: Int): Float =
         if (Panes[i].Collapsed) lower(i) else Math.Min(_extent, toPixels(i, Panes[i].Max))
 
-    fun ResizablePanelGroup.composePanes(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    internal fun ComposePanes(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (Panes.size < 2) throw System.ArgumentException("At least two panels are required.")
         _panels = Array<NodeId>(Panes.size) { NodeId.None }
         _handles = Array<NodeId>(Panes.size - 1) { NodeId.None }
@@ -73,13 +107,13 @@ class ResizablePanelGroupState {
         }
     }
 
-    fun ResizablePanelGroup.onMounted() {
-        BaseResizablePanelGroupOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         if (Panes.size > 0)
             WatchAnimationFrames({ _ -> OnParametersUpdated() }) { Math.Abs(measureExtent() - _extent) > 0.05f }
     }
 
-    private fun ResizablePanelGroup.wireHandle(i: Int, handle: NodeId) {
+    private fun wireHandle(i: Int, handle: NodeId) {
         watchInteraction(handle)
         var last = 0f
         fun coordinate(e: RoutedEvent): Float = if (Vertical) e.PointerY else e.PointerX
@@ -150,14 +184,14 @@ class ResizablePanelGroupState {
         )
     }
 
-    fun ResizablePanelGroup.setCollapsed(index: Int, collapsed: Boolean) {
+    fun SetCollapsed(index: Int, collapsed: Boolean) {
         val pane = Panes[index]
         if (Disabled || !pane.Collapsible || pane.Collapsed == collapsed) return
         pane.Collapsed = collapsed
         OnParametersUpdated()
     }
 
-    fun ResizablePanelGroup.moveHandle(index: Int, delta: Float) {
+    fun MoveHandle(index: Int, delta: Float) {
         if (Disabled || _extent <= 0f || !(delta).isFinite() || delta == 0f) return
         if (index.toUInt() >= _handles.size.toUInt()) throw System.ArgumentOutOfRangeException("index")
         val growing = if (delta > 0f) index else index + 1
@@ -204,7 +238,7 @@ class ResizablePanelGroupState {
         OnParametersUpdated()
     }
 
-    private fun ResizablePanelGroup.publish(normalizeInput: Boolean = false) {
+    private fun publish(normalizeInput: Boolean = false) {
         val next = _resolved.mapIndexed { i, v -> fromPixels(i, v) }.toFloatArray()
         fun same(a: FloatArray, b: FloatArray): Boolean =
             a.size == b.size && a.indices.all { i -> Math.Abs(a[i] - b[i]) < 0.001f }
@@ -213,7 +247,7 @@ class ResizablePanelGroupState {
         LayoutChanged?.invoke(Layout)
     }
 
-    private fun ResizablePanelGroup.resolveLayout(extent: Float) {
+    private fun resolveLayout(extent: Float) {
         val initial = _extent <= 0f
         _extent = extent
         if (_extent <= 0f) return
@@ -275,7 +309,7 @@ class ResizablePanelGroupState {
         }
     }
 
-    fun ResizablePanelGroup.updatePanes(t: ShadTheme) {
+    internal fun UpdatePanes(t: ShadTheme) {
         val extent = measureExtent()
         if (
             Math.Abs(extent - _extent) > 0.05f ||
@@ -316,7 +350,7 @@ class ResizablePanelGroupState {
         }
     }
 
-    fun ResizablePanelGroup.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (Panes.size != 0) {
             ComposePanes(ctx, root, d)
             return
@@ -330,7 +364,7 @@ class ResizablePanelGroupState {
             HostArena.MoveBefore(root, _last, _first)
             HostArena.MoveBefore(root, _handle, _first)
         }
-        val saved = AutoSaveId?.let { ReadSavedSize(it) }
+        val saved = AutoSaveId?.let { RestoreSize?.invoke(it) }
         if (AutoSaveId != null && (saved != null)) Size = saved
         if (!MountSlot("handle", ctx, _handle, d))
             _grip = MountPartIcon(ctx, _handle, d, "grip", LucideGripVertical.Data, 12f)
@@ -395,7 +429,7 @@ class ResizablePanelGroupState {
         )
     }
 
-    fun ResizablePanelGroup.toggleCollapsed() {
+    fun ToggleCollapsed() {
         if (Disabled || !Collapsible) return
         Collapsed = !Collapsed
         OnParametersUpdated()
@@ -403,7 +437,7 @@ class ResizablePanelGroupState {
         LayoutChanged?.invoke(Layout)
     }
 
-    private fun ResizablePanelGroup.resize(value: Float) {
+    private fun resize(value: Float) {
         if (Collapsed && value > CollapsedSize) ToggleCollapsed()
         if (!Collapsed && Collapsible && value < MinSize / 2f) {
             ToggleCollapsed()
@@ -420,15 +454,17 @@ class ResizablePanelGroupState {
         if (AutoSaveId != null) StoreSize?.invoke(AutoSaveId!!, next)
     }
 
-    fun ResizablePanelGroup.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Panes.size != 0) {
-            UpdatePanes(t)
+            UpdatePanes(theme)
             return
         }
         if (!(MinSize >= 0f && (Pixels || MaxSize <= 100f) && MinSize < MaxSize && (Size).isFinite()))
             throw System.ArgumentOutOfRangeException("MinSize")
         val first = if (Collapsed) Math.Clamp(CollapsedSize, 0f, 100f) else Math.Clamp(Size, MinSize, MaxSize)
-        StyleNode(RootNode) { s -> (if (Vertical) s.FlexColumn().Height(200f) else s.FlexRow()).Color(t.Foreground) }
+        StyleNode(RootNode) { s ->
+            (if (Vertical) s.FlexColumn().Height(200f) else s.FlexRow()).Color(theme.Foreground)
+        }
         for (pane in arrayOf<NodeId>(_first, _last)) {
             StyleNode(pane) { s ->
                 val fixedSize = if (Pixels && pane == _first) first else 0f
@@ -457,30 +493,46 @@ class ResizablePanelGroupState {
                 .AlignCenter()
                 .JustifyCenter()
                 .FontSize(10f)
-                .Color(t.MutedForeground)
-            s.BorderColor(if (IsNodeHovered(_handle) || IsNodeFocused(_handle)) t.Ring else t.Border)
+                .Color(theme.MutedForeground)
+            s.BorderColor(if (IsNodeHovered(_handle) || IsNodeFocused(_handle)) theme.Ring else theme.Border)
             s.Declaration.Border =
                 Optional<EdgeInsets>(true, if (Vertical) EdgeInsets(1f, 0f, 0f, 0f) else EdgeInsets(0f, 0f, 0f, 1f))
             HandleStyle?.invoke(s)
         }
     }
 
-    fun ResizablePanelGroup.handleExtent(): Float = 8f + 2f * Math.Max(0f, HitAreaMargin)
-
-    fun ResizablePanelGroup.available(): Float =
+    private fun available(): Float =
         Math.Max(
             1f,
             (if (Vertical) HostArena.GetBoxModel(RootNode).ContentBox.Height
             else HostArena.GetBoxModel(RootNode).ContentBox.Width) - HandleExtent,
         )
 
-    fun ResizablePanelGroup.layout(): FloatArray =
+    private fun layout(): FloatArray =
         if (Panes.size > 0) floatArrayOf(*_sizes)
         else
             floatArrayOf(
                 if (Collapsed) CollapsedSize else Size,
                 Math.Max(0f, (if (Pixels) Available else 100f) - (if (Collapsed) CollapsedSize else Size)),
             )
+}
 
-    fun ResizablePanelGroup.tag(): ElementTag = ElementTag.Div
+class PanelSpec {
+    var Min: Float = 0f
+    var Max: Float = Float.MAX_VALUE
+    var Initial: Float = 0f
+    var Pixels: Boolean = false
+    var Collapsible: Boolean = false
+    var CollapsedSize: Float = 0f
+    var Collapsed: Boolean = false
+    var CollapseControlled: Boolean = false
+    var Changed: System.Action1<Boolean>? = null
+    var HitMargin: Float = 0f
+    var TabIndex: Int = 0
+    var HandleStyle: System.Action1<InlineStyleBuilder>? = null
+    internal val Handle: Float
+        get() = 8f + Math.Max(0f, HitMargin) * 2f
+
+    internal var Saved: Float = 0f
+    internal var WasCollapsed: Boolean = false
 }

@@ -505,6 +505,12 @@
           "WowUI.Core": "0.2.1"
         }
       },
+      "shadcn.interop": {
+        "type": "Project",
+        "dependencies": {
+          "WowUI.Hosting": "[0.2.1, 0.2.1]"
+        }
+      },
       "wowui.kotlin": {
         "type": "Project",
         "dependencies": {
@@ -566,7 +572,8 @@
         "dependencies": {
           "DotKt.Stdlib": "[0.9.44, )",
           "WowUI.Hosting": "[0.2.1, 0.2.1]",
-          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
+          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]",
+          "shadcn.interop": "[0.1.0-dev, )"
         }
       }
     }

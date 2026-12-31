@@ -1,9 +1,10 @@
-package shadcn.impl
+package shadcn
 
 import System.Globalization.CultureInfo
 import System.Globalization.NumberStyles
 import System.Math
 import WowUI.Core.*
+import WowUI.Hosting.WowUIContext
 import WowUI.Layout.JustifyContent
 import WowUI.Lucide.Icons.LucideLoaderCircle
 import WowUI.Lucide.Icons.LucideMinus
@@ -13,18 +14,94 @@ import WowUI.Platform.Abstractions.FileDialogFilter
 import WowUI.Platform.Abstractions.InputServicesAmbient
 import WowUI.Platform.Abstractions.OpenFileDialogOptions
 import WowUI.Platform.Abstractions.SelectedFileInfo
+import WowUI.Reactive.ReactiveScheduler
 import WowUI.Style.ColorRgba
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
 import kotlin.clr.byref
-import shadcn.*
 
-class InputOtpState {
+private val mimeTypes =
+    mapOf(
+        "jpg" to "image/jpeg",
+        "jpeg" to "image/jpeg",
+        "svg" to "image/svg+xml",
+        "png" to "image/png",
+        "gif" to "image/gif",
+        "webp" to "image/webp",
+        "bmp" to "image/bmp",
+        "avif" to "image/avif",
+        "heic" to "image/heic",
+        "tif" to "image/tiff",
+        "tiff" to "image/tiff",
+        "pdf" to "application/pdf",
+        "json" to "application/json",
+        "csv" to "text/csv",
+        "txt" to "text/plain",
+        "md" to "text/markdown",
+        "mp4" to "video/mp4",
+        "mp3" to "audio/mpeg",
+        "m4a" to "audio/mp4",
+        "wav" to "audio/wav",
+        "webm" to "video/webm",
+        "mov" to "video/quicktime",
+        "ogg" to "audio/ogg",
+        "flac" to "audio/flac",
+        "mkv" to "video/x-matroska",
+        "zip" to "application/zip",
+        "html" to "text/html",
+        "htm" to "text/html",
+        "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+open class InputOtp : ShadControl() {
+    var Placeholder: String = ""
+    var MinLength: Int = 0
+    val Valid: Boolean
+        get() = valid()
+
+    var Selected: System.Action1<Int>? = null
+    var OnChange: System.Action1<String>? = null
+    var OnPaste: System.Action1<String>? = null
+    var MaxLength: Int = 6
+    var TextAlign: String = "center"
+    var CellWidth: Float = 0f
+    var CellHeight: Float = 0f
+    val ActiveCell: Int
+        get() = System.Array.FindIndex(_cells) { p0 -> IsNodeFocused(p0) }
+
+    var Mask: Boolean = false
+    var ReadOnly: Boolean = false
+    var RequireComplete: Boolean = false
+    var Type: InputType = shadcn.InputType.Number
+    var Numeric: Boolean
+        get() = Type == InputType.Number
+        set(value) {
+            if (value) Type = InputType.Number else if (Numeric) Type = InputType.Text
+        }
+
+    internal val Masked: Boolean
+        get() = Mask || Type == shadcn.InputType.Password
+
+    var Groups: IntArray = intArrayOf()
+    var PasteTransformer: System.Func2<String, String>? = null
+    var InputChanged: System.Action1<String>? = null
+    var Invalid: System.Action? = null
+    var Pattern: String? = null
+    var Value: String = ""
+    var ValueChanged: System.Action1<String>? = null
+    var Completed: System.Action1<String>? = null
+    protected open val Separate: Boolean
+        get() = false
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
     private val _breaks = System.Collections.Generic.HashSet<Int>()
     private var _cells: Array<NodeId> = emptyArray()
     private var _cursor = 0
 
-    fun InputOtp.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if ((MaxLength < 1 || MaxLength > 64)) throw System.ArgumentOutOfRangeException("MaxLength")
         _breaks.Clear()
         if (Groups.size > 0 && (Groups.any { n -> n <= 0 } || Groups.sum() != MaxLength))
@@ -63,7 +140,7 @@ class InputOtpState {
             HostArena.AddEventListener(
                 cell,
                 EventKind.PointerDown,
-                { e -> move(if (SeparateCore) index else Value.length) },
+                { e -> move(if (Separate) index else Value.length) },
             )
             HostArena.AddEventListener(
                 cell,
@@ -108,12 +185,12 @@ class InputOtpState {
         }
     }
 
-    private fun InputOtp.move(index: Int) {
+    private fun move(index: Int) {
         _cursor = Math.Clamp(index, 0, Value.length)
         Window?.Focus?.Focus(_cells[Math.Min(_cursor, MaxLength - 1)])
     }
 
-    private fun InputOtp.insert(text: String) {
+    private fun insert(text: String) {
         val digits =
             text
                 .filter { c ->
@@ -130,7 +207,7 @@ class InputOtpState {
         )
     }
 
-    private fun InputOtp.change(next: String, cursor: Int) {
+    private fun change(next: String, cursor: Int) {
         if (
             Pattern != null &&
                 !System.Text.RegularExpressions.Regex.IsMatch(
@@ -153,7 +230,7 @@ class InputOtpState {
         if (next.length == MaxLength) Completed?.invoke(next)
     }
 
-    fun InputOtp.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Value.length > _cells.size || Numeric && Value.any { c -> !System.Char.IsAsciiDigit(c) })
             throw System.ArgumentException("Expected digits within the configured length.")
         _cursor = Math.Min(_cursor, Value.length)
@@ -176,7 +253,7 @@ class InputOtpState {
                     .replace("{total}", MaxLength.toString()),
             )
             StyleNode(cell) { s ->
-                val size = if (SeparateCore) 36f else t.metrics.heights.normal
+                val size = if (Separate) 36f else theme.metrics.heights.normal
                 val first = i == 0 || _breaks.Contains(i)
                 val last = i == MaxLength - 1 || _breaks.Contains(i + 1)
                 s.FlexRow()
@@ -184,57 +261,90 @@ class InputOtpState {
                     .Width(if (CellWidth > 0f) CellWidth else size)
                     .Height(if (CellHeight > 0f) CellHeight else size)
                     .FontSize(14f)
-                    .Color(t.Foreground)
-                    .Border(1f, if (IsNodeFocused(cell)) t.Ring else t.Input)
+                    .Color(theme.Foreground)
+                    .Border(1f, if (IsNodeFocused(cell)) theme.Ring else theme.Input)
                 s.Declaration.JustifyContent =
                     Optional<UByte>(
                         true,
                         ((if (TextAlign == "left") 0 else if (TextAlign == "right") 2 else 1)).toUByte(),
                     )
                 s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(1f, 1f, 1f, if (first) 1f else 0f))
-                s.Declaration.BorderBottomLeftRadius = Optional<Float>(true, if (first) t.controlRadius else 0f)
+                s.Declaration.BorderBottomLeftRadius = Optional<Float>(true, if (first) theme.controlRadius else 0f)
                 s.Declaration.BorderTopLeftRadius = s.Declaration.BorderBottomLeftRadius
-                s.Declaration.BorderBottomRightRadius = Optional<Float>(true, if (last) t.controlRadius else 0f)
+                s.Declaration.BorderBottomRightRadius = Optional<Float>(true, if (last) theme.controlRadius else 0f)
                 s.Declaration.BorderTopRightRadius = s.Declaration.BorderBottomRightRadius
-                focusRing(s, t, cell)
+                focusRing(s, theme, cell)
             }
         }
     }
 
-    fun InputOtp.valid(): Boolean =
+    private fun valid(): Boolean =
         Value.length >= MinLength && (!Required || Value.length != 0) && (!RequireComplete || Value.length == MaxLength)
-
-    fun InputOtp.activeCell(): Int = System.Array.FindIndex(_cells) { p0 -> IsNodeFocused(p0) }
-
-    fun InputOtp.masked(): Boolean = Mask || Type == shadcn.InputType.Password
-
-    fun InputOtp.separate(): Boolean = false
-
-    fun InputOtp.tag(): ElementTag = ElementTag.Div
 }
 
-class NumberFieldState {
-    fun NumberField.culture(): CultureInfo {
-        val base = FormatLocale?.let { CultureInfo.GetCultureInfo(it) } ?: CultureInfo.InvariantCulture
-        if (UseGrouping && CurrencySymbol == null) return base
-        val copy = base.Clone() as CultureInfo
-        CurrencySymbol?.let { copy.NumberFormat.CurrencySymbol = it }
-        if (!UseGrouping) {
-            copy.NumberFormat.NumberGroupSizes = intArrayOf(0)
-            copy.NumberFormat.PercentGroupSizes = intArrayOf(0)
-            copy.NumberFormat.CurrencyGroupSizes = intArrayOf(0)
-        }
-        return copy
+class PinInput : InputOtp() {
+    protected override val Separate: Boolean
+        get() = true
+
+    private fun pinInputDefaults() {
+        MaxLength = 4
     }
+
+    init {
+        pinInputDefaults()
+    }
+}
+
+class NumberField : ShadControl() {
+    var Value: Double = 0.0
+    var Min: Double = -Double.MAX_VALUE
+    var Max: Double = Double.MAX_VALUE
+    var Step: Double = 1.0
+    var ValueChanged: System.Action1<Double>? = null
+    var Unit: String? = null
+    var ReadOnly: Boolean = false
+    var StepSnapping: Boolean = false
+    var AllowInvalid: Boolean = false
+    var KeepValueOnUnparsableInput: Boolean = false
+    var FocusOnChange: Boolean = false
+    var DisableWheelChange: Boolean = false
+    var InvertWheelChange: Boolean = false
+    var Format: String = "G15"
+    var FormatLocale: String? = null
+    var FormatOptions: NumberFormat? = null
+    var CurrencySymbol: String? = null
+    var UseGrouping: Boolean = true
+    var AlwaysSign: Boolean = false
+    var InputProps: System.Action1<Input>? = null
+    var FormatValue: System.Func2<Double, String>? = null
+    var ParseValue: System.Func2<String, Double>? = null
+    internal val Culture: System.Globalization.CultureInfo
+        get() {
+            val base = FormatLocale?.let { CultureInfo.GetCultureInfo(it) } ?: CultureInfo.InvariantCulture
+            if (UseGrouping && CurrencySymbol == null) return base
+            val copy = base.Clone() as CultureInfo
+            CurrencySymbol?.let { copy.NumberFormat.CurrencySymbol = it }
+            if (!UseGrouping) {
+                copy.NumberFormat.NumberGroupSizes = intArrayOf(0)
+                copy.NumberFormat.PercentGroupSizes = intArrayOf(0)
+                copy.NumberFormat.CurrencyGroupSizes = intArrayOf(0)
+            }
+            return copy
+        }
+
+    var StartingValue: Double? = null
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
 
     private lateinit var _input: shadcn.Input
     private var _minus = NodeId.None
     private var _plus = NodeId.None
     private var _unit = NodeId.None
 
-    fun NumberField.isDisabled(node: NodeId): Boolean = Disabled || ReadOnly
+    protected override fun IsDisabled(node: NodeId): Boolean = Disabled || ReadOnly
 
-    fun NumberField.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _minus = CreateIconAction(ctx, root, d, "minus", LucideMinus.Data, { change(Value - Step) }, "decrement")
         if (StartingValue != null) Value = StartingValue!!
         _input =
@@ -273,7 +383,7 @@ class NumberFieldState {
         )
     }
 
-    private fun NumberField.commit() {
+    private fun commit() {
         if (Disabled || ReadOnly || _input.Value == DisplayValue()) return
         var text = _input.Value
         val percent = Format.startsWith("P", ignoreCase = true)
@@ -296,7 +406,7 @@ class NumberFieldState {
         else if (!KeepValueOnUnparsableInput) OnParametersUpdated()
     }
 
-    private fun NumberField.change(input: Double) {
+    private fun change(input: Double) {
         var next = input
         val previous = Value
         val start = if (Min == System.Double.MinValue) 0.0 else Min
@@ -309,18 +419,18 @@ class NumberFieldState {
         }
     }
 
-    fun NumberField.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Min > Max || !(Step).isFinite() || Step <= 0.0 || !(Value).isFinite())
             throw System.ArgumentOutOfRangeException("Value")
         if (!AllowInvalid) Value = Math.Clamp(Value, Min, Max)
         StyleNode(RootNode) { s ->
             s.FlexRow()
                 .AlignCenter()
-                .Border(1f, t.Input)
-                .BorderRadius(t.controlRadius)
-                .Background(if (t.IsDark) t.tintInput(0.3f) else ColorRgba(0u, 0u, 0u, 0u))
-                .Color(t.Foreground)
-                .FontSize(t.labelSize)
+                .Border(1f, theme.Input)
+                .BorderRadius(theme.controlRadius)
+                .Background(if (theme.IsDark) theme.tintInput(0.3f) else ColorRgba(0u, 0u, 0u, 0u))
+                .Color(theme.Foreground)
+                .FontSize(theme.labelSize)
         }
         fun stepButton(node: NodeId, limit: Boolean) {
             ApplyControlState(
@@ -334,9 +444,9 @@ class NumberFieldState {
                     .AlignCenter()
                     .JustifyCenter()
                     .Width(32f)
-                    .Height(t.metrics.heights.normal - 2f)
+                    .Height(theme.metrics.heights.normal - 2f)
                     .Opacity(if (limit || Disabled || ReadOnly) 0.5f else 1f)
-                    .Background(if (IsNodeHovered(node)) t.Muted else ColorRgba(0u, 0u, 0u, 0u))
+                    .Background(if (IsNodeHovered(node)) theme.Muted else ColorRgba(0u, 0u, 0u, 0u))
             }
         }
         stepButton(_minus, Value <= Min)
@@ -345,26 +455,45 @@ class NumberFieldState {
         _input.Disabled = Disabled
         _input.ReadOnly = ReadOnly
         _input.Value = DisplayValue()
-        _input.Theme = t
+        _input.Theme = theme
         _input.OnParametersUpdated()
     }
 
-    fun NumberField.tag(): ElementTag = ElementTag.Div
-
-    fun NumberField.displayValue(): String =
+    internal fun DisplayValue(): String =
         FormatValue?.invoke(Value)
             ?: (FormatOptions?.Format(Value, Culture)
                 ?: ((if (AlwaysSign && Value >= 0.0) Culture.NumberFormat.PositiveSign else "") +
                     Interop.FormatDouble(Value, Format, Culture)))
 }
 
-class TagsInputState {
+class TagsInput : ShadControl() {
+    var Value: Array<String> = emptyArray()
+    var Max: Int = 20
+    var Placeholder: String? = null
+    var ValueChanged: System.Action1<Array<String>>? = null
+    var AddOnPaste: Boolean = false
+    var AddOnTab: Boolean = false
+    var AddOnBlur: Boolean = false
+    var Duplicate: Boolean = false
+    var Delimiter: String = ","
+    var ConvertValue: System.Func2<String, String>? = null
+    var DisplayValue: System.Func2<String, String>? = null
+    var RemoveLabel: System.Func2<String, String>? = null
+    var Invalid: System.Action1<String>? = null
+    var AddTag: System.Action1<String>? = null
+    var RemoveTag: System.Action1<String>? = null
+    var InputProps: System.Action1<Input>? = null
+    var RenderTag: System.Func3<String, Int, WowComponent>? = null
+    var RenderRemove: System.Func3<String, Int, WowComponent>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
     private lateinit var _input: shadcn.Input
     private lateinit var _tags: ConditionalSlot
     private var _previous: Array<String>? = null
     private var _revision = 0
 
-    fun TagsInput.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         val tags = CreateChild(ctx, root, PartId("tags"))
         StyleNode(tags) { s -> s.FlexRow().AlignCenter().Gap(4f) }
         _tags = NewBranch(tags, d)
@@ -419,18 +548,18 @@ class TagsInputState {
         )
     }
 
-    fun TagsInput.paste(text: String) {
+    fun Paste(text: String) {
         if (Disabled) return
         for (tag in text.split(Delimiter, "\n", "\r").filter { it.isNotEmpty() }) {
             tryAdd(tag)
         }
     }
 
-    private fun TagsInput.add() {
+    private fun add() {
         tryAdd(_input.Value)
     }
 
-    private fun TagsInput.tryAdd(raw: String) {
+    private fun tryAdd(raw: String) {
         val next = ConvertValue?.invoke(raw.trim()) ?: raw.trim()
         if (Disabled || next.length == 0) return
         if (Value.size >= Max || !Duplicate && Value.contains(next)) {
@@ -444,7 +573,7 @@ class TagsInputState {
         AddTag?.invoke(next)
     }
 
-    private fun TagsInput.remove(index: Int) {
+    private fun remove(index: Int) {
         if (Disabled) return
         val removed = Value[index]
         Value = Value.filterIndexed { i, _ -> i != index }.toTypedArray()
@@ -453,7 +582,7 @@ class TagsInputState {
         ValueChanged?.invoke(Value)
     }
 
-    private fun TagsInput.buildTags(
+    private fun buildTags(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -474,9 +603,9 @@ class TagsInputState {
         }
     }
 
-    fun TagsInput.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         StyleNode(RootNode) { s ->
-            s.FlexRow().Gap(4f).AlignCenter().Padding(2f, 7f).BorderRadius(t.controlRadius).Border(1f, t.Input)
+            s.FlexRow().Gap(4f).AlignCenter().Padding(2f, 7f).BorderRadius(theme.controlRadius).Border(1f, theme.Input)
         }
         if (_previous == null || !_previous.contentEquals(Value)) {
             _previous = Value.copyOf()
@@ -495,23 +624,71 @@ class TagsInputState {
                     .AlignCenter()
                     .Gap(5f)
                     .Padding(0f, 8f)
-                    .Background(t.Secondary)
-                    .Color(t.SecondaryForeground)
+                    .Background(theme.Secondary)
+                    .Color(theme.SecondaryForeground)
                     .BorderRadius(10f)
                     .FontSize(12f)
-                focusRing(s, t, tag)
+                focusRing(s, theme, tag)
             }
         }
         _input.Placeholder = Placeholder ?: local("输入后按回车", "Press Enter to add")
         _input.Disabled = Disabled
-        _input.Theme = t
+        _input.Theme = theme
         _input.OnParametersUpdated()
     }
-
-    fun TagsInput.tag(): ElementTag = ElementTag.Div
 }
 
-class UploadState {
+class Upload : ShadControl() {
+    var Trigger: String? = null
+    var Limit: Int = 1
+    var Multiple: Boolean = false
+    var Accept: String? = null
+    var ReadOnly: Boolean = false
+    var OnSelect: System.Action1<SelectedFileInfo>? = null
+    var OnReject: System.Action2<SelectedFileInfo, String>? = null
+    var OnSuccess: System.Action1<SelectedFileInfo>? = null
+    var PendingChanged: System.Action1<Int>? = null
+    var FilesChanged: System.Action1<Array<SelectedFileInfo>>? = null
+    var Request: System.Func3<SelectedFileInfo, System.Threading.CancellationToken, System.Threading.Tasks.Task>? = null
+    var InitialFiles: Array<SelectedFileInfo> = emptyArray()
+    var RenderFile: System.Func3<SelectedFileInfo, Int, WowComponent>? = null
+
+    val Pending: Int
+        get() = _pending.Count
+
+    var OnRemove: System.Action1<SelectedFileInfo>? = null
+    var OnError: System.Action1<String>? = null
+    val Files: System.Collections.Generic.IReadOnlyList<SelectedFileInfo>
+        get() = _files
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    var ContentType: System.Func2<SelectedFileInfo, String?>? = null
+
+    private fun PickFiles(window: WowUIContext, complete: System.Action2<Array<SelectedFileInfo>?, String?>) {
+        RunAsync(Clr.Pick(window, DialogOptions(), complete))
+    }
+
+    internal fun LinkCancellation(): System.Threading.CancellationTokenSource =
+        System.Threading.CancellationTokenSource.CreateLinkedTokenSource(UnmountToken)
+
+    private fun BeginRequest(
+        file: SelectedFileInfo,
+        cancellation: System.Threading.CancellationTokenSource,
+        complete: System.Action1<System.Exception?>,
+    ) {
+        RunAsync(
+            Clr.Upload(
+                checkNotNull(Request),
+                file,
+                cancellation,
+                Window?.Scheduler ?: ReactiveScheduler.Current,
+                complete,
+            )
+        )
+    }
+
     private val _files = System.Collections.Generic.List<SelectedFileInfo>()
     private val _pending =
         System.Collections.Generic.Dictionary<SelectedFileInfo, System.Threading.CancellationTokenSource>()
@@ -520,11 +697,7 @@ class UploadState {
     private var _revision = 0
     private var _message: String? = null
 
-    fun pending(): Int = _pending.Count
-
-    fun files(): System.Collections.Generic.IReadOnlyList<SelectedFileInfo> = _files
-
-    private fun Upload.pick() {
+    private fun pick() {
         if (_busy || Disabled || ReadOnly) return
         val window = Window
         if (window == null || !window.FileDialogs.IsSupported) {
@@ -543,7 +716,7 @@ class UploadState {
         }
     }
 
-    private fun Upload.start(file: SelectedFileInfo) {
+    private fun start(file: SelectedFileInfo) {
         _message = null
         _failed.Remove(file)
         _revision++
@@ -579,7 +752,7 @@ class UploadState {
         }
     }
 
-    private fun Upload.accepted() = Accept.orEmpty().lowercase().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    private fun accepted() = Accept.orEmpty().lowercase().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun String.wildcard() = this == "*" || this == "*/*" || this == "*.*"
 
@@ -587,7 +760,7 @@ class UploadState {
         token.equals(mime, ignoreCase = true) ||
             token.endsWith("/*") && mime.startsWith(token.dropLast(1), ignoreCase = true)
 
-    fun Upload.dialogOptions(): OpenFileDialogOptions {
+    fun DialogOptions(): OpenFileDialogOptions {
         val options = OpenFileDialogOptions()
         options.AllowMultiple = Multiple
         val extensions = mutableListOf<String>()
@@ -601,7 +774,7 @@ class UploadState {
         return options
     }
 
-    private fun Upload.accepts(file: SelectedFileInfo): Boolean {
+    private fun accepts(file: SelectedFileInfo): Boolean {
         val tokens = accepted()
         if (tokens.isEmpty()) return true
         val extension = System.IO.Path.GetExtension(file.Name).orEmpty().trimStart('.').lowercase()
@@ -617,7 +790,7 @@ class UploadState {
     private var _error = NodeId.None
     private lateinit var _list: ConditionalSlot
 
-    fun Upload.setFiles(files: Array<SelectedFileInfo>) {
+    fun SetFiles(files: Array<SelectedFileInfo>) {
         if (RootNode.IsNone) {
             InitialFiles = files
             return
@@ -640,7 +813,7 @@ class UploadState {
         OnParametersUpdated()
     }
 
-    fun Upload.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _files.Clear()
         for (file in InitialFiles) _files.Add(file)
         _failed.Clear()
@@ -651,13 +824,13 @@ class UploadState {
         _error = ctx.value.CreateText(root, "", PartId("error"))
     }
 
-    private fun Upload.error(message: String) {
+    private fun error(message: String) {
         _message = message
         OnParametersUpdated()
         OnError?.invoke(message)
     }
 
-    fun Upload.addFile(file: SelectedFileInfo): Boolean {
+    fun AddFile(file: SelectedFileInfo): Boolean {
         if (Disabled || ReadOnly || RootNode.IsNone) return false
         val rejection =
             if (_files.Count >= Limit) local("文件数量已达上限", "File limit reached")
@@ -674,14 +847,14 @@ class UploadState {
         return true
     }
 
-    fun Upload.retry(index: Int): Boolean {
+    fun Retry(index: Int): Boolean {
         if (Disabled || ReadOnly || index.toUInt() >= _files.Count.toUInt() || !_failed.Contains(_files[index]))
             return false
         start(_files[index])
         return true
     }
 
-    fun Upload.remove(index: Int) {
+    fun Remove(index: Int) {
         if (ReadOnly || Disabled || index.toUInt() >= _files.Count.toUInt()) return
         val file = _files[index]
         _files.RemoveAt(index)
@@ -700,16 +873,16 @@ class UploadState {
         OnRemove?.invoke(file)
     }
 
-    fun Upload.onUnmounting() {
+    protected override fun OnUnmounting() {
         for (job in _pending.Values) {
             job.Cancel()
             job.Dispose()
         }
         _pending.Clear()
-        BaseUploadOnUnmounting()
+        super.OnUnmounting()
     }
 
-    private fun Upload.buildFiles(
+    private fun buildFiles(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -741,8 +914,8 @@ class UploadState {
         }
     }
 
-    fun Upload.update(t: ShadTheme) {
-        region(RootNode, t)
+    protected override fun Update(theme: ShadTheme) {
+        region(RootNode, theme)
         if (!HasSlot("trigger")) HostArena.SetText(_pick, Trigger ?: local("选择文件", "Choose file"))
         actionStyle(_pick, false, true, false, ReadOnly || _busy || _files.Count >= Limit)
         _list.Update(_revision, WowSlot { p0, p1, p2, p3 -> buildFiles(p0, p1, p2, p3) })
@@ -753,48 +926,6 @@ class UploadState {
         }
         HostArena.SetText(_error, _message)
         ShowNode(_error, _message != null)
-        textStyle(_error, t.Destructive, 13f)
+        textStyle(_error, theme.Destructive, 13f)
     }
-
-    fun Upload.tag(): ElementTag = ElementTag.Div
 }
-
-fun PinInput.pinInputDefaults() {
-    MaxLength = 4
-}
-
-fun PinInput.pinInputSeparate(): Boolean = true
-
-private val mimeTypes =
-    mapOf(
-        "jpg" to "image/jpeg",
-        "jpeg" to "image/jpeg",
-        "svg" to "image/svg+xml",
-        "png" to "image/png",
-        "gif" to "image/gif",
-        "webp" to "image/webp",
-        "bmp" to "image/bmp",
-        "avif" to "image/avif",
-        "heic" to "image/heic",
-        "tif" to "image/tiff",
-        "tiff" to "image/tiff",
-        "pdf" to "application/pdf",
-        "json" to "application/json",
-        "csv" to "text/csv",
-        "txt" to "text/plain",
-        "md" to "text/markdown",
-        "mp4" to "video/mp4",
-        "mp3" to "audio/mpeg",
-        "m4a" to "audio/mp4",
-        "wav" to "audio/wav",
-        "webm" to "video/webm",
-        "mov" to "video/quicktime",
-        "ogg" to "audio/ogg",
-        "flac" to "audio/flac",
-        "mkv" to "video/x-matroska",
-        "zip" to "application/zip",
-        "html" to "text/html",
-        "htm" to "text/html",
-        "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )

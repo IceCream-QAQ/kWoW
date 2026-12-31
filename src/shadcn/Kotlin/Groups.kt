@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Core.*
@@ -6,92 +6,122 @@ import WowUI.Lucide.Icons.*
 import WowUI.Style.ColorRgba
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-fun MultiChoice.multiChoiceIsDisabled(node: NodeId): Boolean {
-    val index = TriggersCore.indexOf(node)
-    return Disabled ||
-        DisabledIndices.contains(index) ||
-        (Multiple && Selected.size >= Max && !Selected.contains(index))
-}
+abstract class MultiChoice : ShadControl() {
+    var Items: Array<String> = emptyArray()
+    var Selected: IntArray = intArrayOf()
+    var DisabledIndices: IntArray = intArrayOf()
+    var Max: Int = Int.MAX_VALUE
+    var Multiple: Boolean = true
+    var Collapsible: Boolean = true
+    var Vertical: Boolean = false
+    var Loop: Boolean = true
+    var RovingFocus: Boolean = true
+    var Spacing: Float = 6f
+    var SelectionChanged: System.Action1<IntArray>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
 
-fun MultiChoice.multiChoiceCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    TriggersCore = Array<NodeId>(Items.size) { NodeId.None }
-    for (i in 0 until Items.size) {
-        val index = i
-        TriggersCore[i] = CreateAction(ctx, root, "item-${i}", Items[i]) { toggleIndex(index) }
-        val trigger = TriggersCore[i]
-        if (HasSlot("label-${i}")) HostArena.SetText(trigger, null)
-        HostArena.AddEventListener(
-            trigger,
-            EventKind.KeyDown,
-            handler@{ e ->
-                val delta =
-                    when {
-                        (Interop.Key(e.KeyCode) == VirtualKey.Up || Interop.Key(e.KeyCode) == VirtualKey.Left) -> -1
-                        (Interop.Key(e.KeyCode) == VirtualKey.Down || Interop.Key(e.KeyCode) == VirtualKey.Right) -> 1
-                        else -> 0
+    protected var Triggers: Array<NodeId> = emptyArray()
+        private set
+
+    protected abstract fun DrawItem(t: ShadTheme, index: Int, selected: Boolean)
+
+    protected override fun IsDisabled(node: NodeId): Boolean {
+        val index = Triggers.indexOf(node)
+        return Disabled ||
+            DisabledIndices.contains(index) ||
+            (Multiple && Selected.size >= Max && !Selected.contains(index))
+    }
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        Triggers = Array<NodeId>(Items.size) { NodeId.None }
+        for (i in 0 until Items.size) {
+            val index = i
+            Triggers[i] = CreateAction(ctx, root, "item-${i}", Items[i]) { toggleIndex(index) }
+            val trigger = Triggers[i]
+            if (HasSlot("label-${i}")) HostArena.SetText(trigger, null)
+            HostArena.AddEventListener(
+                trigger,
+                EventKind.KeyDown,
+                handler@{ e ->
+                    val delta =
+                        when {
+                            (Interop.Key(e.KeyCode) == VirtualKey.Up || Interop.Key(e.KeyCode) == VirtualKey.Left) -> -1
+                            (Interop.Key(e.KeyCode) == VirtualKey.Down || Interop.Key(e.KeyCode) == VirtualKey.Right) ->
+                                1
+                            else -> 0
+                        }
+                    if (!RovingFocus || delta == 0 || Disabled) return@handler
+                    ConsumeEvent(e)
+                    for (j in 1..Triggers.size) {
+                        var target = index + delta * j
+                        if (!Loop && (target < 0 || target >= Triggers.size)) break
+                        target = (target + Triggers.size) % Triggers.size
+                        if (!IsNodeDisabled(Triggers[target])) {
+                            Window?.Focus?.Focus(Triggers[target], FocusOrigin.Keyboard)
+                            break
+                        }
                     }
-                if (!RovingFocus || delta == 0 || Disabled) return@handler
-                ConsumeEvent(e)
-                for (j in 1..TriggersCore.size) {
-                    var target = index + delta * j
-                    if (!Loop && (target < 0 || target >= TriggersCore.size)) break
-                    target = (target + TriggersCore.size) % TriggersCore.size
-                    if (!IsNodeDisabled(TriggersCore[target])) {
-                        Window?.Focus?.Focus(TriggersCore[target], FocusOrigin.Keyboard)
-                        break
-                    }
-                }
-            },
+                },
+            )
+            MountSlot("label-${i}", ctx, trigger, d)
+            AfterItem(ctx, root, d, i)
+        }
+    }
+
+    protected open fun AfterItem(
+        ctx: ClrRef<ComponentMountContext>,
+        parent: NodeId,
+        d: ClrRef<DisposableBag>,
+        index: Int,
+    ) {}
+
+    private fun toggleIndex(index: Int) {
+        if (Selected.contains(index)) {
+            if (!Collapsible && Selected.size == 1) return
+            Selected = Selected.filter { i -> i != index }.toIntArray()
+        } else Selected = if (Multiple) intArrayOf(*Selected, index) else intArrayOf(index)
+        OnParametersUpdated()
+        SelectionChanged?.invoke(Selected)
+    }
+
+    protected override fun Update(theme: ShadTheme) {
+        if (Items.size != Triggers.size || Max < 1)
+            throw System.ArgumentException("Rebuild the group when item count changes. Max must be positive.")
+        StyleNode(RootNode) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(Spacing) }
+        var focus = System.Array.FindIndex(Triggers) { n -> !IsNodeDisabled(n) }
+        if (
+            Selected.size > 0 &&
+                (Selected[0]).toUInt() < Triggers.size.toUInt() &&
+                !IsNodeDisabled(Triggers[Selected[0]])
         )
-        MountSlot("label-${i}", ctx, trigger, d)
-        AfterItemCore(ctx, root, d, i)
+            focus = Selected[0]
+        for (i in 0 until Triggers.size) {
+            HostArena.SetTabIndex(Triggers[i], if (!RovingFocus || i == focus) 0 else -1)
+            DrawItem(theme, i, Selected.contains(i))
+        }
     }
 }
 
-fun MultiChoice.multiChoiceAfterItem(
-    ctx: ClrRef<ComponentMountContext>,
-    parent: NodeId,
-    d: ClrRef<DisposableBag>,
-    index: Int,
-) {}
+open class CheckboxGroup : MultiChoice() {
+    var ParentLabel: String? = null
+    var AllValues: IntArray? = null
+    internal val Selectable: IntArray
+        get() = selectable()
 
-private fun MultiChoice.toggleIndex(index: Int) {
-    if (Selected.contains(index)) {
-        if (!Collapsible && Selected.size == 1) return
-        Selected = Selected.filter { i -> i != index }.toIntArray()
-    } else Selected = if (Multiple) intArrayOf(*Selected, index) else intArrayOf(index)
-    OnParametersUpdated()
-    SelectionChanged?.invoke(Selected)
-}
+    var Buttons: Boolean = false
+    var ItemSizes: Array<Size> = emptyArray()
+    var ItemVariants: Array<Variant> = emptyArray()
+    var Size: Size = shadcn.Size.Default
+    var Variant: Variant = shadcn.Variant.Outline
 
-fun MultiChoice.multiChoiceUpdate(t: ShadTheme) {
-    if (Items.size != TriggersCore.size || Max < 1)
-        throw System.ArgumentException("Rebuild the group when item count changes. Max must be positive.")
-    StyleNode(RootNode) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(Spacing) }
-    var focus = System.Array.FindIndex(TriggersCore) { n -> !IsNodeDisabled(n) }
-    if (
-        Selected.size > 0 &&
-            (Selected[0]).toUInt() < TriggersCore.size.toUInt() &&
-            !IsNodeDisabled(TriggersCore[Selected[0]])
-    )
-        focus = Selected[0]
-    for (i in 0 until TriggersCore.size) {
-        HostArena.SetTabIndex(TriggersCore[i], if (!RovingFocus || i == focus) 0 else -1)
-        DrawItemCore(t, i, Selected.contains(i))
-    }
-}
-
-fun MultiChoice.multiChoiceTag(): ElementTag = ElementTag.Div
-
-class CheckboxGroupState {
     private var _parent: shadcn.Checkbox? = null
     private var _boxes: Array<NodeId> = emptyArray()
     private var _checks: Array<NodeId> = emptyArray()
     private var _labels: Array<NodeId> = emptyArray()
 
-    fun CheckboxGroup.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (ParentLabel != null) {
             _parent =
                 ctx.value.MountChild(
@@ -114,17 +144,17 @@ class CheckboxGroupState {
         _boxes = Array<NodeId>(Items.size) { NodeId.None }
         _checks = Array<NodeId>(Items.size) { NodeId.None }
         _labels = Array<NodeId>(Items.size) { NodeId.None }
-        BaseCheckboxGroupCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
     }
 
-    fun CheckboxGroup.afterItem(
+    protected override fun AfterItem(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         d: ClrRef<DisposableBag>,
         index: Int,
     ) {
         if (Buttons) return
-        val row = TriggersCore[index]
+        val row = Triggers[index]
         val first = HostArena.GetTopology(row).FirstChild
         HostArena.SetText(row, null)
         _boxes[index] = CreateChild(ctx, row, PartId("box-${index}"))
@@ -135,20 +165,20 @@ class CheckboxGroupState {
             _labels[index] = ctx.value.CreateText(row, Items[index], PartId("label-${index}"))
     }
 
-    fun CheckboxGroup.update(t: ShadTheme) {
-        BaseCheckboxGroupUpdate(t)
+    protected override fun Update(theme: ShadTheme) {
+        super.Update(theme)
         if (_parent == null) return
         val options = Selectable
         val count = options.count { i -> Selected.contains(i) }
-        _parent!!.Theme = t
+        _parent!!.Theme = theme
         _parent!!.Disabled = Disabled || options.size == 0
         _parent!!.Checked = count > 0 && count == options.size
         _parent!!.Indeterminate = count > 0 && count < options.size
         _parent!!.OnParametersUpdated()
     }
 
-    fun CheckboxGroup.drawItem(t: ShadTheme, index: Int, selected: Boolean) {
-        val node = TriggersCore[index]
+    protected override fun DrawItem(t: ShadTheme, index: Int, selected: Boolean) {
+        val node = Triggers[index]
         if (!_boxes[index].IsNone) {
             checkBoxStyle(_boxes[index], node, t, selected)
             ShowNode(_checks[index], selected)
@@ -187,23 +217,49 @@ class CheckboxGroupState {
             }
     }
 
-    fun CheckboxGroup.selectable(): IntArray =
+    private fun selectable(): IntArray =
         (AllValues ?: IntArray(Items.size) { it })
             .filter { i -> i >= 0 && i < Items.size && !DisabledIndices.contains(i) }
             .distinct()
             .toIntArray()
 
-    fun CheckboxGroup.initializeDefaults() {
+    private fun initializeDefaults() {
         Vertical = true
+    }
+
+    init {
+        initializeDefaults()
     }
 }
 
-class AccordionState {
+class ToggleGroup : CheckboxGroup() {
+    private fun toggleGroupDefaults() {
+        Buttons = true
+        Vertical = false
+        Spacing = 0f
+        Variant = shadcn.Variant.Default
+    }
+
+    init {
+        toggleGroupDefaults()
+    }
+}
+
+open class Accordion : MultiChoice() {
+    var UnmountOnHide: Boolean = true
+    var ForceMount: IntArray = intArrayOf()
+    var UnmountItems: IntArray = intArrayOf()
+
     private val _panels = System.Collections.Generic.List<ConditionalSlot>()
     private val _icons = System.Collections.Generic.List<LucideIcon?>()
 
-    fun Accordion.afterItem(ctx: ClrRef<ComponentMountContext>, parent: NodeId, d: ClrRef<DisposableBag>, index: Int) {
-        val trigger = TriggersCore[index]
+    protected override fun AfterItem(
+        ctx: ClrRef<ComponentMountContext>,
+        parent: NodeId,
+        d: ClrRef<DisposableBag>,
+        index: Int,
+    ) {
+        val trigger = Triggers[index]
         if (!HasSlot("label-${index}")) {
             HostArena.SetText(trigger, null)
             val label = ctx.value.CreateText(trigger, Items[index], PartId("label-${index}"))
@@ -217,8 +273,8 @@ class AccordionState {
         _panels.Add(NewBranch(container, d))
     }
 
-    fun Accordion.drawItem(t: ShadTheme, index: Int, selected: Boolean) {
-        val node = TriggersCore[index]
+    protected override fun DrawItem(t: ShadTheme, index: Int, selected: Boolean) {
+        val node = Triggers[index]
         ApplyControlState(node, SemanticsRole.Button, Items[index], null, if (selected) "expanded" else "collapsed")
         val icon = _icons[index]
         if (icon != null) {
@@ -247,57 +303,82 @@ class AccordionState {
         ShowNode(panel.Parent, selected)
     }
 
-    fun Accordion.onUnmounting() {
+    protected override fun OnUnmounting() {
         _panels.Clear()
         _icons.Clear()
-        BaseAccordionOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun Accordion.initializeDefaults() {
+    private fun initializeDefaults() {
         Vertical = true
         Multiple = false
         RovingFocus = false
     }
-}
 
-fun Breadcrumb.breadcrumbSelect(index: Int) {
-    BaseBreadcrumbSelect(index)
-    if (index < Hrefs.size && !Hrefs[index].isNullOrEmpty()) Navigate?.invoke(Hrefs[index])
-}
-
-fun Breadcrumb.breadcrumbCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    BaseBreadcrumbCompose(ctx, root, d)
-    for (i in 0 until OptionsCore.size) {
-        if (i > 0 && !MountSlot("separator-${i}", ctx, ListNodeCore, d, OptionsCore[i])) {
-            if (Separator == null)
-                MountPartIcon(ctx, ListNodeCore, d, "separator-${i}", LucideChevronRight.Data, 14f, OptionsCore[i])
-            else ctx.value.CreateTextBefore(ListNodeCore, OptionsCore[i], Separator)
-        }
-        MountSlot("label-${i}", ctx, OptionsCore[i], d)
+    init {
+        initializeDefaults()
     }
 }
 
-fun Breadcrumb.breadcrumbUpdateChoices(t: ShadTheme) {
-    region(RootNode, t)
-    StyleNode(ListNodeCore) { s -> s.FlexRow().AlignCenter().Gap(6f) }
-    for (i in 0 until OptionsCore.size) {
-        val node = OptionsCore[i]
-        val current = SelectedIndex == i
-        if (!HasSlot("label-${i}")) HostArena.SetText(node, Items[i])
-        ApplyControlState(node, SemanticsRole.Button, Items[i])
-        StyleNode(node) { s ->
-            val link = i < Hrefs.size && Hrefs[i].length > 0
-            s.FlexRow()
-                .AlignCenter()
-                .Height(20f)
-                .FontSize(t.labelSize)
-                .Color(if (!link || current || IsNodeHovered(node)) t.Foreground else t.MutedForeground)
-            focusRing(s, t, node)
+class Trace : Accordion() {
+    private fun traceDefaults() {
+        Multiple = true
+    }
+
+    init {
+        traceDefaults()
+    }
+}
+
+class Breadcrumb : ShadChoiceGroup() {
+    var Separator: String? = null
+    var Hrefs: Array<String> = emptyArray()
+    var Navigate: System.Action1<String>? = null
+
+    protected override fun Select(index: Int) {
+        super.Select(index)
+        if (index < Hrefs.size && !Hrefs[index].isNullOrEmpty()) Navigate?.invoke(Hrefs[index])
+    }
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        for (i in 0 until Options.size) {
+            if (i > 0 && !MountSlot("separator-${i}", ctx, ListNode, d, Options[i])) {
+                if (Separator == null)
+                    MountPartIcon(ctx, ListNode, d, "separator-${i}", LucideChevronRight.Data, 14f, Options[i])
+                else ctx.value.CreateTextBefore(ListNode, Options[i], Separator)
+            }
+            MountSlot("label-${i}", ctx, Options[i], d)
+        }
+    }
+
+    protected override fun UpdateChoices(theme: ShadTheme) {
+        region(RootNode, theme)
+        StyleNode(ListNode) { s -> s.FlexRow().AlignCenter().Gap(6f) }
+        for (i in 0 until Options.size) {
+            val node = Options[i]
+            val current = SelectedIndex == i
+            if (!HasSlot("label-${i}")) HostArena.SetText(node, Items[i])
+            ApplyControlState(node, SemanticsRole.Button, Items[i])
+            StyleNode(node) { s ->
+                val link = i < Hrefs.size && Hrefs[i].length > 0
+                s.FlexRow()
+                    .AlignCenter()
+                    .Height(20f)
+                    .FontSize(theme.labelSize)
+                    .Color(if (!link || current || IsNodeHovered(node)) theme.Foreground else theme.MutedForeground)
+                focusRing(s, theme, node)
+            }
         }
     }
 }
 
-class StepperState {
+class Stepper : ShadChoiceGroup() {
+    var Linear: Boolean = false
+    var Announce: Boolean = true
+    var Completed: IntArray = intArrayOf()
+    var Descriptions: Array<String> = emptyArray()
+
     private var _marks: Array<NodeId> = emptyArray()
     private var _titles: Array<NodeId> = emptyArray()
     private var _hints: Array<NodeId> = emptyArray()
@@ -305,11 +386,11 @@ class StepperState {
     private var _numbers: Array<NodeId> = emptyArray()
     private var _checks: Array<NodeId> = emptyArray()
 
-    fun Stepper.isDisabled(node: NodeId): Boolean =
-        BaseStepperIsDisabled(node) || (Linear && OptionsCore.indexOf(node) > SelectedIndex + 1)
+    protected override fun IsDisabled(node: NodeId): Boolean =
+        super.IsDisabled(node) || (Linear && Options.indexOf(node) > SelectedIndex + 1)
 
-    fun Stepper.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-        BaseStepperCompose(ctx, root, d)
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
         _marks = Array<NodeId>(Items.size) { NodeId.None }
         _titles = Array<NodeId>(Items.size) { NodeId.None }
         _numbers = Array<NodeId>(Items.size) { NodeId.None }
@@ -317,7 +398,7 @@ class StepperState {
         _hints = Array<NodeId>(Items.size) { NodeId.None }
         _lines = Array<NodeId>(Items.size) { NodeId.None }
         for (i in 0 until Items.size) {
-            val item = OptionsCore[i]
+            val item = Options[i]
             if (!MountSlot("step-${i}", ctx, item, d)) {
                 _marks[i] = CreateChild(ctx, item, PartId("indicator-${i}"))
                 if (!MountSlot("icon-${i}", ctx, _marks[i], d)) {
@@ -337,33 +418,33 @@ class StepperState {
                     MountPart(ctx, item, d, "description-${i}", Descriptions.getOrNull(i), PartId("description-${i}"))
             }
             if (i + 1 < Items.size) {
-                _lines[i] = CreateChild(ctx, ListNodeCore, PartId("line-${i}"))
-                HostArena.MoveBefore(ListNodeCore, _lines[i], OptionsCore[i + 1])
+                _lines[i] = CreateChild(ctx, ListNode, PartId("line-${i}"))
+                HostArena.MoveBefore(ListNode, _lines[i], Options[i + 1])
             }
         }
     }
 
-    fun Stepper.updateChoices(t: ShadTheme) {
-        region(RootNode, t)
+    protected override fun UpdateChoices(theme: ShadTheme) {
+        region(RootNode, theme)
         if (Announce)
             Interop.Semantics(
                 HostArena,
                 RootNode,
                 SemanticsOverride(SemanticsRole.Group, AriaLabel, "${SelectedIndex + 1} / ${Items.size}"),
             )
-        StyleNode(ListNodeCore) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(8f) }
-        for (i in 0 until OptionsCore.size) {
+        StyleNode(ListNode) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(8f) }
+        for (i in 0 until Options.size) {
             val selected = i == SelectedIndex
             val done = Completed.contains(i) || i < SelectedIndex
-            val node = OptionsCore[i]
+            val node = Options[i]
             ApplyControlState(node, SemanticsRole.Button, Items[i], selected)
             StyleNode(node) { s ->
                 (if (Vertical) s.FlexRow() else s.FlexColumn())
                     .AlignCenter()
                     .Padding(4f)
                     .Gap(4f)
-                    .BorderRadius(t.controlRadius)
-                focusRing(s, t, node)
+                    .BorderRadius(theme.controlRadius)
+                focusRing(s, theme, node)
             }
             if (!_checks[i].IsNone) {
                 ShowNode(_numbers[i], !done)
@@ -378,23 +459,43 @@ class StepperState {
                         .JustifyCenter()
                         .BorderRadius(16f)
                         .FontSize(14f)
-                        .Background(if (selected || done) t.Primary else t.Muted)
-                        .Color(if (selected || done) t.PrimaryForeground else t.MutedForeground)
+                        .Background(if (selected || done) theme.Primary else theme.Muted)
+                        .Color(if (selected || done) theme.PrimaryForeground else theme.MutedForeground)
                 }
             SetPartText(_titles[i], Items[i])
-            textStyle(_titles[i], if (selected) t.Foreground else t.MutedForeground, t.labelSize, 500)
-            textStyle(_hints[i], t.MutedForeground, 12f)
+            textStyle(_titles[i], if (selected) theme.Foreground else theme.MutedForeground, theme.labelSize, 500)
+            textStyle(_hints[i], theme.MutedForeground, 12f)
             if (!_lines[i].IsNone)
                 StyleNode(_lines[i]) { s ->
                     (if (Vertical) s.Width(1f).Height(18f) else s.Width(24f).Height(1f)).Background(
-                        if (done) t.Primary else t.Border
+                        if (done) theme.Primary else theme.Border
                     )
                 }
         }
     }
 }
 
-class PaginationState {
+class Pagination : ShadControl() {
+    var Total: Int = 0
+    var ItemsPerPage: Int = 10
+    var Page: Int = 1
+    var SiblingCount: Int = 2
+    var ShowFirstLast: Boolean = false
+    var ShowEdges: Boolean = false
+    var ShowTotal: Boolean = false
+    var ClampPage: Boolean = true
+    var PageSizes: IntArray = intArrayOf()
+    var PageSizeLabel: String? = null
+    var ItemsPerPageChanged: System.Action1<Int>? = null
+    var PageChanged: System.Action1<Int>? = null
+    val PageCount: Int
+        get() = Math.Max(1, (Math.Ceiling(Total / ItemsPerPage.toDouble())).toInt())
+
+    var RenderPage: System.Func3<Int, Boolean, WowComponent>? = null
+    var RenderEllipsis: System.Func2<Int, WowComponent>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
     private data class PageButton(val node: NodeId, val slot: String, val page: Int)
 
     private data class PageLayout(
@@ -413,14 +514,14 @@ class PaginationState {
     private var _layout = PageLayout(0, 0, 0, false, false)
     private var _revision = 0
 
-    fun Pagination.go(page: Int) {
+    fun Go(page: Int) {
         if (Disabled || page < 1 || page > PageCount || Page == page) return
         Page = page
         OnParametersUpdated()
         PageChanged?.invoke(page)
     }
 
-    fun Pagination.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _layout = PageLayout(0, 0, 0, false, false)
         _total = MountPart(ctx, root, d, "total", if (ShowTotal) "" else null, PartId("total"))
         _pages = NewBranch(CreateChild(ctx, root, PartId("list")), d)
@@ -445,7 +546,7 @@ class PaginationState {
         }
     }
 
-    private fun Pagination.add(
+    private fun add(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         d: ClrRef<DisposableBag>,
@@ -467,7 +568,7 @@ class PaginationState {
         _buttons.add(PageButton(node, slot, target))
     }
 
-    private fun Pagination.buildPages(
+    private fun buildPages(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -493,13 +594,13 @@ class PaginationState {
         if (ShowFirstLast) add(ctx, parent, d, "last", PageCount, "page-6", LucideChevronsRight.Data)
     }
 
-    fun Pagination.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (ItemsPerPage <= 0 || Total < 0 || (SiblingCount < 0 || SiblingCount > 100))
             throw System.ArgumentOutOfRangeException("ItemsPerPage")
         if (ClampPage) Page = Math.Clamp(Page, 1, PageCount)
         StyleNode(RootNode) { s -> s.FlexRow().AlignCenter().JustifyCenter().Gap(8f) }
         SetPartText(_total, local("共 ${Total} 条", "${Total} items", "total").replace("{count}", Total.toString()))
-        textStyle(_total, t.MutedForeground, 13f)
+        textStyle(_total, theme.MutedForeground, 13f)
         StyleNode(_pages.Parent) { s -> s.FlexRow().AlignCenter().Gap(2f) }
         val next = PageLayout(PageCount, Page, SiblingCount, ShowFirstLast, ShowEdges)
         if (_layout != next) {
@@ -533,34 +634,19 @@ class PaginationState {
                     .Width(36f)
                     .Height(36f)
                     .FontSize(14f)
-                    .Color(t.Foreground)
-                    .BorderRadius(t.controlRadius)
+                    .Color(theme.Foreground)
+                    .BorderRadius(theme.controlRadius)
                     .Opacity(if (blocked) 0.45f else 1f)
-                if (current) s.Border(1f, t.Border).BoxShadow(DefaultShadow)
-                if (IsNodeHovered(node) && !blocked) s.Background(t.Accent)
+                if (current) s.Border(1f, theme.Border).BoxShadow(DefaultShadow)
+                if (IsNodeHovered(node) && !blocked) s.Background(theme.Accent)
             }
         }
         if (_sizes != null) {
             _sizes!!.SelectedIndex = PageSizes.indexOf(ItemsPerPage)
             _sizes!!.AriaLabel = PageSizeLabel ?: local("每页条数", "Page size")
-            _sizes!!.Theme = t
+            _sizes!!.Theme = theme
             _sizes!!.Disabled = Disabled
             _sizes!!.OnParametersUpdated()
         }
     }
-
-    fun Pagination.pageCount(): Int = Math.Max(1, (Math.Ceiling(Total / ItemsPerPage.toDouble())).toInt())
-
-    fun Pagination.tag(): ElementTag = ElementTag.Div
-}
-
-fun ToggleGroup.toggleGroupDefaults() {
-    Buttons = true
-    Vertical = false
-    Spacing = 0f
-    Variant = shadcn.Variant.Default
-}
-
-fun Trace.traceDefaults() {
-    Multiple = true
 }

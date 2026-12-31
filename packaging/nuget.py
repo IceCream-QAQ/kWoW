@@ -87,9 +87,6 @@ def expected_dependencies(package, dotkt, version):
     require(xml.findtext(".//PackageId") == package, f"PackageId mismatch in {project.name}")
     deps = {}
     for ref in xml.findall(".//PackageReference"):
-        if package == "WowUI.Shadcn" and ref.get("Include") == "DotKt.Stdlib":
-            require(ref.get("Version") == dotkt, "The shadcn runtime must match global.json's DotKt SDK")
-            continue
         require(ref.get("Version") == "$(WowUIVersion)", f"Unexpected reference in {project.name}")
         deps[ref.get("Include")] = PROPS.findtext(".//WowUIVersion")
     deps["DotKt.Stdlib"] = dotkt
@@ -116,7 +113,7 @@ def check_archive(path, package, version, commit, dotkt):
         files[target] = project / target
     if package == "WowUI.Shadcn":
         files["SHADCN-LICENSE.txt"] = project / "SHADCN-LICENSE.txt"
-        assemblies.append("shadcn.impl.dll")
+        assemblies.append("shadcn.interop.dll")
     if package == "WowUI.Kotlin.AntDesign":
         assemblies.append("WowUI.Kotlin.AntDesign.Interop.dll")
 

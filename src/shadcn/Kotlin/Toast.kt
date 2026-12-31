@@ -1,13 +1,55 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Controls.InlineStyleBuilder
 import WowUI.Controls.OverlayKind
 import WowUI.Core.*
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class ToastState {
+open class Toast : Popover() {
+    var PlacementOverride: ToastPlacement? = null
+    var Priority: ToastPriority = shadcn.ToastPriority.Foreground
+    var CloseOnLeft: Boolean = false
+    var SwipeDirections: Array<Side> = arrayOf(shadcn.Side.Left, shadcn.Side.Right)
+    var ContainerAriaLabel: String? = null
+    var Loading: Boolean = false
+    var Duration: Double = 3500.0
+    var Variant: Variant = shadcn.Variant.Default
+    var PauseOnHover: Boolean = true
+    var Swipe: Boolean = true
+    var SwipeThreshold: Float = 48f
+    var Margin: Float = 16f
+    internal var StackOffset: Float = 0f
+    var ActionLabel: String? = null
+    var OnAction: System.Action? = null
+    var OnPause: System.Action? = null
+    var OnResume: System.Action? = null
+    var SwipeStart: System.Action? = null
+    var SwipeMove: System.Action1<Float>? = null
+    var SwipeCancel: System.Action? = null
+    var SwipeEnd: System.Action? = null
+    var Message: ToastMessage? = null
+    var CancelLabel: String? = null
+    var OnCancel: System.Action? = null
+    var TitleStyle: System.Action1<InlineStyleBuilder>? = null
+    var DescriptionStyle: System.Action1<InlineStyleBuilder>? = null
+    var ActionStyleOverride: System.Action1<InlineStyleBuilder>? = null
+    var CancelStyle: System.Action1<InlineStyleBuilder>? = null
+
+    internal var StackChanged: System.Action? = null
+
+    internal val Extent: Float
+        get() = PopupHeight
+
+    protected override val PopupHeight: Float
+        get() = popupHeight()
+
+    protected override val PopupWidth: Float
+        get() = Math.Min(Width, Viewport.Width - 32f)
+
+    protected override val Kind: OverlayKind
+        get() = OverlayKind.Toast
+
     private var _paused = false
     private var _action = NodeId.None
     private var _cancel = NodeId.None
@@ -17,9 +59,9 @@ class ToastState {
     private var _detach: System.Action? = null
     private var _restore: System.Action? = null
 
-    fun Toast.customizePart(node: NodeId, style: InlineStyleBuilder) {
-        BaseToastCustomizePart(node, style)
-        if (node == PanelCore) Message?.Style?.invoke(style)
+    protected override fun CustomizePart(node: NodeId, style: InlineStyleBuilder) {
+        super.CustomizePart(node, style)
+        if (node == Panel) Message?.Style?.invoke(style)
         if (node == _action) {
             ActionStyleOverride?.invoke(style)
             Message?.ActionStyle?.invoke(style)
@@ -30,7 +72,7 @@ class ToastState {
         }
     }
 
-    fun Toast.attachMessage(item: shadcn.ToastMessage, rich: Boolean) {
+    internal fun AttachMessage(item: ToastMessage, rich: Boolean = true) {
         _detach?.invoke()
         Message = item
         val duration = Duration
@@ -78,11 +120,11 @@ class ToastState {
             StackChanged?.invoke()
         }
         apply()
-        val listener = item.Changed.subscribe { updateNotification() }
-        _detach = { listener.close() }
+        val listener = item.listen { updateNotification() }
+        _detach = { listener() }
     }
 
-    fun Toast.finish() {
+    internal fun Finish() {
         val item = Message
         if (item == null) return
         _detach?.invoke()
@@ -94,17 +136,16 @@ class ToastState {
         StackChanged?.invoke()
     }
 
-    fun Toast.reposition() {
-        if (Entry != null)
-            Window?.Overlays?.SetOverlayRect(Entry!!, ToastBoundsCore(ViewportCore, PopupWidthCore, PopupHeightCore))
+    internal fun Reposition() {
+        if (Entry != null) Window?.Overlays?.SetOverlayRect(Entry!!, ToastBounds(Viewport, PopupWidth, PopupHeight))
     }
 
-    fun Toast.restartTimer() {
+    internal fun RestartTimer() {
         _paused = Message?.Paused == true
         _remaining = Duration
     }
 
-    fun Toast.toastBounds(view: LayoutRect, width: Float, height: Float): LayoutRect {
+    protected override fun ToastBounds(view: LayoutRect, width: Float, height: Float): LayoutRect {
         val corner =
             PlacementOverride
                 ?: (if (Side == shadcn.Side.Top) shadcn.ToastPlacement.TopRight
@@ -132,8 +173,8 @@ class ToastState {
         )
     }
 
-    fun Toast.drawPanel(t: ShadTheme) {
-        BaseToastDrawPanel(t)
+    protected override fun DrawPanel(t: ShadTheme) {
+        super.DrawPanel(t)
         _icon?.Update(
             if (Loading) -10 else Interop.Ordinal(Variant),
             GetSlot(
@@ -159,7 +200,7 @@ class ToastState {
         }
         Interop.Semantics(
             HostArena,
-            PanelCore,
+            Panel,
             SemanticsOverride(
                 SemanticsRole.Group,
                 ContainerAriaLabel ?: Title,
@@ -169,7 +210,7 @@ class ToastState {
             ),
         )
         if (Variant != shadcn.Variant.Default) {
-            StyleNode(PanelCore) { s ->
+            StyleNode(Panel) { s ->
                 s.FlexColumn()
                     .Gap(8f)
                     .FlexGrow(1f)
@@ -183,11 +224,11 @@ class ToastState {
         }
     }
 
-    fun Toast.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         _remaining = Duration
         _paused = false
         _action = NodeId.None
-        BaseToastBuildPanel(ctx, panel, d)
+        super.BuildPanel(ctx, panel, d)
         _icon = NewBranch(panel, d)
         _cancel = NodeId.None
         if (!MountSlot("action", ctx, panel, d) && (ActionLabel != null || Message != null))
@@ -292,12 +333,12 @@ class ToastState {
         )
     }
 
-    fun Toast.onMounted() {
+    protected override fun OnMounted() {
         if (Message != null && _detach == null) {
             AttachMessage(Message!!)
             Open = Message!!.Open
         }
-        BaseToastOnMounted()
+        super.OnMounted()
         WatchAnimationFrames({ ms ->
             _remaining = Math.Max(0.0, _remaining - ms)
             if (Message != null) Message!!.Remaining = _remaining
@@ -307,34 +348,46 @@ class ToastState {
         }
     }
 
-    fun Toast.onUnmounting() {
+    protected override fun OnUnmounting() {
         Finish()
-        BaseToastOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun Toast.extent(): Float = PopupHeightCore
-
-    fun Toast.initializeDefaults() {
+    private fun initializeDefaults() {
         Width = 448f
         Height = 76f
         Side = shadcn.Side.Top
     }
 
-    fun Toast.popupHeight(): Float =
+    private fun popupHeight(): Float =
         Height + (if (ActionLabel != null || HasSlot("action")) 40f else 0f) + (if (CancelLabel != null) 40f else 0f)
 
-    fun Toast.popupWidth(): Float = Math.Min(Width, ViewportCore.Width - 32f)
-
-    fun Toast.kind(): OverlayKind = OverlayKind.Toast
+    init {
+        initializeDefaults()
+    }
 }
 
-class ToasterState {
+class Toaster : Toast() {
+    var RichColors: Boolean = true
+    var Manager: ToastManager? = null
+    var Invert: Boolean = false
+    var Expand: Boolean = false
+    var VisibleToasts: Int = 1
+    var Gap: Int = 8
+    var Hotkey: VirtualKey = VirtualKey.None
+    var HotkeyModifiers: KeyModifiers = KeyModifiers.None
+    var ToastOptions: System.Action1<Toast>? = null
+
+    fun Notify(title: String, description: String? = null) = notify(title, description)
+
+    fun Notify(title: String, description: String?, variant: Variant) = notify(title, description, variant)
+
     private data class Defaults(val duration: Double, val closeButton: Boolean, val swipe: Boolean)
 
     private val _siblings = System.Collections.Generic.List<Toast>()
     private val _queue = System.Collections.Generic.Queue<ToastMessage>()
 
-    private fun Toaster.messages(): List<ToastMessage> {
+    private fun messages(): List<ToastMessage> {
         val active = mutableListOf<ToastMessage>()
         for (message in _queue) active.add(message)
         Message?.let { active.add(it) }
@@ -346,15 +399,15 @@ class ToasterState {
     private var _restack = false
     private var _defaults = Defaults(0.0, false, false)
 
-    private fun Toaster.queueRestack() {
+    private fun queueRestack() {
         _restack = true
     }
 
-    fun Toaster.notify(title: String, description: String?) {
+    private fun notify(title: String, description: String?) {
         Notify(title, description, shadcn.Variant.Default)
     }
 
-    fun Toaster.notify(title: String, description: String?, variant: shadcn.Variant) {
+    private fun notify(title: String, description: String?, variant: shadcn.Variant) {
         Add(
             shadcn.ToastMessage(title).also {
                 it.Description = description
@@ -363,7 +416,7 @@ class ToasterState {
         )
     }
 
-    fun Toaster.add(item: shadcn.ToastMessage): shadcn.ToastMessage {
+    fun Add(item: ToastMessage): ToastMessage {
         val found = messages().firstOrNull { m -> m.Id == item.Id && m.Open }
         if (found != null) {
             found.Merge(item)
@@ -374,13 +427,13 @@ class ToasterState {
         return item
     }
 
-    fun Toaster.dismiss(id: String?) {
+    fun Dismiss(id: String? = null) {
         for (item in messages().filter { m -> id == null || m.Id == id }.toTypedArray()) {
             if (_queue.Contains(item)) item.Remove() else item.Dismiss()
         }
     }
 
-    private fun Toaster.next() {
+    private fun next() {
         if (RootNode.IsNone) return
         while (_queue.Count > 0 && !_queue.Peek().Open) {
             _queue.Dequeue().Remove()
@@ -433,7 +486,7 @@ class ToasterState {
         restack()
     }
 
-    private fun Toaster.restack() {
+    private fun restack() {
         _restack = false
         var offset = if (Open) if (Expand) Extent + Gap else 14f else 0f
         for (child in _siblings.asItems().filter { t -> t.Open }) {
@@ -443,12 +496,12 @@ class ToasterState {
         }
     }
 
-    fun Toaster.onMounted() {
+    protected override fun OnMounted() {
         if (Invert) Theme = if (CurrentTheme.IsDark) ShadTheme.Light else ShadTheme.Dark
         StackChanged = { queueRestack() }
         _defaults = Defaults(Duration, ShowCloseButton, Swipe)
         ToastOptions?.invoke(this)
-        BaseToasterOnMounted()
+        super.OnMounted()
         Manager?.Attach(this)
         val window = Window
         if (window != null) {
@@ -461,7 +514,7 @@ class ToasterState {
                         e.Modifiers != HotkeyModifiers
                 )
                     return
-                val order = window.Focus.GetTabOrder(PanelCore)
+                val order = window.Focus.GetTabOrder(Panel)
                 if (order.size > 0) {
                     ConsumeEvent(e)
                     window.Focus.Focus(order[0], FocusOrigin.Keyboard)
@@ -487,16 +540,20 @@ class ToasterState {
         }
     }
 
-    fun Toaster.onUnmounting() {
+    protected override fun OnUnmounting() {
         Manager?.Detach(this)
         _siblings.Clear()
         while (_queue.Count > 0) {
             _queue.Dequeue().Remove()
         }
-        BaseToasterOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun Toaster.initializeDefaults() {
+    private fun initializeDefaults() {
         Side = shadcn.Side.Bottom
+    }
+
+    init {
+        initializeDefaults()
     }
 }

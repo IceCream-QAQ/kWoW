@@ -81,15 +81,15 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksums"):
             self.check()
 
-    def test_missing_shadcn_implementation(self):
+    def test_missing_shadcn_interop(self):
         package = self.batch / f"WowUI.Shadcn.{self.version}.nupkg"
         with zipfile.ZipFile(package) as archive:
             files = [(name, archive.read(name)) for name in archive.namelist()
-                     if not name.endswith("/shadcn.impl.dll")]
+                     if not name.endswith("/shadcn.interop.dll")]
         with zipfile.ZipFile(package, "w") as archive:
             for name, content in files:
                 archive.writestr(name, content)
-        with self.assertRaisesRegex(ValueError, r"Missing assembly in WowUI\.Shadcn: .*/shadcn\.impl\.dll"):
+        with self.assertRaisesRegex(ValueError, r"Missing assembly in WowUI\.Shadcn: .*/shadcn\.interop\.dll"):
             self.check()
 
     def test_unexpected_payload(self):

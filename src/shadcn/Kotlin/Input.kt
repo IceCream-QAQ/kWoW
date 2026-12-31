@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Globalization.CultureInfo
 import System.Globalization.ISOWeek
@@ -19,14 +19,136 @@ import WowUI.Style.CssWhiteSpace
 import WowUI.Style.CssWordBreak
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-fun Input.inputSubmit() {
-    OnSubmit?.invoke()
+internal fun inputHints(
+    type: InputType,
+    masked: Boolean,
+    multiline: Boolean,
+    readOnly: Boolean,
+    otp: Boolean = false,
+): TextInputOptions {
+    val keyboard =
+        when {
+            masked -> TextInputKeyboardType.Password
+            multiline -> TextInputKeyboardType.Multiline
+            else ->
+                when (type) {
+                    InputType.Email -> TextInputKeyboardType.Email
+                    InputType.Tel -> TextInputKeyboardType.Phone
+                    InputType.Url -> TextInputKeyboardType.Url
+                    InputType.Search -> TextInputKeyboardType.Search
+                    InputType.Number -> if (otp) TextInputKeyboardType.Number else TextInputKeyboardType.Decimal
+                    InputType.Time,
+                    InputType.Date,
+                    InputType.DateTimeLocal,
+                    InputType.Month,
+                    InputType.Week -> TextInputKeyboardType.Number
+                    else -> TextInputKeyboardType.Text
+                }
+        }
+    val action =
+        when (keyboard) {
+            TextInputKeyboardType.Search -> TextInputActionKind.Search
+            TextInputKeyboardType.Url -> TextInputActionKind.Go
+            TextInputKeyboardType.Multiline -> TextInputActionKind.NewLine
+            else -> TextInputActionKind.Done
+        }
+    val natural = !otp && (keyboard == TextInputKeyboardType.Text || keyboard == TextInputKeyboardType.Multiline)
+    return TextInputOptions(keyboard, action, natural, natural, readOnly)
 }
 
-class ShadTextFieldState {
-    private fun ShadTextField.validType(): Boolean {
+@kotlin.clr.ClrEnum
+enum class InputType(value: Int) {
+    Text(0),
+    Password(1),
+    Search(2),
+    Email(3),
+    Url(4),
+    Tel(5),
+    Number(6),
+    Date(7),
+    DateTimeLocal(8),
+    Month(9),
+    Week(10),
+    Time(11),
+    Color(12),
+}
+
+class Input : ShadTextField() {
+    var OnSubmit: System.Action? = null
+
+    protected override fun Submit() {
+        OnSubmit?.invoke()
+    }
+}
+
+class Textarea : ShadTextField() {
+    protected override val Multiline: Boolean
+        get() = true
+}
+
+abstract class ShadTextField : ShadControl() {
+    var Value: String = ""
+    var Placeholder: String = ""
+    var ReadOnly: Boolean = false
+    var Invalid: Boolean = false
+    var ValueChanged: System.Action1<String>? = null
+    var Prefix: String? = null
+    var Suffix: String? = null
+    var Top: String? = null
+    var Bottom: String? = null
+    var ShowCount: Boolean = false
+    var Clearable: Boolean = false
+    var OnClear: System.Action? = null
+    var BeforeClear: System.Func1<Boolean>? = null
+    var BeforeInput: System.Func2<String, Boolean>? = null
+    var ClearLabel: String? = null
+    var MaxLength: Int? = null
+    var MinLength: Int = 0
+    var Rows: Int = 3
+    var Autosize: Boolean = false
+    var MaxRows: Int = 10
+    var Wrap: Boolean = true
+    var Password: Boolean = false
+    var Borderless: Boolean = false
+    var Pattern: String? = null
+    var Columns: Int = 0
+    var Width: Float = 0f
+    var Height: Float = 0f
+    var Type: InputType = shadcn.InputType.Text
+    val Masked: Boolean
+        get() = Password || Type == shadcn.InputType.Password
+
+    val Valid: Boolean
+        get() = valid()
+
+    var InputChanged: System.Action1<String>? = null
+    var Committed: System.Action1<String>? = null
+    var Cancelled: System.Action? = null
+    var InvalidInput: System.Action? = null
+    var Copied: System.Action? = null
+    var Cut: System.Action? = null
+    var Pasted: System.Action? = null
+    var SelectionChanged: System.Action? = null
+    var InputNode: NodeId = NodeId.None
+        internal set
+
+    protected override val EventTarget: NodeId
+        get() = InputNode
+
+    internal val HasPicker: Boolean
+        get() = hasPicker()
+
+    val KeyboardOptions: TextInputOptions
+        get() = keyboardOptions()
+
+    protected override val Tag: ElementTag
+        get() = tag()
+
+    protected open val Multiline: Boolean
+        get() = false
+
+    private fun validType(): Boolean {
         val text = Value
         if (text.isEmpty()) return true
         return when (Type) {
@@ -62,20 +184,20 @@ class ShadTextFieldState {
     private var _picker: shadcn.InputPicker? = null
     private var _measuredWidth = 0f
 
-    fun ShadTextField.setControlValue(value: String) {
+    fun SetControlValue(value: String) {
         if (Disabled || ReadOnly || RootNode.IsNone) return
         _edit.SetText(value, true)
     }
 
-    fun ShadTextField.submit() {}
+    protected open fun Submit() {}
 
-    fun ShadTextField.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, disposables: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         InputNode = root
         if (HostArena.GetTag(root) == ElementTag.Div) {
-            _top = MountPart(ctx, root, disposables, "top", Top, "shad-input-top")
+            _top = MountPart(ctx, root, d, "top", Top, "shad-input-top")
             _row = CreateChild(ctx, root, "shad-input-row")
-            _bottom = MountPart(ctx, root, disposables, "bottom", Bottom, "shad-input-bottom")
-            _prefix = MountPart(ctx, _row, disposables, "prefix", Prefix, "shad-input-prefix")
+            _bottom = MountPart(ctx, root, d, "bottom", Bottom, "shad-input-bottom")
+            _prefix = MountPart(ctx, _row, d, "prefix", Prefix, "shad-input-prefix")
             InputNode =
                 CreateChild(
                     ctx,
@@ -83,18 +205,17 @@ class ShadTextFieldState {
                     "${Id ?: GetDebugTypeName()}-control",
                     if (HasSlot("control")) ElementTag.Div else ElementTag.Input,
                 )
-            MountSlot("control", ctx, InputNode, disposables)
-            _suffix = MountPart(ctx, _row, disposables, "suffix", Suffix, "shad-input-suffix")
-            _count = MountPart(ctx, _row, disposables, "count", if (ShowCount) "" else null, "shad-input-count")
+            MountSlot("control", ctx, InputNode, d)
+            _suffix = MountPart(ctx, _row, d, "suffix", Suffix, "shad-input-suffix")
+            _count = MountPart(ctx, _row, d, "count", if (ShowCount) "" else null, "shad-input-count")
             if (HasPicker)
-                _picker =
-                    ctx.value.MountChild(shadcn.InputPicker(this).also { it.Id = PartId("picker") }, _row, disposables)
+                _picker = ctx.value.MountChild(shadcn.InputPicker(this).also { it.Id = PartId("picker") }, _row, d)
             if (Clearable) {
                 _clear = ConditionalSlot(HostArena, _row)
-                Interop.Own(disposables, _clear!!)
+                Interop.Own(d, _clear!!)
             }
         }
-        _edit = TextEditModel(Value, MultilineCore).also { it.MaxLength = MaxLength }
+        _edit = TextEditModel(Value, Multiline).also { it.MaxLength = MaxLength }
         HostArena.AddEventListener(InputNode, EventKind.Focus, { e -> _focusedValue = Value })
         HostArena.AddEventListener(
             InputNode,
@@ -120,7 +241,7 @@ class ShadTextFieldState {
         _edit.CompositionChanged.subscribe { OnParametersUpdated() }
         if (HasSlot("control")) return
         val ime = InputServicesAmbient.TryGetImeBridge(HostArena)
-        if (ime != null) Interop.Own(disposables, _edit.AttachImeBridge(ime, { CaretRect() }) { _editing })
+        if (ime != null) Interop.Own(d, _edit.AttachImeBridge(ime, { CaretRect() }) { _editing })
         HostArena.AddEventListener(
             InputNode,
             EventKind.TextInput,
@@ -160,10 +281,10 @@ class ShadTextFieldState {
                     ConsumeEvent(e)
                     return@handler
                 }
-                if (!MultilineCore && key == VirtualKey.Enter) {
+                if (!Multiline && key == VirtualKey.Enter) {
                     if ((this is shadcn.Input && this.OnSubmit == null)) return@handler
                     ConsumeEvent(e)
-                    SubmitCore()
+                    Submit()
                     return@handler
                 }
                 val shortcut = (e.Modifiers and (KeyModifiers.Control or KeyModifiers.Meta)) != KeyModifiers.None
@@ -191,7 +312,7 @@ class ShadTextFieldState {
                 val y = e.PointerY - rect.Y - box.Border.Top - box.Padding.Top
                 val size = HostArena.GetVisualStyle(InputNode).FontSize
                 val extend = (e.Modifiers and KeyModifiers.Shift) != KeyModifiers.None
-                if (MultilineCore && _edit.Text.contains('\n')) {
+                if (Multiline && _edit.Text.contains('\n')) {
                     val lines = _edit.Text.split('\n')
                     val line = Math.Clamp(((y / (size * 1.4f))).toInt(), 0, lines.size - 1)
                     var index = TextEditModel(lines[line]).HitTestCaretIndex(measurer, x, size)
@@ -204,7 +325,7 @@ class ShadTextFieldState {
         )
     }
 
-    fun ShadTextField.step(delta: Int): Boolean {
+    fun Step(delta: Int): Boolean {
         if (ReadOnly || Disabled || RootNode.IsNone || Masked || delta == 0) return false
         val caret = _edit.CaretIndex
         val culture = CultureInfo.InvariantCulture
@@ -280,7 +401,7 @@ class ShadTextFieldState {
         return true
     }
 
-    private fun ShadTextField.clearButton(
+    private fun clearButton(
         ctx: ClrRef<ComponentMountContext>,
         parent: NodeId,
         before: NodeId,
@@ -302,7 +423,7 @@ class ShadTextFieldState {
         )
     }
 
-    private fun ShadTextField.syncCaret() {
+    private fun syncCaret() {
         val caret = _edit.DisplayCaretIndex
         TextInputStateTable.For(HostArena)
             .UpdateCaretAndSelection(
@@ -316,26 +437,26 @@ class ShadTextFieldState {
             )
     }
 
-    fun ShadTextField.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         _edit.IsReadOnly = ReadOnly || Disabled
         _edit.MaxLength = MaxLength
         Interop.Options(HostArena, InputNode, KeyboardOptions)
         if (_picker != null) {
             _picker!!.Disabled = Disabled || ReadOnly
-            _picker!!.Theme = t
+            _picker!!.Theme = theme
             _picker!!.OnParametersUpdated()
         }
         var columnWidth =
             if (Columns > 0)
                 InputServicesAmbient.TryGetTextMeasurer(HostArena)?.let {
-                    Interop.Measure(it, TextMeasureRequest("0", t.metrics.text)).Width
+                    Interop.Measure(it, TextMeasureRequest("0", theme.metrics.text)).Width
                 } ?: 0f
             else 0f
-        if (columnWidth <= 0f) columnWidth = t.metrics.text * 0.56f
+        if (columnWidth <= 0f) columnWidth = theme.metrics.text * 0.56f
         var lineCount = Math.Max(1, Rows)
-        if (MultilineCore && Autosize) {
+        if (Multiline && Autosize) {
             val width = if (Width > 0f) Width else HostArena.GetBoxModel(RootNode).BorderBox.Width
-            var available = Math.Max(1f, width - 2f * (t.metrics.padding.normal + 1f))
+            var available = Math.Max(1f, width - 2f * (theme.metrics.padding.normal + 1f))
             if (width <= 0f && Columns > 0) available = Columns * columnWidth
             val measure = InputServicesAmbient.TryGetTextMeasurer(HostArena)
             var lines = 0
@@ -343,7 +464,7 @@ class ShadTextFieldState {
                 val request =
                     TextMeasureRequest(
                         line,
-                        t.metrics.text,
+                        theme.metrics.text,
                         available,
                         400,
                         1.4f,
@@ -359,7 +480,7 @@ class ShadTextFieldState {
             }
             lineCount = Math.Clamp(lines, lineCount, Math.Max(lineCount, MaxRows))
         }
-        val textHeight = Math.Max(32f, System.MathF.Ceiling(lineCount * t.metrics.text * 1.4f) + 5f)
+        val textHeight = Math.Max(32f, System.MathF.Ceiling(lineCount * theme.metrics.text * 1.4f) + 5f)
         val editing = !_edit.IsReadOnly && IsNodeFocused(InputNode)
         val ime = InputServicesAmbient.TryGetImeBridge(HostArena)
         if (_editing != editing && (ime != null)) {
@@ -403,68 +524,70 @@ class ShadTextFieldState {
                 s.FlexRow()
                     .AlignCenter()
                     .Gap(8f)
-                    .Height(if (MultilineCore) textHeight else t.metrics.heights.normal - 2f)
+                    .Height(if (Multiline) textHeight else theme.metrics.heights.normal - 2f)
             }
             StyleNode(InputNode) { s ->
                 s.Width(0f)
                     .FlexGrow(1f)
-                    .Height(if (MultilineCore) textHeight else t.metrics.heights.normal - 2f)
-                    .FontSize(t.metrics.text)
+                    .Height(if (Multiline) textHeight else theme.metrics.heights.normal - 2f)
+                    .FontSize(theme.metrics.text)
                     .LineHeight(1.4f)
-                    .Color(if (empty) t.MutedForeground else t.Foreground)
-                if (!MultilineCore) s.FlexRow().AlignCenter()
+                    .Color(if (empty) theme.MutedForeground else theme.Foreground)
+                if (!Multiline) s.FlexRow().AlignCenter()
             }
         }
         StyleNode(RootNode) { s ->
             val horizontal =
-                if (t.editorial) 0f else if (t.Style == shadcn.ShadStyle.Rhea) 10f else t.metrics.padding.normal
+                if (theme.editorial) 0f
+                else if (theme.Style == shadcn.ShadStyle.Rhea) 10f else theme.metrics.padding.normal
             val radius =
-                if (MultilineCore && t.Style == shadcn.ShadStyle.Maia) t.Radius * 1.4f
-                else if (MultilineCore && t.filled) t.Radius * 1.8f else t.controlRadius
+                if (Multiline && theme.Style == shadcn.ShadStyle.Maia) theme.Radius * 1.4f
+                else if (Multiline && theme.filled) theme.Radius * 1.8f else theme.controlRadius
             val fill =
-                if (t.filled) 0.5f
-                else if (t.IsDark || t.Style == shadcn.ShadStyle.Maia) 0.3f
-                else if (t.Style == shadcn.ShadStyle.Mira) 0.2f else 0f
-            if (decorated) s.FlexColumn().Gap(6f).Color(t.MutedForeground)
+                if (theme.filled) 0.5f
+                else if (theme.IsDark || theme.Style == shadcn.ShadStyle.Maia) 0.3f
+                else if (theme.Style == shadcn.ShadStyle.Mira) 0.2f else 0f
+            if (decorated) s.FlexColumn().Gap(6f).Color(theme.MutedForeground)
             else {
-                s.Height(if (MultilineCore) textHeight else t.metrics.heights.normal)
-                    .Color(if (empty) t.MutedForeground else t.Foreground)
-                if (!MultilineCore) s.FlexRow().AlignCenter()
+                s.Height(if (Multiline) textHeight else theme.metrics.heights.normal)
+                    .Color(if (empty) theme.MutedForeground else theme.Foreground)
+                if (!Multiline) s.FlexRow().AlignCenter()
             }
             val vertical =
                 if (
-                    ((t.Style == shadcn.ShadStyle.Maia || t.Style == shadcn.ShadStyle.Luma) ||
-                        t.Style == shadcn.ShadStyle.Sera)
+                    ((theme.Style == shadcn.ShadStyle.Maia || theme.Style == shadcn.ShadStyle.Luma) ||
+                        theme.Style == shadcn.ShadStyle.Sera)
                 )
                     12
                 else 8
-            s.Padding(if (MultilineCore || !_top.IsNone || !_bottom.IsNone) vertical.toFloat() else 0f, horizontal)
-                .FontSize(t.metrics.text)
+            s.Padding(if (Multiline || !_top.IsNone || !_bottom.IsNone) vertical.toFloat() else 0f, horizontal)
+                .FontSize(theme.metrics.text)
                 .LineHeight(1.4f)
                 .BorderRadius(radius)
-                .Background(t.tintInput(fill))
+                .Background(theme.tintInput(fill))
                 .Border(
                     1f,
-                    if (Invalid) t.Destructive
-                    else if (IsNodeFocused(InputNode)) t.Ring else if (t.filled) ColorRgba(0u, 0u, 0u, 0u) else t.Input,
+                    if (Invalid) theme.Destructive
+                    else if (IsNodeFocused(InputNode)) theme.Ring
+                    else if (theme.filled) ColorRgba(0u, 0u, 0u, 0u) else theme.Input,
                 )
             if (Width > 0f) s.Width(Width) else if (Columns > 0) s.Width(Columns * columnWidth + 2f * horizontal + 2f)
             if (Height > 0f) s.Height(Height)
             if (!Wrap) s.Declaration.WhiteSpace = Optional<CssWhiteSpace>(true, CssWhiteSpace.NoWrap)
-            if (t.editorial) s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 1f, 0f))
-            if (t.Style == shadcn.ShadStyle.Vega) s.BoxShadow(DefaultShadow)
+            if (theme.editorial) s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 1f, 0f))
+            if (theme.Style == shadcn.ShadStyle.Vega) s.BoxShadow(DefaultShadow)
             if (Borderless)
                 s.Border(0f, ColorRgba(0u, 0u, 0u, 0u))
                     .Background(ColorRgba(0u, 0u, 0u, 0u))
                     .BoxShadow(Interop.NoShadow)
-            else focusRing(s, t, InputNode)
+            else focusRing(s, theme, InputNode)
         }
         if (!HasSlot("control")) syncCaret()
     }
 
-    fun ShadTextField.onMounted() {
-        BaseShadTextFieldOnMounted()
-        if (MultilineCore && Autosize && Wrap && Width <= 0f)
+    protected override fun OnMounted() {
+        super.OnMounted()
+        if (Multiline && Autosize && Wrap && Width <= 0f)
             WatchAnimationFrames({ _ ->
                 _measuredWidth = HostArena.GetBoxModel(RootNode).BorderBox.Width
                 OnParametersUpdated()
@@ -473,19 +596,17 @@ class ShadTextFieldState {
             }
     }
 
-    fun ShadTextField.onUnmounting() {
+    protected override fun OnUnmounting() {
         if (_editing) InputServicesAmbient.TryGetImeBridge(HostArena)?.EndTextInput()
         _editing = false
         TextInputStateTable.For(HostArena).Clear(HostArena, InputNode)
         InputNode = NodeId.None
         _clear = null
         _picker = null
-        BaseShadTextFieldOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun ShadTextField.masked(): Boolean = Password || Type == shadcn.InputType.Password
-
-    fun ShadTextField.valid(): Boolean =
+    private fun valid(): Boolean =
         validType() &&
             (!Required || Value.length > 0) &&
             (Value.length == 0 || Value.length >= MinLength) &&
@@ -499,20 +620,17 @@ class ShadTextFieldState {
                     System.TimeSpan.FromMilliseconds(50L),
                 ))
 
-    fun ShadTextField.eventTarget(): NodeId = InputNode
-
-    fun ShadTextField.hasPicker(): Boolean =
+    private fun hasPicker(): Boolean =
         !Masked &&
-            !MultilineCore &&
+            !Multiline &&
             !HasSlot("control") &&
             (((((Type == shadcn.InputType.Date || Type == shadcn.InputType.DateTimeLocal) ||
                 Type == shadcn.InputType.Month) || Type == shadcn.InputType.Week) || Type == shadcn.InputType.Time) ||
                 Type == shadcn.InputType.Color)
 
-    fun ShadTextField.keyboardOptions(): TextInputOptions =
-        inputHints(Type, Masked, MultilineCore, Disabled || ReadOnly)
+    private fun keyboardOptions(): TextInputOptions = inputHints(Type, Masked, Multiline, Disabled || ReadOnly)
 
-    fun ShadTextField.tag(): ElementTag =
+    private fun tag(): ElementTag =
         if (
             HasPicker ||
                 HasSlot("control") ||
@@ -531,9 +649,7 @@ class ShadTextFieldState {
             ElementTag.Div
         else ElementTag.Input
 
-    fun ShadTextField.multiline(): Boolean = false
-
-    fun ShadTextField.caretRect(): LayoutRect {
+    internal fun CaretRect(): LayoutRect {
         val rect = OverlayPositioner.ComputeNodeViewportRect(HostArena, InputNode)
         val box = HostArena.GetBoxModel(InputNode)
         val size = HostArena.GetVisualStyle(InputNode).FontSize
@@ -546,43 +662,4 @@ class ShadTextFieldState {
             size * 1.4f,
         )
     }
-}
-
-fun Textarea.textareaMultiline(): Boolean = true
-
-internal fun inputHints(
-    type: InputType,
-    masked: Boolean,
-    multiline: Boolean,
-    readOnly: Boolean,
-    otp: Boolean = false,
-): TextInputOptions {
-    val keyboard =
-        when {
-            masked -> TextInputKeyboardType.Password
-            multiline -> TextInputKeyboardType.Multiline
-            else ->
-                when (type) {
-                    InputType.Email -> TextInputKeyboardType.Email
-                    InputType.Tel -> TextInputKeyboardType.Phone
-                    InputType.Url -> TextInputKeyboardType.Url
-                    InputType.Search -> TextInputKeyboardType.Search
-                    InputType.Number -> if (otp) TextInputKeyboardType.Number else TextInputKeyboardType.Decimal
-                    InputType.Time,
-                    InputType.Date,
-                    InputType.DateTimeLocal,
-                    InputType.Month,
-                    InputType.Week -> TextInputKeyboardType.Number
-                    else -> TextInputKeyboardType.Text
-                }
-        }
-    val action =
-        when (keyboard) {
-            TextInputKeyboardType.Search -> TextInputActionKind.Search
-            TextInputKeyboardType.Url -> TextInputActionKind.Go
-            TextInputKeyboardType.Multiline -> TextInputActionKind.NewLine
-            else -> TextInputActionKind.Done
-        }
-    val natural = !otp && (keyboard == TextInputKeyboardType.Text || keyboard == TextInputKeyboardType.Multiline)
-    return TextInputOptions(keyboard, action, natural, natural, readOnly)
 }

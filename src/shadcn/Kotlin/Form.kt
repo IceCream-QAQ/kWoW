@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Globalization.CultureInfo
 import WowUI.Core.*
@@ -6,9 +6,131 @@ import WowUI.Lucide.Icons.LucideAsterisk
 import WowUI.Lucide.Icons.LucideIcon
 import WowUI.Reactive.ReactiveScheduler
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class FieldState {
+internal fun checkRule(name: String, argument: String, text: String): Boolean {
+    val value = text.trim()
+    if (name == "required") return value.isNotEmpty()
+    if (value.isEmpty()) return true
+    val length = argument.trim().toIntOrNull() ?: 0
+    return when (name) {
+        "email" -> Interop.Email(value)
+        "url" -> Interop.AbsoluteUri(value)
+        "length" -> text.length == length
+        "min" -> text.length >= length
+        "max" -> text.length <= length
+        "digits" -> value.length == length && value.all { System.Char.IsAsciiDigit(it) }
+        "numeric" -> value.all { System.Char.IsAsciiDigit(it) }
+        "integer" -> value.toLongOrNull() != null
+        "decimal",
+        "min_value",
+        "max_value" -> {
+            val number = Interop.InvariantDouble(value) ?: return false
+            if (!number.isFinite()) return false
+            if (name == "decimal") return true
+            val bound = Interop.InvariantDouble(argument) ?: return false
+            if (name == "min_value") number >= bound else number <= bound
+        }
+        "alpha" -> value.all { System.Char.IsLetter(it) }
+        "alpha_num" -> value.all { System.Char.IsLetterOrDigit(it) }
+        "is",
+        "confirmed" -> value == argument
+        "is_not" -> value != argument
+        "one_of" -> value in argument.split(',')
+        "regex" ->
+            System.Text.RegularExpressions.Regex.IsMatch(
+                value,
+                argument,
+                System.Text.RegularExpressions.RegexOptions.None,
+                System.TimeSpan.FromMilliseconds(100L),
+            )
+        else -> throw System.ArgumentException("Unknown validation rule: $name")
+    }
+}
+
+internal class FieldLayout(horizontal: Boolean, private val labelWidth: Int, private val responsive: Boolean) :
+    Container() {
+    internal val Responsive: Boolean
+        get() = responsive
+
+    internal var Horizontal: Boolean = !responsive && horizontal
+    internal val Wide: Boolean
+        get() = HostArena.GetBoxModel(RootNode).ContentBox.Width >= 448f
+
+    internal val LabelWidth: Int
+        get() = labelWidth
+
+    protected override fun OnMounted() {
+        super.OnMounted()
+        // Nested components can finish mounting before their parent has a RootNode.
+        for (field in HostArena.mounted().filterIsInstance<shadcn.Field>().toTypedArray()) {
+            field.AttachLayout(this)
+        }
+        if (Responsive)
+            WatchAnimationFrames({ _ ->
+                Horizontal = Wide
+                for (field in
+                    HostArena.mounted()
+                        .filterIsInstance<shadcn.Field>()
+                        .filter { f -> f.LayoutGroup == this }
+                        .toTypedArray()) {
+                    field.OnParametersUpdated()
+                }
+            }) {
+                Horizontal != Wide
+            }
+    }
+
+    protected override fun Update(theme: ShadTheme) {
+        region(RootNode, theme, 12f)
+    }
+}
+
+class Field : ShadComponent() {
+    var ValidateOnModelUpdate: Boolean = false
+    var KeepValue: Boolean? = null
+    var ModelValue: Any? = null
+    var RestoreValue: System.Action1<Any?>? = null
+    var ResetValue: System.Action? = null
+    internal val LayoutGroup: FieldLayout?
+        get() = _layout
+
+    val IsHorizontal: Boolean
+        get() = Horizontal || _layout?.Horizontal == true
+
+    var Label: String = ""
+    var Description: String? = null
+    var Error: String? = null
+    var Horizontal: Boolean = false
+    var Validator: System.Func1<String?>? = null
+    var ControlId: String? = null
+    var Errors: Array<String> = emptyArray()
+    var ValidateOnBlur: Boolean = false
+    var ValidateOnInput: Boolean = false
+    var ValidateOnChange: Boolean = false
+    var Bails: Boolean = true
+    var Rules: Array<System.Func1<String?>> = emptyArray()
+    var ValidateOnMount: Boolean = false
+    var Standalone: Boolean = false
+    var Touched: Boolean = false
+    var LabelWidth: Int = 0
+
+    var AsyncRule: System.Action1<ValidationRequest>? = null
+    val Pending: Boolean
+        get() = _validation != null
+
+    var SchemaErrors: Array<String> = emptyArray()
+        internal set
+
+    val Messages: Array<String>
+        get() = messages()
+
+    companion object {
+        fun CreateSet(horizontal: Boolean, labelWidth: Int, responsive: Boolean): Container =
+            FieldLayout(horizontal, labelWidth, responsive)
+
+        fun CheckRule(name: String, argument: String, text: String): Boolean = checkRule(name, argument, text)
+    }
+
     private var _lastModel: Any? = null
     private var _hasModel = false
     private var _layout: shadcn.FieldLayout? = null
@@ -21,7 +143,7 @@ class FieldState {
     private var _validation: shadcn.ValidationRequest? = null
     private var _aborted: System.Action? = null
 
-    fun Field.cancelValidation() {
+    internal fun CancelValidation() {
         _validation?.Cancel()
         _validation = null
         val aborted = _aborted
@@ -29,14 +151,14 @@ class FieldState {
         aborted?.invoke()
     }
 
-    fun Field.onUnmounting() {
+    protected override fun OnUnmounting() {
         CancelValidation()
-        BaseFieldOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun Field.validate(): Boolean = Validate(null, null)
+    fun Validate(): Boolean = Validate(null, null)
 
-    fun Field.validate(completed: System.Action1<Boolean>?, aborted: System.Action?): Boolean {
+    internal fun Validate(completed: System.Action1<Boolean>?, aborted: System.Action?): Boolean {
         CancelValidation()
         if (AsyncRule != null) Errors = emptyArray<String>()
         var valid = ValidateRules()
@@ -66,21 +188,19 @@ class FieldState {
         return !Pending && valid
     }
 
-    fun Field.pending(): Boolean = _validation != null
-
-    fun Field.messages(): Array<String> =
+    private fun messages(): Array<String> =
         (listOfNotNull(Error) + Errors.toList() + SchemaErrors.toList())
             .filter { it.isNotEmpty() }
             .distinct()
             .toTypedArray()
 
-    fun Field.attachLayout(layout: shadcn.FieldLayout) {
+    internal fun AttachLayout(layout: FieldLayout) {
         if (_layout == layout || FindAncestor<shadcn.FieldLayout>() != layout) return
         _layout = layout
         OnParametersUpdated()
     }
 
-    fun Field.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _labelRow = CreateChild(ctx, root, PartId("label-row"))
         _required = MountPartIcon(ctx, _labelRow, d, "required", LucideAsterisk.Data, 12f)
         _label = MountPart(ctx, _labelRow, d, "label", Label, PartId("label"))
@@ -113,14 +233,14 @@ class FieldState {
         _error = MountPart(ctx, _body, d, "error", "", PartId("error"))
     }
 
-    fun Field.onMounted() {
+    protected override fun OnMounted() {
         _layout = FindAncestor<shadcn.FieldLayout>()
         _hasModel = false
-        BaseFieldOnMounted()
+        super.OnMounted()
         if (ValidateOnMount) Validate()
     }
 
-    fun Field.validateRules(): Boolean {
+    internal fun ValidateRules(): Boolean {
         if (Validator != null) Error = Validator!!.invoke()
         if (Rules.size != 0) {
             val errors = System.Collections.Generic.List<String>()
@@ -136,7 +256,7 @@ class FieldState {
         return Error.isNullOrEmpty() && Errors.size == 0
     }
 
-    fun Field.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         val changed = _hasModel && _lastModel != ModelValue
         _hasModel = true
         _lastModel = ModelValue
@@ -158,35 +278,59 @@ class FieldState {
             if (horizontal && labelWidth > 0) s.Width(labelWidth.toFloat())
         }
         ShowNode(_required.RootNode, Required)
-        _required.Color = t.Destructive
+        _required.Color = theme.Destructive
         SetPartText(_label, Label)
-        textStyle(_label, t.Foreground, t.labelSize, t.labelWeight)
+        textStyle(_label, theme.Foreground, theme.labelSize, theme.labelWeight)
         SetPartText(_description, Description)
-        textStyle(_description, t.MutedForeground, 13f)
+        textStyle(_description, theme.MutedForeground, 13f)
         val displayed = Messages
         SetPartText(_error, displayed.joinToString("\n"))
-        textStyle(_error, t.Destructive, 13f)
+        textStyle(_error, theme.Destructive, 13f)
         ShowNode(_error, displayed.size > 0 || HasSlot("error") && Error == null)
     }
-
-    fun Field.layoutGroup(): shadcn.FieldLayout? = _layout
-
-    fun Field.isHorizontal(): Boolean = Horizontal || _layout?.Horizontal == true
 }
 
-class FormState {
+class Form : ShadControl() {
+    var InitialError: System.Func2<String, String?>? = null
+    var InitiallyTouched: System.Func2<String, Boolean>? = null
+    var KeepValues: Boolean = true
+    var SubmitLabel: String? = null
+    var ValidateOnMount: Boolean = false
+    var OnReset: System.Action? = null
+
+    var Validate: System.Func1<Boolean>? = null
+    var OnSubmit: System.Action? = null
+    var OnInvalid: System.Action? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    var SchemaValue: Any? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                InvalidateValidation()
+            }
+        }
+
+    var ValidationSchema: System.Action1<ValidationRequest>? = null
+    var Pending: Boolean = false
+        internal set
+
+    var SchemaErrors: Array<String> = emptyArray()
+        internal set
+
     private data class SavedField(val error: String?, val touched: Boolean, val value: Any?)
 
-    private fun Form.containsNode(node: NodeId): Boolean {
+    private fun containsNode(node: NodeId): Boolean {
         var parent = node
         while (!parent.IsNone && parent != RootNode) parent = HostArena.GetTopology(parent).Parent
         return !parent.IsNone
     }
 
-    private fun Form.fields(): List<Field> =
+    private fun fields(): List<Field> =
         HostArena.mounted().filterIsInstance<Field>().filter { !it.Standalone && containsNode(it.RootNode) }
 
-    fun Form.submittedValues(): System.Collections.Generic.IReadOnlyDictionary<String, Array<String>> {
+    fun SubmittedValues(): System.Collections.Generic.IReadOnlyDictionary<String, Array<String>> {
         val values = System.Collections.Generic.Dictionary<String, Array<String>>()
         for (control in HostArena.mounted().filterIsInstance<ShadControl>()) {
             val key = control.Name
@@ -213,7 +357,7 @@ class FormState {
     private var _pass = 0
     private var _validating: Array<shadcn.Field> = emptyArray()
 
-    fun Form.invalidateValidation() {
+    fun InvalidateValidation() {
         ++_pass
         val fields = _validating
         _validating = emptyArray<shadcn.Field>()
@@ -226,16 +370,16 @@ class FormState {
         Pending = false
     }
 
-    fun Form.onUnmounting() {
+    protected override fun OnUnmounting() {
         InvalidateValidation()
-        BaseFormOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun Form.validateAll(): Boolean = runValidation(null)
+    fun ValidateAll(): Boolean = runValidation(null)
 
-    fun Form.submit(): Boolean = Submit(null)
+    fun Submit(): Boolean = Submit(null)
 
-    fun Form.submit(completed: System.Action1<Boolean>?): Boolean {
+    fun Submit(completed: System.Action1<Boolean>?): Boolean {
         if (Disabled || RootNode.IsNone) return false
         return runValidation { valid ->
             if (valid) OnSubmit?.invoke() else OnInvalid?.invoke()
@@ -243,7 +387,7 @@ class FormState {
         }
     }
 
-    private fun Form.runValidation(done: System.Action1<Boolean>?): Boolean {
+    private fun runValidation(done: System.Action1<Boolean>?): Boolean {
         InvalidateValidation()
         val pass = _pass
         _validating = fields().toTypedArray()
@@ -291,7 +435,7 @@ class FormState {
         return _pass == pass && !Pending && valid
     }
 
-    fun Form.reset() {
+    fun Reset() {
         InvalidateValidation()
         _remembered.clear()
         OnReset?.invoke()
@@ -306,8 +450,8 @@ class FormState {
         }
     }
 
-    fun Form.onMounted() {
-        BaseFormOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         val arena = HostArena
         fun register(owner: NodeArena, component: WowComponent) {
             val field = component as? shadcn.Field
@@ -344,7 +488,7 @@ class FormState {
         if (ValidateOnMount) ValidateAll()
     }
 
-    private fun Form.initialize(field: shadcn.Field) {
+    private fun initialize(field: shadcn.Field) {
         val name = field.Name ?: field.Id
         if (name == null) return
         val saved = if (field.KeepValue ?: KeepValues) _remembered[name] else null
@@ -359,7 +503,7 @@ class FormState {
         field.OnParametersUpdated()
     }
 
-    fun Form.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         MountSlot(ctx, root, d)
         if (SubmitLabel != null) _submit = CreateAction(ctx, root, "submit", SubmitLabel!!) { Submit() }
         HostArena.AddEventListener(
@@ -378,79 +522,10 @@ class FormState {
         )
     }
 
-    fun Form.update(t: ShadTheme) {
-        region(RootNode, t, 14f)
+    protected override fun Update(theme: ShadTheme) {
+        region(RootNode, theme, 14f)
         if (_submit.IsNone) return
         HostArena.SetText(_submit, SubmitLabel)
         actionStyle(_submit, true)
-    }
-
-    fun Form.tag(): ElementTag = ElementTag.Div
-}
-
-fun FieldLayout.fieldLayoutOnMounted() {
-    BaseFieldLayoutOnMounted()
-    // Nested components can finish mounting before their parent has a RootNode.
-    for (field in HostArena.mounted().filterIsInstance<shadcn.Field>().toTypedArray()) {
-        field.AttachLayout(this)
-    }
-    if (Responsive)
-        WatchAnimationFrames({ _ ->
-            Horizontal = Wide
-            for (field in
-                HostArena.mounted()
-                    .filterIsInstance<shadcn.Field>()
-                    .filter { f -> f.LayoutGroup == this }
-                    .toTypedArray()) {
-                field.OnParametersUpdated()
-            }
-        }) {
-            Horizontal != Wide
-        }
-}
-
-fun FieldLayout.fieldLayoutUpdate(t: ShadTheme) {
-    region(RootNode, t, 12f)
-}
-
-fun FieldLayout.fieldLayoutWide(): Boolean = HostArena.GetBoxModel(RootNode).ContentBox.Width >= 448f
-
-fun checkRule(name: String, argument: String, text: String): Boolean {
-    val value = text.trim()
-    if (name == "required") return value.isNotEmpty()
-    if (value.isEmpty()) return true
-    val length = argument.trim().toIntOrNull() ?: 0
-    return when (name) {
-        "email" -> Interop.Email(value)
-        "url" -> Interop.AbsoluteUri(value)
-        "length" -> text.length == length
-        "min" -> text.length >= length
-        "max" -> text.length <= length
-        "digits" -> value.length == length && value.all { System.Char.IsAsciiDigit(it) }
-        "numeric" -> value.all { System.Char.IsAsciiDigit(it) }
-        "integer" -> value.toLongOrNull() != null
-        "decimal",
-        "min_value",
-        "max_value" -> {
-            val number = Interop.InvariantDouble(value) ?: return false
-            if (!number.isFinite()) return false
-            if (name == "decimal") return true
-            val bound = Interop.InvariantDouble(argument) ?: return false
-            if (name == "min_value") number >= bound else number <= bound
-        }
-        "alpha" -> value.all { System.Char.IsLetter(it) }
-        "alpha_num" -> value.all { System.Char.IsLetterOrDigit(it) }
-        "is",
-        "confirmed" -> value == argument
-        "is_not" -> value != argument
-        "one_of" -> value in argument.split(',')
-        "regex" ->
-            System.Text.RegularExpressions.Regex.IsMatch(
-                value,
-                argument,
-                System.Text.RegularExpressions.RegexOptions.None,
-                System.TimeSpan.FromMilliseconds(100L),
-            )
-        else -> throw System.ArgumentException("Unknown validation rule: $name")
     }
 }

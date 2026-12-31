@@ -1,11 +1,7 @@
-package shadcn.impl
+package shadcn
 
 import WowUI.Controls.InlineStyleBuilder
 import WowUI.Style.ColorRgba
-import shadcn.ShadStyle
-import shadcn.ShadTheme
-import shadcn.Size
-import shadcn.Variant
 
 // Logical pixels at a 16px root. Radius values are multiples of the theme radius.
 // Source: shadcn-ui/ui apps/v4/registry/styles/style-*.css (see SHADCN-LICENSE.txt).
@@ -165,7 +161,7 @@ internal fun ShadTheme.caption(text: String) = if (editorial) text.uppercase() e
 
 internal fun ShadTheme.tintInput(opacity: Float) = Input.WithAlpha(opacity * Input.A.toFloat() / 255f)
 
-fun ShadTheme.status(variant: Variant): ColorRgba =
+internal fun ShadTheme.status(variant: Variant): ColorRgba =
     when (variant) {
         Variant.Success -> ColorRgba(22u, 135u, 79u, 255u)
         Variant.Warning -> ColorRgba(184u, 103u, 4u, 255u)
@@ -175,6 +171,6 @@ fun ShadTheme.status(variant: Variant): ColorRgba =
         else -> Primary
     }
 
-fun ShadTheme.font(style: InlineStyleBuilder) {
+internal fun ShadTheme.font(style: InlineStyleBuilder) {
     if (Style == ShadStyle.Lyra) style.FontFamily("JetBrains Mono, Menlo, Consolas, monospace")
 }

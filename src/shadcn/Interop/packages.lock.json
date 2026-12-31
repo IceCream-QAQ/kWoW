@@ -2,17 +2,14 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
-      "DotKt.Stdlib": {
+      "WowUI.Hosting": {
         "type": "Direct",
-        "requested": "[0.9.44, )",
-        "resolved": "0.9.44",
-        "contentHash": "4M2mrwhmSTss5zZ0APwjxYm1vwXqsn04FnGSwqpXHh+9akznbeVJMJFsLl1YibkA2n2vCS2vF9uuzzNMASHS2A=="
-      },
-      "DotKt.Toolchain": {
-        "type": "Direct",
-        "requested": "[0.9.44, )",
-        "resolved": "0.9.44",
-        "contentHash": "CZW9YnRtkUVV4Yr7o71qsi4qXpy9K6Yzh9dG4w6Th4qu8npEZArl0T6qj4KgSNGPRdQJ2rGosGtdgDXqUxT65Q=="
+        "requested": "[0.2.1, 0.2.1]",
+        "resolved": "0.2.1",
+        "contentHash": "zlzMkl3xBlp+T7VJKqUhQtdu5BwWVbENe1HadTzQU7+dXN/sTUUCWk/YQBBx3S3pVKMHxRSJpKXv42bqKfxsLA==",
+        "dependencies": {
+          "WowUI.Controls": "0.2.1"
+        }
       },
       "CommunityToolkit.Mvvm": {
         "type": "Transitive",
@@ -108,14 +105,6 @@
           "WowUI.Compiler": "0.2.1"
         }
       },
-      "WowUI.Hosting": {
-        "type": "Transitive",
-        "resolved": "0.2.1",
-        "contentHash": "zlzMkl3xBlp+T7VJKqUhQtdu5BwWVbENe1HadTzQU7+dXN/sTUUCWk/YQBBx3S3pVKMHxRSJpKXv42bqKfxsLA==",
-        "dependencies": {
-          "WowUI.Controls": "0.2.1"
-        }
-      },
       "WowUI.Layout": {
         "type": "Transitive",
         "resolved": "0.2.1",
@@ -123,14 +112,6 @@
         "dependencies": {
           "WowUI.Core": "0.2.1",
           "WowUI.Style": "0.2.1"
-        }
-      },
-      "WowUI.Lucide.Icons": {
-        "type": "Transitive",
-        "resolved": "0.2.1",
-        "contentHash": "QIRGpnH4ytO5REs7s2aivBB2J4+MURNDZi1hDMU9C50SQz5QQfOnhlW97XxQ7VT5YGhwl+AQ82x21uG1IsZm6Q==",
-        "dependencies": {
-          "WowUI.Controls": "0.2.1"
         }
       },
       "WowUI.Mvvm": {
@@ -183,13 +164,6 @@
         "contentHash": "H+HWIHoZNZJUPcJR3RQ7mE4bsWJKAYPPc+vzSP6jdxnbhnZp61sXMEJhZM0h58Pngeckf5PIjJoa6DPHnc8+hw==",
         "dependencies": {
           "WowUI.Core": "0.2.1"
-        }
-      },
-      "shadcn.contracts": {
-        "type": "Project",
-        "dependencies": {
-          "WowUI.Hosting": "[0.2.1, 0.2.1]",
-          "WowUI.Lucide.Icons": "[0.2.1, 0.2.1]"
         }
       }
     }

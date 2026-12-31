@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Controls.OverlayKind
@@ -14,9 +14,96 @@ import WowUI.Style.CssTextOverflow
 import WowUI.Style.CssWhiteSpace
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
-import shadcn.*
 
-class SelectState {
+@kotlin.clr.ClrEnum
+enum class SelectionBehavior(value: Int) {
+    Toggle(0),
+    Replace(1),
+}
+
+open class Select : Popup() {
+    var Horizontal: Boolean = false
+    var SelectionBehavior: SelectionBehavior = shadcn.SelectionBehavior.Toggle
+    var Invalid: Boolean = false
+    var Title: String? = null
+    var NullableValue: String = ""
+    var FormValues: Array<String> = emptyArray()
+    val SubmittedValues: Array<String>
+        get() = submittedValues()
+
+    var Separators: IntArray = intArrayOf()
+    var Dividers: IntArray = intArrayOf()
+    var ActiveIndices: IntArray = intArrayOf()
+    var DestructiveIndices: IntArray = intArrayOf()
+    var Parents: IntArray = intArrayOf()
+    var Expanded: IntArray = intArrayOf()
+    var ExpandedChanged: System.Action2<Int, Boolean>? = null
+    var RadioGroups: IntArray = intArrayOf()
+    var BeforeSelect: System.Func2<Int, Boolean>? = null
+    var OnFocus: System.Action? = null
+    var OnBlur: System.Action? = null
+    var Items: Array<String> = emptyArray()
+    var DisabledIndices: IntArray = intArrayOf()
+    var SelectedIndex: Int = -1
+    var Multiple: Boolean = false
+    var SelectedIndices: IntArray = intArrayOf()
+    var Max: Int = Int.MAX_VALUE
+    var SelectionsChanged: System.Action1<IntArray>? = null
+    var Placeholder: String? = null
+    var SearchPlaceholder: String? = null
+    var Search: String = ""
+    var SearchTerms: Array<String> = emptyArray()
+    var GroupKeys: Array<String> = emptyArray()
+    var GroupLabels: Array<String> = emptyArray()
+    var Shortcuts: Array<String> = emptyArray()
+    var Clearable: Boolean = false
+    var Loop: Boolean = true
+    var OpenOnFocus: Boolean = false
+    var OpenOnClick: Boolean = true
+    var HighlightOnHover: Boolean = true
+    var IgnoreFilter: Boolean = false
+    var ResetSearchTermOnBlur: Boolean = false
+    var ResetSearchTermOnSelect: Boolean = false
+    var ResetModelValueOnClear: Boolean = true
+    var KeepFocusOnValueChange: Boolean = true
+    var InvalidSelection: System.Action1<Int>? = null
+    var ItemSelected: System.Action1<Int>? = null
+    var CheckedIndices: IntArray = intArrayOf()
+    var CheckedChanged: System.Action2<Int, Boolean>? = null
+    var CheckableIndices: IntArray = intArrayOf()
+    var IndeterminateIndices: IntArray = intArrayOf()
+    var Links: Array<String> = emptyArray()
+    var Navigate: System.Action1<String>? = null
+    var ClearLabel: String? = null
+    var Size: Size = shadcn.Size.Default
+    var BeforeClear: System.Func1<Boolean>? = null
+    var OnClear: System.Action? = null
+    var Highlight: System.Action1<Int>? = null
+    var EntryFocus: System.Action? = null
+    var Leave: System.Action? = null
+    protected override val ClickOpens: Boolean
+        get() = OpenOnClick
+
+    protected override val Placement: OverlayPlacement
+        get() = placement()
+
+    var SearchChanged: System.Action1<String>? = null
+    var SelectionChanged: System.Action1<Int>? = null
+    protected open val Searchable: Boolean
+        get() = false
+
+    protected override val Kind: OverlayKind
+        get() = OverlayKind.Dropdown
+
+    protected override val PopupHeight: Float
+        get() = popupHeight()
+
+    protected override val ShowTrigger: Boolean
+        get() = !Inline
+
+    protected override val Caption: String
+        get() = caption()
+
     private var _branches: Array<LucideIcon?> = emptyArray()
     private var _indicators: Array<LucideIcon?> = emptyArray()
     private var _clear = NodeId.None
@@ -31,11 +118,11 @@ class SelectState {
     private var _query: shadcn.Input? = null
     private var _active = 0
 
-    fun Select.formValue(index: Int): String = if (index < FormValues.size) FormValues[index] else Items[index]
+    internal fun FormValue(index: Int): String = if (index < FormValues.size) FormValues[index] else Items[index]
 
-    fun Select.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-        BaseSelectCompose(ctx, root, d)
-        if (InlineCore) return
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        if (Inline) return
         if (!Title.isNullOrBlank()) {
             val help =
                 ctx.value.MountChild(
@@ -60,7 +147,7 @@ class SelectState {
             this !is shadcn.DropdownMenu && this !is shadcn.Command && !HasSlot("trigger") && !HasSlot("trigger-label")
         ) {
             Interop.Align(HostArena, root, AlignSelf.Start)
-            _caption = MountPart(ctx, root, d, "value", CaptionCore, PartId("value"))
+            _caption = MountPart(ctx, root, d, "value", Caption, PartId("value"))
             Interop.Overflow(HostArena, _caption, OverflowMode.Hidden, OverflowMode.Hidden)
             if (Clearable) {
                 _clear = CreateIconAction(ctx, root, d, "clear", LucideX.Data, { Clear() }, null, 14f)
@@ -100,29 +187,29 @@ class SelectState {
         )
     }
 
-    fun Select.drawTrigger(t: ShadTheme) {
+    protected override fun DrawTrigger(theme: ShadTheme) {
         if (_chevron == null) return
         HostArena.SetText(RootNode, null)
-        SetPartText(_caption, CaptionCore)
+        SetPartText(_caption, Caption)
         StyleNode(_caption) { s ->
             s.FlexRow().AlignCenter().FlexGrow(1f)
             s.Declaration.WhiteSpace = Optional<CssWhiteSpace>(true, CssWhiteSpace.NoWrap)
             s.Declaration.TextOverflow = Optional<CssTextOverflow>(true, CssTextOverflow.Ellipsis)
         }
-        _chevron!!.Color = t.MutedForeground
+        _chevron!!.Color = theme.MutedForeground
         StyleNode(RootNode) { s ->
             s.FlexRow()
                 .AlignCenter()
                 .Gap(6f)
-                .Height(if (Size == shadcn.Size.Sm) t.metrics.heights.sm else t.metrics.heights.normal)
-                .Border(1f, if (Invalid) t.Destructive else t.Input)
-                .BorderRadius(t.controlRadius)
-                .FontSize(t.labelSize)
-                .Color(t.Foreground)
+                .Height(if (Size == shadcn.Size.Sm) theme.metrics.heights.sm else theme.metrics.heights.normal)
+                .Border(1f, if (Invalid) theme.Destructive else theme.Input)
+                .BorderRadius(theme.controlRadius)
+                .FontSize(theme.labelSize)
+                .Color(theme.Foreground)
             s.Declaration.Padding =
                 Optional<EdgeInsets>(true, EdgeInsets(0f, if (this is shadcn.NativeSelect) 10f else 8f, 0f, 10f))
             if (this is shadcn.Combobox) s.Width(200f)
-            focusRing(s, t, RootNode)
+            focusRing(s, theme, RootNode)
         }
         if (!_clear.IsNone) {
             ShowNode(_clear, SelectedIndex >= 0 || SelectedIndices.size != 0 || Search.length > 0)
@@ -131,13 +218,13 @@ class SelectState {
         }
     }
 
-    private fun Select.resetSearch() {
+    private fun resetSearch() {
         if (Search.length == 0) return
         Search = ""
         SearchChanged?.invoke("")
     }
 
-    fun Select.clear() {
+    fun Clear() {
         if (Disabled || BeforeClear?.invoke() == false) return
         resetSearch()
         if (ResetModelValueOnClear) {
@@ -149,7 +236,7 @@ class SelectState {
         OnClear?.invoke()
     }
 
-    fun Select.pick(i: Int) {
+    protected fun Pick(i: Int) {
         if (Disabled || DisabledIndices.contains(i) || !match(i)) return
         if (Parents.contains(i)) {
             val expand = !Expanded.contains(i)
@@ -194,21 +281,20 @@ class SelectState {
             return
         }
         SelectedIndex = i
-        if (!InlineCore) Close()
-        else if (KeepFocusOnValueChange && _query != null) Window?.Focus?.Focus(_query!!.InputNode)
+        if (!Inline) Close() else if (KeepFocusOnValueChange && _query != null) Window?.Focus?.Focus(_query!!.InputNode)
         OnParametersUpdated()
         SelectionChanged?.invoke(i)
         ItemSelected?.invoke(i)
     }
 
-    private fun Select.match(i: Int): Boolean {
+    private fun match(i: Int): Boolean {
         var j = i
         while (j < Parents.size && Parents[j] >= 0) {
             if (Parents[j] >= j) throw System.ArgumentException("Menu parents must precede their children.")
             if (!Expanded.contains(Parents[j])) return false
             j = Parents[j]
         }
-        return !SearchableCore ||
+        return !Searchable ||
             IgnoreFilter ||
             (if (i < SearchTerms.size && SearchTerms[i].length != 0) SearchTerms[i] else Items[i]).contains(
                 Search.trim(),
@@ -216,7 +302,7 @@ class SelectState {
             )
     }
 
-    private fun Select.find(startInput: Int, delta: Int): Int {
+    private fun find(startInput: Int, delta: Int): Int {
         var start = startInput
         for (count in 0 until Items.size) {
             if (!Loop && (start + delta < 0 || start + delta >= Items.size)) return -1
@@ -226,7 +312,7 @@ class SelectState {
         return -1
     }
 
-    private fun Select.blocked(index: Int): Boolean =
+    private fun blocked(index: Int): Boolean =
         Separators.contains(index) ||
             DisabledIndices.contains(index) ||
             (Multiple &&
@@ -234,7 +320,7 @@ class SelectState {
                 SelectedIndices.size >= Max &&
                 !SelectedIndices.contains(index))
 
-    fun Select.buildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun BuildPanel(ctx: ClrRef<ComponentMountContext>, panel: NodeId, d: ClrRef<DisposableBag>) {
         _active = find(Math.Max(0, SelectedIndex) - 1, 1)
         MountSlot("options", ctx, panel, d)
         fun inside(nodeInput: NodeId): Boolean {
@@ -261,7 +347,7 @@ class SelectState {
             },
             true,
         )
-        if (SearchableCore) {
+        if (Searchable) {
             _query =
                 ctx.value.MountChild(
                     shadcn.Input().also {
@@ -272,10 +358,10 @@ class SelectState {
                             Search = query
                             _active = find(-1, 1)
                             Highlight?.invoke(_active)
-                            DrawPanelCore(CurrentTheme)
+                            DrawPanel(CurrentTheme)
                             SearchChanged?.invoke(query)
                         }
-                        it.OnSubmit = { if (_active >= 0) PickCore(_active) }
+                        it.OnSubmit = { if (_active >= 0) Pick(_active) }
                     },
                     panel,
                     d,
@@ -312,7 +398,7 @@ class SelectState {
                         PartId(if (key.isNullOrEmpty()) "group-${i}" else "group-${key}"),
                     )
             }
-            _rows[i] = CreateAction(ctx, list, "option-${i}", "") { PickCore(index) }
+            _rows[i] = CreateAction(ctx, list, "option-${i}", "") { Pick(index) }
             val row = _rows[i]
             if (!MountSlot("label-${i}", ctx, row, d)) {
                 val label = ctx.value.CreateText(row, Items[i], PartId("label-${i}"))
@@ -351,7 +437,7 @@ class SelectState {
                     if (!HighlightOnHover || blocked(index) || _active == index) return@handler
                     _active = index
                     Highlight?.invoke(index)
-                    DrawPanelCore(CurrentTheme)
+                    DrawPanel(CurrentTheme)
                 },
             )
         }
@@ -366,7 +452,7 @@ class SelectState {
                     if (item < 0) item = _active
                     if (item >= 0 && key == VirtualKey.Right && Parents.contains(item)) {
                         ConsumeEvent(e)
-                        if (!Expanded.contains(item)) PickCore(item)
+                        if (!Expanded.contains(item)) Pick(item)
                         val child = find(item, 1)
                         if (child >= 0 && Parents[child] == item) {
                             _active = child
@@ -375,7 +461,7 @@ class SelectState {
                     } else if (item.toUInt() < Parents.size.toUInt() && key == VirtualKey.Left && Parents[item] >= 0) {
                         ConsumeEvent(e)
                         val parent = Parents[item]
-                        if (Expanded.contains(parent)) PickCore(parent)
+                        if (Expanded.contains(parent)) Pick(parent)
                         _active = parent
                         Window?.Focus?.Focus(_rows[parent], FocusOrigin.Keyboard)
                     } else
@@ -400,26 +486,25 @@ class SelectState {
                 if (next < 0) return@handler
                 _active = next
                 Highlight?.invoke(next)
-                if (_active >= 0 && !SearchableCore) Window?.Focus?.Focus(_rows[_active], FocusOrigin.Keyboard)
-                DrawPanelCore(CurrentTheme)
+                if (_active >= 0 && !Searchable) Window?.Focus?.Focus(_rows[_active], FocusOrigin.Keyboard)
+                DrawPanel(CurrentTheme)
             },
             true,
         )
     }
 
-    fun Select.drawPanel(t: ShadTheme) {
-        StyleNode(PanelCore) { s ->
+    protected override fun DrawPanel(t: ShadTheme) {
+        StyleNode(Panel) { s ->
             s.FlexColumn()
                 .Padding(4f)
                 .Color(t.PopoverForeground)
                 .FontSize(14f)
                 .Background(t.Popover)
                 .BorderRadius(t.Radius)
-            if (!InlineCore) FillPanelCore(s)
-            if (!InlineCore)
-                s.Border(1f, t.Border).BoxShadow(BoxShadowLayer(0f, 3f, 7f, 0f, ColorRgba(0u, 0u, 0u, 28u)))
+            if (!Inline) FillPanel(s)
+            if (!Inline) s.Border(1f, t.Border).BoxShadow(BoxShadowLayer(0f, 3f, 7f, 0f, ColorRgba(0u, 0u, 0u, 28u)))
         }
-        MakeScrollable(PanelCore)
+        MakeScrollable(Panel)
         if (_query != null && _query!!.Value != Search) {
             _query!!.Value = Search
             _query!!.OnParametersUpdated()
@@ -503,85 +588,158 @@ class SelectState {
         textStyle(_empty, t.MutedForeground, 13f)
     }
 
-    fun Select.submittedValues(): Array<String> =
+    private fun submittedValues(): Array<String> =
         if (Multiple) SelectedIndices.map { p0 -> FormValue(p0) }.toTypedArray()
         else arrayOf<String>(if (SelectedIndex in Items.indices) FormValue(SelectedIndex) else NullableValue)
 
-    fun Select.clickOpens(): Boolean = OpenOnClick
+    private fun placement(): OverlayPlacement =
+        if (Side == shadcn.Side.Bottom) OverlayPlacement.BottomLeft else super.Placement
 
-    fun Select.placement(): OverlayPlacement =
-        if (Side == shadcn.Side.Bottom) OverlayPlacement.BottomLeft else BaseSelectPlacement
-
-    fun Select.initializeDefaults() {
+    private fun initializeDefaults() {
         Width = 144f
     }
 
-    fun Select.searchable(): Boolean = false
-
-    fun Select.kind(): OverlayKind = OverlayKind.Dropdown
-
-    fun Select.popupHeight(): Float =
+    private fun popupHeight(): Float =
         Math.Min(
                 320,
                 10 +
                     Math.Max(1, if (Horizontal) 1 else Items.size) * 28 +
-                    (if (SearchableCore) 36 else 0) +
+                    (if (Searchable) 36 else 0) +
                     GroupLabels.count { g -> g.length > 0 } * 24,
             )
             .toFloat()
 
-    fun Select.showTrigger(): Boolean = !InlineCore
-
-    fun Select.caption(): String =
+    private fun caption(): String =
         if (Trigger.length > 0) Trigger
         else if (Multiple && SelectedIndices.size > 0) SelectedIndices.joinToString(" · ") { Items[it] }
         else if (SelectedIndex in Items.indices) Items[SelectedIndex] else Placeholder ?: local("请选择", "Select")
+
+    init {
+        initializeDefaults()
+    }
 }
 
-fun NativeSelect.nativeSelectCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    BaseNativeSelectCompose(ctx, root, d)
-    HostArena.AddEventListener(
-        root,
-        EventKind.TextInput,
-        handler@{ e ->
-            if (Disabled || e.Text.isNullOrEmpty()) return@handler
-            for (j in 1..Items.size) {
-                val i = (SelectedIndex + j) % Items.size
-                if (!DisabledIndices.contains(i) && Items[i].startsWith(e.Text!!, ignoreCase = true)) {
-                    PickCore(i)
-                    ConsumeEvent(e)
-                    return@handler
+class Combobox : Select() {
+    protected override val Searchable: Boolean
+        get() = true
+
+    private fun comboboxDefaults() {
+        Width = 200f
+        ResetSearchTermOnSelect = true
+    }
+
+    init {
+        comboboxDefaults()
+    }
+}
+
+class Command : Select() {
+    protected override val Inline: Boolean
+        get() = Trigger.length == 0 && !HasSlot("trigger")
+
+    protected override val Searchable: Boolean
+        get() = true
+
+    protected override val Caption: String
+        get() = if (Trigger.length > 0) Trigger else local("搜索命令…", "Search commands…")
+
+    private fun commandDefaults() {
+        Width = 380f
+    }
+
+    init {
+        commandDefaults()
+    }
+}
+
+class NativeSelect : Select() {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        HostArena.AddEventListener(
+            root,
+            EventKind.TextInput,
+            handler@{ e ->
+                if (Disabled || e.Text.isNullOrEmpty()) return@handler
+                for (j in 1..Items.size) {
+                    val i = (SelectedIndex + j) % Items.size
+                    if (!DisabledIndices.contains(i) && Items[i].startsWith(e.Text!!, ignoreCase = true)) {
+                        Pick(i)
+                        ConsumeEvent(e)
+                        return@handler
+                    }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
-class MenuState {
+open class DropdownMenu : Select() {
+    protected override val Placement: OverlayPlacement
+        get() = dropdownMenuPlacement()
+
+    protected override val Caption: String
+        get() = if (Trigger.length > 0) Trigger else local("操作", "Actions")
+
+    private fun dropdownMenuDefaults() {
+        Width = 128f
+    }
+
+    private fun dropdownMenuPlacement(): OverlayPlacement =
+        if (Side == shadcn.Side.Bottom) OverlayPlacement.Bottom else super.Placement
+
+    init {
+        dropdownMenuDefaults()
+    }
+}
+
+class ContextMenu : DropdownMenu() {
+    protected override val ContextOnly: Boolean
+        get() = true
+}
+
+open class Menu : ShadChoiceGroup() {
+    var Parents: IntArray = intArrayOf()
+    var Expanded: IntArray = intArrayOf()
+    var ExpandedChanged: System.Action1<IntArray>? = null
+    var Links: Array<String> = emptyArray()
+    var Navigate: System.Action1<String>? = null
+    var ItemSelected: System.Action1<Int>? = null
+    var UnmountOnHide: Boolean = true
+    var ViewportContent: Boolean = true
+    var Tooltips: Array<String> = emptyArray()
+    protected open val AllowClick: Boolean
+        get() = true
+
+    protected open val Collapsed: Boolean
+        get() = false
+
+    protected open val Indicate: Boolean
+        get() = false
+
     private data class MenuContent(val index: Int, val slot: ConditionalSlot)
 
     private var _arrows: Array<LucideIcon?> = emptyArray()
     private var _labels: Array<NodeId> = emptyArray()
     private val _contents = mutableListOf<MenuContent>()
 
-    private fun Menu.parent(index: Int): Int = if (index >= 0 && index < Parents.size) Parents[index] else -1
+    private fun parent(index: Int): Int = if (index >= 0 && index < Parents.size) Parents[index] else -1
 
-    private fun Menu.visible(indexInput: Int): Boolean {
+    private fun visible(indexInput: Int): Boolean {
         var index = indexInput
         while (parent(index) >= 0) {
             if (parent(index) >= index) throw System.ArgumentException("A parent must precede its children.")
             index = parent(index)
-            if (!Expanded.contains(index) || CollapsedCore) return false
+            if (!Expanded.contains(index) || Collapsed) return false
         }
         return true
     }
 
-    fun Menu.isDisabled(node: NodeId): Boolean = BaseMenuIsDisabled(node) || !visible(OptionsCore.indexOf(node))
+    protected override fun IsDisabled(node: NodeId): Boolean = super.IsDisabled(node) || !visible(Options.indexOf(node))
 
-    fun Menu.select(index: Int) {
-        if (!AllowClickCore) return
+    protected override fun Select(index: Int) {
+        if (!AllowClick) return
         if (!Parents.contains(index)) {
-            BaseMenuSelect(index)
+            super.Select(index)
             ItemSelected?.invoke(index)
             if (index < Links.size && Links[index].length > 0) Navigate?.invoke(Links[index])
             return
@@ -593,14 +751,14 @@ class MenuState {
         ExpandedChanged?.invoke(Expanded)
     }
 
-    fun Menu.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         MountSlot("header", ctx, root, d)
-        BaseMenuCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
         _contents.clear()
-        _arrows = Array<LucideIcon?>(OptionsCore.size) { null }
-        _labels = Array<NodeId>(OptionsCore.size) { NodeId.None }
-        for (i in 0 until OptionsCore.size) {
-            val row = OptionsCore[i]
+        _arrows = Array<LucideIcon?>(Options.size) { null }
+        _labels = Array<NodeId>(Options.size) { NodeId.None }
+        for (i in 0 until Options.size) {
+            val row = Options[i]
             MountSlot("icon-${i}", ctx, row, d)
             _labels[i] = MountPart(ctx, row, d, "label-${i}", Items[i], PartId("label-${i}"))
             MountSlot("badge-${i}", ctx, row, d)
@@ -625,9 +783,8 @@ class MenuState {
                 HostArena.AddEventListener(row, EventKind.Blur, { _ -> tip.Close() })
             }
             if (HasSlot("content-${i}")) {
-                val host = CreateChild(ctx, if (ViewportContent) root else ListNodeCore, PartId("content-${i}"))
-                if (!ViewportContent && i + 1 < OptionsCore.size)
-                    HostArena.MoveBefore(ListNodeCore, host, OptionsCore[i + 1])
+                val host = CreateChild(ctx, if (ViewportContent) root else ListNode, PartId("content-${i}"))
+                if (!ViewportContent && i + 1 < Options.size) HostArena.MoveBefore(ListNode, host, Options[i + 1])
                 _contents.add(MenuContent(i, NewBranch(host, d)))
             }
         }
@@ -635,34 +792,34 @@ class MenuState {
         MountSlot("footer", ctx, root, d)
     }
 
-    fun Menu.updateChoices(t: ShadTheme) {
-        region(RootNode, t)
-        StyleNode(ListNodeCore) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(4f) }
+    protected override fun UpdateChoices(theme: ShadTheme) {
+        region(RootNode, theme)
+        StyleNode(ListNode) { s -> (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(4f) }
         for (part in _contents) {
             val index = part.index
             val content = part.slot
             val active =
-                !CollapsedCore &&
+                !Collapsed &&
                     (if (index == -1)
                         this is shadcn.Sidebar || SelectedIndex >= 0 && !HasSlot("content-${SelectedIndex}")
                     else if (Parents.contains(index)) Expanded.contains(index) else SelectedIndex == index)
             content.Update(active || !UnmountOnHide, GetSlot(if (index == -1) "content" else "content-${index}"))
-            region(content.Parent, t)
+            region(content.Parent, theme)
             ShowNode(content.Parent, active)
         }
         for (i in 0 until Items.size) {
-            val row = OptionsCore[i]
+            val row = Options[i]
             val visible = visible(i)
             ShowNode(row, visible)
             if (!visible) continue
             val active = SelectedIndex == i
             SetPartText(
                 _labels[i],
-                if (CollapsedCore) System.Globalization.StringInfo.GetNextTextElement(Items[i]) else Items[i],
+                if (Collapsed) System.Globalization.StringInfo.GetNextTextElement(Items[i]) else Items[i],
             )
             val arrow = _arrows[i]
             if (arrow != null) {
-                ShowNode(arrow.RootNode, !CollapsedCore)
+                ShowNode(arrow.RootNode, !Collapsed)
                 arrow.Icon = if (Expanded.contains(i)) LucideChevronDown.Data else LucideChevronRight.Data
                 StyleNode(_labels[i]) { s -> s.FlexRow().AlignCenter().FlexGrow(if (Vertical) 1f else 0f) }
             }
@@ -671,49 +828,59 @@ class MenuState {
                 s.FlexRow()
                     .AlignCenter()
                     .Gap(6f)
-                    .Height(t.metrics.heights.normal)
+                    .Height(theme.metrics.heights.normal)
                     .Padding(0f, 10f)
-                    .FontSize(t.labelSize)
-                    .BorderRadius(t.controlRadius)
-                    .Background(if (active || IsNodeHovered(row)) t.Accent else ColorRgba(0u, 0u, 0u, 0u))
-                    .Color(if (active) t.Primary else t.Foreground)
+                    .FontSize(theme.labelSize)
+                    .BorderRadius(theme.controlRadius)
+                    .Background(if (active || IsNodeHovered(row)) theme.Accent else ColorRgba(0u, 0u, 0u, 0u))
+                    .Color(if (active) theme.Primary else theme.Foreground)
                     .FontWeight(if (active) 600 else 400)
                 if (parent(i) >= 0 && Vertical)
                     s.Declaration.Margin = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 0f, 16f))
-                if (IndicateCore && active) {
+                if (Indicate && active) {
                     s.Declaration.Border = Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, 2f, 0f))
-                    s.BorderColor(t.Primary)
+                    s.BorderColor(theme.Primary)
                 }
-                focusRing(s, t, row)
+                focusRing(s, theme, row)
             }
         }
     }
 
-    fun Menu.allowClick(): Boolean = true
-
-    fun Menu.collapsed(): Boolean = false
-
-    fun Menu.indicate(): Boolean = false
-
-    fun Menu.initializeDefaults() {
+    private fun initializeDefaults() {
         Vertical = true
+    }
+
+    init {
+        initializeDefaults()
     }
 }
 
-class NavigationMenuState {
+class NavigationMenu : Menu() {
+    var Indicator: Boolean = true
+    var DisableClickTrigger: Boolean = false
+    var DisableHoverTrigger: Boolean = false
+    var DisablePointerLeaveClose: Boolean = false
+    var DelayDuration: Int = 180
+    var SkipDelayDuration: Int = 300
+    protected override val Indicate: Boolean
+        get() = Indicator
+
+    protected override val AllowClick: Boolean
+        get() = !DisableClickTrigger
+
     private var _next = -1
     private var _wait = 0.0
     private var _grace = 0.0
 
-    fun NavigationMenu.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-        BaseNavigationMenuCompose(ctx, root, d)
-        for (i in 0 until OptionsCore.size) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        for (i in 0 until Options.size) {
             val index = i
             HostArena.AddEventListener(
-                OptionsCore[i],
+                Options[i],
                 EventKind.PointerEnter,
                 handler@{ e ->
-                    if (DisableHoverTrigger || IsNodeDisabled(OptionsCore[index])) return@handler
+                    if (DisableHoverTrigger || IsNodeDisabled(Options[index])) return@handler
                     _next = index
                     _wait = if (_grace > 0.0) 0.0 else DelayDuration.toDouble()
                 },
@@ -736,8 +903,8 @@ class NavigationMenuState {
         )
     }
 
-    fun NavigationMenu.onMounted() {
-        BaseNavigationMenuOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         WatchAnimationFrames(
             handler@{ ms ->
                 _grace -= ms
@@ -763,20 +930,31 @@ class NavigationMenuState {
         }
     }
 
-    fun NavigationMenu.initializeDefaults() {
+    private fun initializeDefaults() {
         Vertical = false
     }
 
-    fun NavigationMenu.indicate(): Boolean = Indicator
-
-    fun NavigationMenu.allowClick(): Boolean = !DisableClickTrigger
+    init {
+        initializeDefaults()
+    }
 }
 
-class SidebarState {
+class Sidebar : Menu() {
+    var Open: Boolean = true
+    var OpenChanged: System.Action1<Boolean>? = null
+    var Collapsible: Boolean = true
+    var Rail: Boolean = true
+    var Right: Boolean = false
+    var Floating: Boolean = false
+    var Inset: Boolean = false
+    var Width: Float = 220f
+    protected override val Collapsed: Boolean
+        get() = Collapsible && !Open
+
     private var _toggle = NodeId.None
     private lateinit var _toggleIcon: LucideIcon
 
-    fun Sidebar.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _toggle =
             CreateAction(
                 ctx,
@@ -790,20 +968,20 @@ class SidebarState {
                 },
             )
         _toggleIcon = MountPartIcon(ctx, _toggle, d, "toggle-icon", LucideChevronLeft.Data)
-        BaseSidebarCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
     }
 
-    fun Sidebar.updateChoices(t: ShadTheme) {
-        BaseSidebarUpdateChoices(t)
+    protected override fun UpdateChoices(theme: ShadTheme) {
+        super.UpdateChoices(theme)
         StyleNode(RootNode) { s ->
             s.FlexColumn()
-                .Width(if (CollapsedCore) 52f else Width)
+                .Width(if (Collapsed) 52f else Width)
                 .Gap(6f)
                 .Padding(6f)
-                .Background(t.Sidebar)
-                .Color(t.SidebarForeground)
-            if (Floating) s.Border(1f, t.SidebarBorder).BorderRadius(t.Radius).BoxShadow(DefaultShadow)
-            if (Inset) s.Margin(8f, 8f).BorderRadius(t.Radius).Background(t.Card).BoxShadow(DefaultShadow)
+                .Background(theme.Sidebar)
+                .Color(theme.SidebarForeground)
+            if (Floating) s.Border(1f, theme.SidebarBorder).BorderRadius(theme.Radius).BoxShadow(DefaultShadow)
+            if (Inset) s.Margin(8f, 8f).BorderRadius(theme.Radius).Background(theme.Card).BoxShadow(DefaultShadow)
             if (Right) s.Declaration.AlignItems = Optional<UByte>(true, 3u)
         }
         Interop.Align(HostArena, RootNode, if (Right) AlignSelf.End else AlignSelf.Start)
@@ -811,96 +989,71 @@ class SidebarState {
         _toggleIcon.Icon = if (Open != Right) LucideChevronLeft.Data else LucideChevronRight.Data
         actionStyle(_toggle, false, false, false, false, local("切换侧栏", "Toggle sidebar"))
     }
-
-    fun Sidebar.collapsed(): Boolean = Collapsible && !Open
 }
 
-private fun Menubar.menus(): Array<shadcn.DropdownMenu> =
-    HostArena.mounted()
-        .filterIsInstance<shadcn.DropdownMenu>()
-        .filter { m -> !m.Disabled && !m.RootNode.IsNone && HostArena.GetTopology(m.RootNode).Parent == RootNode }
-        .toTypedArray()
+class Menubar : Container() {
+    var Loop: Boolean = true
 
-fun Menubar.menubarSwitch(current: shadcn.Select, step: Int) {
-    val menus = menus()
-    val index = System.Array.FindIndex(menus) { m -> m == current }
-    if (index < 0 || menus.size < 2) return
-    val next = index + step
-    if (!Loop && next.toUInt() >= menus.size.toUInt()) return
-    val target = menus[(next + menus.size) % menus.size]
-    current.Close()
-    Window?.Focus?.Focus(target.RootNode, FocusOrigin.Keyboard)
-    target.SetOpen(true)
-}
+    private fun menus(): Array<shadcn.DropdownMenu> =
+        HostArena.mounted()
+            .filterIsInstance<shadcn.DropdownMenu>()
+            .filter { m -> !m.Disabled && !m.RootNode.IsNone && HostArena.GetTopology(m.RootNode).Parent == RootNode }
+            .toTypedArray()
 
-fun Menubar.menubarOnMounted() {
-    BaseMenubarOnMounted()
-    for (menu in menus()) {
+    internal fun Switch(current: Select, step: Int) {
+        val menus = menus()
+        val index = System.Array.FindIndex(menus) { m -> m == current }
+        if (index < 0 || menus.size < 2) return
+        val next = index + step
+        if (!Loop && next.toUInt() >= menus.size.toUInt()) return
+        val target = menus[(next + menus.size) % menus.size]
+        current.Close()
+        Window?.Focus?.Focus(target.RootNode, FocusOrigin.Keyboard)
+        target.SetOpen(true)
+    }
+
+    protected override fun OnMounted() {
+        super.OnMounted()
+        for (menu in menus()) {
+            HostArena.AddEventListener(
+                menu.RootNode,
+                EventKind.PointerEnter,
+                handler@{ e ->
+                    val active = menus().firstOrNull { m -> m.Open }
+                    if (active == null || active == menu) return@handler
+                    active.Close()
+                    menu.SetOpen(true)
+                },
+            )
+        }
+    }
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
         HostArena.AddEventListener(
-            menu.RootNode,
-            EventKind.PointerEnter,
+            root,
+            EventKind.KeyDown,
             handler@{ e ->
-                val active = menus().firstOrNull { m -> m.Open }
-                if (active == null || active == menu) return@handler
-                active.Close()
-                menu.SetOpen(true)
+                if (
+                    Window == null ||
+                        !((Interop.Key(e.KeyCode) == VirtualKey.Left || Interop.Key(e.KeyCode) == VirtualKey.Right))
+                )
+                    return@handler
+                val items = Window!!.Focus.GetTabOrder(root)
+                if (items.size == 0) return@handler
+                val next =
+                    items.indexOf(Window!!.Focus.FocusedNode) +
+                        (if (Interop.Key(e.KeyCode) == VirtualKey.Left) -1 else 1)
+                if (!Loop && (next < 0 || next >= items.size)) return@handler
+                Window!!.Focus.Focus(items[(next + items.size) % items.size], FocusOrigin.Keyboard)
+                e.PreventDefault()
             },
         )
     }
-}
 
-fun Menubar.menubarCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    BaseMenubarCompose(ctx, root, d)
-    HostArena.AddEventListener(
-        root,
-        EventKind.KeyDown,
-        handler@{ e ->
-            if (
-                Window == null ||
-                    !((Interop.Key(e.KeyCode) == VirtualKey.Left || Interop.Key(e.KeyCode) == VirtualKey.Right))
-            )
-                return@handler
-            val items = Window!!.Focus.GetTabOrder(root)
-            if (items.size == 0) return@handler
-            val next =
-                items.indexOf(Window!!.Focus.FocusedNode) + (if (Interop.Key(e.KeyCode) == VirtualKey.Left) -1 else 1)
-            if (!Loop && (next < 0 || next >= items.size)) return@handler
-            Window!!.Focus.Focus(items[(next + items.size) % items.size], FocusOrigin.Keyboard)
-            e.PreventDefault()
-        },
-    )
-}
-
-fun Menubar.menubarUpdate(t: ShadTheme) {
-    StyleNode(RootNode) { s ->
-        s.FlexRow().Gap(3f).AlignCenter().Border(1f, t.Border).Padding(3f).BorderRadius(t.controlRadius)
+    protected override fun Update(theme: ShadTheme) {
+        StyleNode(RootNode) { s ->
+            s.FlexRow().Gap(3f).AlignCenter().Border(1f, theme.Border).Padding(3f).BorderRadius(theme.controlRadius)
+        }
     }
 }
-
-fun Combobox.comboboxDefaults() {
-    Width = 200f
-    ResetSearchTermOnSelect = true
-}
-
-fun Combobox.comboboxSearchable(): Boolean = true
-
-fun Command.commandInline(): Boolean = Trigger.length == 0 && !HasSlot("trigger")
-
-fun Command.commandSearchable(): Boolean = true
-
-fun Command.commandCaption(): String = if (Trigger.length > 0) Trigger else local("搜索命令…", "Search commands…")
-
-fun Command.commandDefaults() {
-    Width = 380f
-}
-
-fun DropdownMenu.dropdownMenuDefaults() {
-    Width = 128f
-}
-
-fun DropdownMenu.dropdownMenuPlacement(): OverlayPlacement =
-    if (Side == shadcn.Side.Bottom) OverlayPlacement.Bottom else BaseDropdownMenuPlacement
-
-fun DropdownMenu.dropdownMenuCaption(): String = if (Trigger.length > 0) Trigger else local("操作", "Actions")
-
-fun ContextMenu.contextMenuContextOnly(): Boolean = true

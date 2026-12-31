@@ -1,24 +1,51 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
+import WowUI.Controls.InlineStyleBuilder
 import WowUI.Controls.OverlayPositioner
 import WowUI.Core.*
 import WowUI.Layout.*
 import WowUI.Lucide.Icons.LucideArrowDown
+import WowUI.Style.CssAtomRegistry
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
 import kotlin.clr.byref
-import shadcn.*
 
-fun Container.containerCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    MountSlot(ctx, root, d)
+@kotlin.clr.ClrEnum
+enum class ScrollbarMode(value: Int) {
+    Auto(0),
+    Always(1),
+    Hover(2),
+    Scroll(3),
+    Hidden(4),
 }
 
-class ConfigProviderState {
+@kotlin.clr.ClrEnum
+enum class ScrollOrigin(value: Int) {
+    Start(0),
+    End(1),
+    LastAnchor(2),
+}
+
+abstract class Container : ShadComponent() {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        MountSlot(ctx, root, d)
+    }
+}
+
+class ConfigProvider : Container() {
+    var Translate: System.Func2<String, String?>? = null
+        set(value) {
+            field = value
+            translationChanged()
+        }
+
+    var TooltipDefaults: TooltipSettings? = null
+
     private var _revision = 0
     private var _lastRevision = 0
 
-    fun translationChanged() {
+    private fun translationChanged() {
         _revision++
     }
 
@@ -26,20 +53,20 @@ class ConfigProviderState {
         System.Collections.Generic.Dictionary<String, String>(System.StringComparer.OrdinalIgnoreCase)
     private var _last: String? = null
 
-    fun ConfigProvider.setTranslation(key: String, value: String) {
+    fun SetTranslation(key: String, value: String) {
         _translations[key] = value
         _revision++
     }
 
-    fun ConfigProvider.resolve(key: String, fallback: String): String? {
+    fun Resolve(key: String, fallback: String): String? {
         fun read(id: String): String? = if (_translations.ContainsKey(id)) _translations[id] else null
         val value =
             read(key) ?: read("reka.$key") ?: read("messages.$key") ?: read(fallback) ?: Translate?.invoke(fallback)
         return value ?: Provider?.Resolve(key, fallback)
     }
 
-    fun ConfigProvider.update(t: ShadTheme) {
-        region(RootNode, t)
+    protected override fun Update(theme: ShadTheme) {
+        region(RootNode, theme)
         if (_last == Locale && _lastRevision == _revision) return
         _lastRevision = _revision
         _last = Locale
@@ -75,50 +102,85 @@ class ConfigProviderState {
         }
     }
 
-    fun ConfigProvider.onUnmounting() {
+    protected override fun OnUnmounting() {
         _last = null
-        BaseConfigProviderOnUnmounting()
+        super.OnUnmounting()
     }
 
-    fun ConfigProvider.initializeDefaults() {
+    private fun initializeDefaults() {
         Locale = "zh-CN"
     }
-}
 
-fun AspectRatio.aspectRatioUpdate(t: ShadTheme) {
-    if (!(Ratio).isFinite() || Ratio <= 0f) throw System.ArgumentOutOfRangeException("Ratio")
-    region(RootNode, t, 0f)
-    Interop.Ratio(HostArena, RootNode, Ratio)
-    HostArena.MarkDirty(RootNode, DirtyFlags.Layout)
-}
-
-fun ButtonGroup.buttonGroupOnMounted() {
-    BaseButtonGroupOnMounted()
-    for (b in HostArena.mounted().filterIsInstance<shadcn.Button>().toTypedArray()) {
-        if (!b.RootNode.IsNone && HostArena.GetTopology(b.RootNode).Parent == RootNode) b.OnParametersUpdated()
+    init {
+        initializeDefaults()
     }
 }
 
-fun ButtonGroup.buttonGroupCompose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-    BaseButtonGroupCompose(ctx, root, d)
-    if (!HasSlot("separator") && RenderSeparator == null) return
-    var index = 0
-    var item = HostArena.GetTopology(root).FirstChild
-    while (!item.IsNone) {
-        val next = HostArena.GetTopology(item).NextSibling
-        if (!next.IsNone && !MountSlot("separator", ctx, root, d, next) && RenderSeparator != null)
-            ctx.value.MountChild(RenderSeparator!!.invoke(index++), root, d, next)
-        item = next
+class AspectRatio : Container() {
+    var Ratio: Float = 16f / 9f
+
+    protected override fun Update(theme: ShadTheme) {
+        if (!(Ratio).isFinite() || Ratio <= 0f) throw System.ArgumentOutOfRangeException("Ratio")
+        region(RootNode, theme, 0f)
+        Interop.Ratio(HostArena, RootNode, Ratio)
+        HostArena.MarkDirty(RootNode, DirtyFlags.Layout)
     }
 }
 
-fun ButtonGroup.buttonGroupUpdate(t: ShadTheme) {
-    StyleNode(RootNode) { s ->
-        (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(if (Separated) 6f else 0f)
+class ButtonGroup : Container() {
+    var Vertical: Boolean = false
+    var Separated: Boolean = false
+    var RenderSeparator: System.Func2<Int, WowComponent>? = null
+
+    protected override fun OnMounted() {
+        super.OnMounted()
+        for (b in HostArena.mounted().filterIsInstance<shadcn.Button>().toTypedArray()) {
+            if (!b.RootNode.IsNone && HostArena.GetTopology(b.RootNode).Parent == RootNode) b.OnParametersUpdated()
+        }
+    }
+
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
+        if (!HasSlot("separator") && RenderSeparator == null) return
+        var index = 0
+        var item = HostArena.GetTopology(root).FirstChild
+        while (!item.IsNone) {
+            val next = HostArena.GetTopology(item).NextSibling
+            if (!next.IsNone && !MountSlot("separator", ctx, root, d, next) && RenderSeparator != null)
+                ctx.value.MountChild(RenderSeparator!!.invoke(index++), root, d, next)
+            item = next
+        }
+    }
+
+    protected override fun Update(theme: ShadTheme) {
+        StyleNode(RootNode) { s ->
+            (if (Vertical) s.FlexColumn() else s.FlexRow().AlignCenter()).Gap(if (Separated) 6f else 0f)
+        }
     }
 }
 
-class ScrollAreaState {
+open class ScrollArea : Container() {
+    var Height: Float = 180f
+    var ViewportStyle: System.Action1<InlineStyleBuilder>? = null
+    var ContentStyle: System.Action1<InlineStyleBuilder>? = null
+    var ViewportAttributes: PartAttributes? = null
+    var ContentAttributes: PartAttributes? = null
+    var SpacerAttributes: PartAttributes? = null
+    protected override val RootAttributes: PartAttributes?
+        get() = ViewportAttributes
+
+    protected var ScrollContent: NodeId = NodeId.None
+        private set
+
+    var Gap: Float = 8f
+    var Horizontal: Boolean = false
+    var Vertical: Boolean = true
+    var Type: ScrollbarMode = shadcn.ScrollbarMode.Hover
+    var ScrollHideDelay: Int = 600
+
+    protected override val Tag: ElementTag
+        get() = ElementTag.ScrollView
+
     private var _spacer = NodeId.None
     private var _yBar = NodeId.None
     private var _xBar = NodeId.None
@@ -126,15 +188,15 @@ class ScrollAreaState {
     private var _hideAfter = 0.0
     private var _inside = false
 
-    fun ScrollArea.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         ViewportAttributes?.Attach(HostArena, root, d)
-        ScrollContentCore =
+        ScrollContent =
             if (ContentStyle == null && ContentAttributes == null) root
             else CreateChild(ctx, root, ContentAttributes?.Id ?: PartId("scroll-content"))
-        ContentAttributes?.Attach(HostArena, ScrollContentCore, d)
-        MountSlot(ctx, ScrollContentCore, d)
+        ContentAttributes?.Attach(HostArena, ScrollContent, d)
+        MountSlot(ctx, ScrollContent, d)
         if (SpacerAttributes != null) {
-            _spacer = CreateChild(ctx, ScrollContentCore, SpacerAttributes!!.Id ?: PartId("spacer"))
+            _spacer = CreateChild(ctx, ScrollContent, SpacerAttributes!!.Id ?: PartId("spacer"))
             SpacerAttributes!!.Attach(HostArena, _spacer, d)
             Interop.NoShrink(HostArena, _spacer)
         }
@@ -166,8 +228,8 @@ class ScrollAreaState {
         )
     }
 
-    fun ScrollArea.onMounted() {
-        BaseScrollAreaOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         val arena = HostArena
         val root = RootNode
         fun onBounds(bounds: ScrollBounds, clamped: Boolean) {
@@ -190,7 +252,7 @@ class ScrollAreaState {
         }
     }
 
-    private fun ScrollArea.drawBars() {
+    private fun drawBars() {
         if (RootNode.IsNone) return
         val visible =
             Type != shadcn.ScrollbarMode.Hidden &&
@@ -219,15 +281,15 @@ class ScrollAreaState {
         bar(_xBar, false, _bounds.ViewportWidth, _bounds.MaxScrollX, _bounds.ScrollOffsetX)
     }
 
-    fun ScrollArea.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         StyleNode(RootNode) { s ->
-            s.FlexColumn().Height(Height).Gap(Gap).Color(t.Foreground)
+            s.FlexColumn().Height(Height).Gap(Gap).Color(theme.Foreground)
             ViewportStyle?.invoke(s)
             ViewportAttributes?.Customize(s)
         }
-        if (ScrollContentCore != RootNode) {
-            Interop.NoShrink(HostArena, ScrollContentCore)
-            StyleNode(ScrollContentCore) { s ->
+        if (ScrollContent != RootNode) {
+            Interop.NoShrink(HostArena, ScrollContent)
+            StyleNode(ScrollContent) { s ->
                 s.FlexColumn().Gap(Gap)
                 ContentStyle?.invoke(s)
                 ContentAttributes?.Customize(s)
@@ -243,18 +305,49 @@ class ScrollAreaState {
         drawBars()
     }
 
-    fun ScrollArea.scrollToEnd() {
+    fun ScrollToEnd() {
         if (RootNode.IsNone) return
         val bounds = LayoutStyleTable.GetScrollBounds(HostArena, RootNode)
         LayoutStyleTable.SetScrollOffset(HostArena, RootNode, bounds.ScrollOffsetX, bounds.MaxScrollY)
     }
-
-    fun ScrollArea.rootAttributes(): shadcn.PartAttributes? = ViewportAttributes
-
-    fun ScrollArea.tag(): ElementTag = ElementTag.ScrollView
 }
 
-class MessageScrollerState {
+data class ScrollPosition(val Origin: ScrollOrigin?, val Offset: Float) {
+    companion object {
+        val Start: ScrollPosition = ScrollPosition(ScrollOrigin.Start, 0f)
+        val End: ScrollPosition = ScrollPosition(ScrollOrigin.End, 0f)
+        val LastAnchor: ScrollPosition = ScrollPosition(ScrollOrigin.LastAnchor, 0f)
+
+        fun At(offset: Float) = ScrollPosition(null, if (offset.isFinite()) offset.coerceAtLeast(0f) else 0f)
+    }
+}
+
+class MessageScroller : ScrollArea() {
+    var AutoScroll: Boolean = true
+    var ScrollPreviousItemPeek: Float = 0f
+    var InitialPosition: ScrollOrigin? = null
+    var CurrentAnchorId: String? = null
+        internal set
+
+    var VisibleMessageIds: Array<String> = emptyArray()
+        internal set
+
+    var VisibilityChanged: System.Action2<String?, Array<String>>? = null
+    var Position: ScrollPosition? = null
+    var PositionChanged: System.Action1<ScrollPosition>? = null
+
+    var EdgeThreshold: Float = 1f
+    var PreserveScrollOnPrepend: Boolean = false
+    var ScrollMargin: Float = 0f
+    var ScrollPosition: Float? = null
+    var ScrollPositionChanged: System.Action1<Float>? = null
+    var ShowScrollButton: Boolean = false
+
+    companion object {
+        internal val MessageClass = CssAtomRegistry.Intern("shad-message")
+        internal val AnchorClass = CssAtomRegistry.Intern("shad-message-anchor")
+    }
+
     private var _motion = 0.0
     private var _origin = 0f
     private var _destination = 0f
@@ -265,7 +358,7 @@ class MessageScrollerState {
     private var _lastY = -1f
     private var _button = NodeId.None
 
-    private fun MessageScroller.resolve(position: shadcn.ScrollPosition, bounds: ScrollBounds): Float {
+    private fun resolve(position: shadcn.ScrollPosition, bounds: ScrollBounds): Float {
         val top = _anchorTop
         return when {
             position.Origin == shadcn.ScrollOrigin.Start -> 0f
@@ -277,7 +370,7 @@ class MessageScrollerState {
         }
     }
 
-    fun MessageScroller.scrollTo(target: Float, smooth: Boolean) {
+    fun ScrollTo(target: Float, smooth: Boolean = false) {
         if (RootNode.IsNone) return
         val bounds = LayoutStyleTable.GetScrollBounds(HostArena, RootNode)
         _origin = bounds.ScrollOffsetY
@@ -286,17 +379,17 @@ class MessageScrollerState {
         if (!smooth) LayoutStyleTable.SetScrollOffset(HostArena, RootNode, bounds.ScrollOffsetX, _destination)
     }
 
-    fun MessageScroller.scrollToEdge(end: Boolean, smooth: Boolean) {
+    fun ScrollToEdge(end: Boolean, smooth: Boolean = false) {
         ScrollTo(if (end) System.Single.MaxValue else 0f, smooth)
     }
 
-    private fun MessageScroller.updateMessages(bounds: ScrollBounds): Float? {
+    private fun updateMessages(bounds: ScrollBounds): Float? {
         var anchor: String? = null
         var last: String? = null
         var lastTop: Float? = null
         val visible = System.Collections.Generic.List<String>()
         val viewport = OverlayPositioner.ComputeNodeViewportRect(HostArena, RootNode)
-        var item = HostArena.GetTopology(ScrollContentCore).FirstChild
+        var item = HostArena.GetTopology(ScrollContent).FirstChild
         while (!item.IsNone) {
             val current = item
             item = HostArena.GetTopology(current).NextSibling
@@ -321,14 +414,14 @@ class MessageScrollerState {
         return next
     }
 
-    fun MessageScroller.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         _lastY = -1f
         _lastMax = 0f
         _lastAnchor = null
         _applied = null
         _anchorTop = null
         _motion = 0.0
-        BaseMessageScrollerCompose(ctx, root, d)
+        super.Compose(ctx, root, d)
         if (!MountSlot("controls", ctx, root, d) && ShowScrollButton) {
             _button = CreateChild(ctx, root, PartId("end"), ElementTag.Button)
             MountPartIcon(ctx, _button, d, "end-icon", LucideArrowDown.Data)
@@ -349,15 +442,15 @@ class MessageScrollerState {
         }
     }
 
-    fun MessageScroller.update(t: ShadTheme) {
-        BaseMessageScrollerUpdate(t)
+    protected override fun Update(theme: ShadTheme) {
+        super.Update(theme)
         if (!_button.IsNone)
             StyleNode(_button) { s ->
                 s.Width(26f)
                     .Height(26f)
                     .BorderRadius(13f)
-                    .Background(t.Muted)
-                    .Color(t.Foreground)
+                    .Background(theme.Muted)
+                    .Color(theme.Foreground)
                     .AlignCenter()
                     .JustifyCenter()
             }
@@ -370,8 +463,8 @@ class MessageScrollerState {
             LayoutStyleTable.SetScrollOffset(HostArena, RootNode, 0f, ScrollPosition!!)
     }
 
-    fun MessageScroller.onMounted() {
-        BaseMessageScrollerOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         val arena = HostArena
         val node = RootNode
         WatchAnimationFrames({ ms ->
@@ -434,12 +527,19 @@ class MessageScrollerState {
     }
 }
 
-class WatermarkState {
+class Watermark : Container() {
+    var Text: String = ""
+    var Visible: Boolean = true
+    var Fullscreen: Boolean = false
+    var Rotate: Float = -24f
+    var TileWidth: Int = 0
+    var TileHeight: Int = 0
+
     private data class Grid(val columns: Int, val rows: Int, val width: Int, val height: Int)
 
     private var _layer = NodeId.None
 
-    private fun Watermark.gridSize(): Grid {
+    private fun gridSize(): Grid {
         val area = HostArena.GetBoxModel(_layer).BorderBox
         fun count(extent: Float, step: Int, fallback: Int) =
             if (step <= 0) fallback else Math.Clamp(System.MathF.Ceiling(extent / step).toInt(), 1, 128)
@@ -451,13 +551,13 @@ class WatermarkState {
     private var _lastGrid = Grid(0, 0, 0, 0)
     private var _revision = 0
 
-    fun Watermark.onMounted() {
-        BaseWatermarkOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         WatchAnimationFrames({ _ -> OnParametersUpdated() }) { Visible && gridSize() != _lastGrid }
     }
 
-    fun Watermark.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
-        BaseWatermarkCompose(ctx, root, d)
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+        super.Compose(ctx, root, d)
         Interop.Position(HostArena, root, PositionType.Relative)
         _layer = CreateChild(ctx, root, PartId("marks"))
         HostArena.SetBoundaries(_layer, NodeBoundaryFlags.IgnoreHitTest)
@@ -472,12 +572,7 @@ class WatermarkState {
         _tiles = NewBranch(_layer, d)
     }
 
-    private fun Watermark.tiles(
-        ctx: ClrRef<ComponentMountContext>,
-        parent: NodeId,
-        before: NodeId,
-        d: ClrRef<DisposableBag>,
-    ) {
+    private fun tiles(ctx: ClrRef<ComponentMountContext>, parent: NodeId, before: NodeId, d: ClrRef<DisposableBag>) {
         val parts = _lastGrid
         val cols = parts.columns
         val rows = parts.rows
@@ -492,8 +587,8 @@ class WatermarkState {
         }
     }
 
-    fun Watermark.update(t: ShadTheme) {
-        region(RootNode, t)
+    protected override fun Update(theme: ShadTheme) {
+        region(RootNode, theme)
         val grid = gridSize()
         if (grid != _lastGrid) {
             _lastGrid = grid
@@ -504,7 +599,7 @@ class WatermarkState {
         for (mark in _marks) {
             HostArena.SetText(mark, Text)
             StyleNode(mark) { s ->
-                s.AlignCenter().JustifyCenter().FontSize(13f).Color(t.Foreground.WithAlpha(0.16f))
+                s.AlignCenter().JustifyCenter().FontSize(13f).Color(theme.Foreground.WithAlpha(0.16f))
                 s.Declaration.RotationDeg = Optional<Float>(true, Rotate)
             }
         }

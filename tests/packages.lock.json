@@ -515,7 +515,14 @@
           "WowUI.Kotlin.Icons": "[0.1.0-dev, )",
           "WowUI.Kotlin.Localization": "[0.1.0-dev, )",
           "WowUI.Kotlin.Router": "[0.1.0-dev, )",
-          "WowUI.Kotlin.Shadcn": "[0.1.0-dev, )"
+          "WowUI.Kotlin.Shadcn": "[0.1.0-dev, )",
+          "shadcn.interop": "[0.1.0-dev, )"
+        }
+      },
+      "shadcn.interop": {
+        "type": "Project",
+        "dependencies": {
+          "WowUI.Hosting": "[0.2.1, 0.2.1]"
         }
       },
       "wowui.kotlin": {

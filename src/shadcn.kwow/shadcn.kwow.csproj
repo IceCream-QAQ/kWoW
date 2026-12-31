@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../shadcn/shadcn.csproj" />
+    <ProjectReference Include="../shadcn/Interop/Shadcn.Interop.csproj" PrivateAssets="all" />
     <ProjectReference Include="../WowUI.Kotlin/WowUI.Kotlin.csproj" />
   </ItemGroup>
 </Project>

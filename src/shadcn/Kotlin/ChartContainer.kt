@@ -1,4 +1,4 @@
-package shadcn.impl
+package shadcn
 
 import System.Math
 import WowUI.Controls.InlineStyleBuilder
@@ -15,30 +15,107 @@ import WowUI.Style.CssLength
 import WowUI.Style.Optional
 import kotlin.clr.ClrRef
 import kotlin.clr.byref
-import shadcn.*
 
-fun ChartScale.mapValue(value: Float): Float {
-    val ratio = Transform?.invoke(value) ?: if (Max == Min) 0.5f else (value - Min) / (Max - Min)
-    if (!ratio.isFinite()) throw System.ArgumentException("A chart scale must return a finite fraction.")
-    return Start + (End - Start) * ratio
+@kotlin.clr.ClrEnum
+enum class ChartSnapMode(value: Int) {
+    X(0),
+    XY(1),
 }
 
-class ChartTooltipState {
-    private class Trigger(val selector: String, val kind: EventKind, val render: System.Func3<Int, Int, String?>)
+data class ChartScale(
+    val Min: Float,
+    val Max: Float,
+    val Start: Float,
+    val End: Float,
+    val Transform: System.Func2<Float, Float>?,
+) {
+    fun Map(value: Float): Float {
+        val ratio = Transform?.invoke(value) ?: if (Max == Min) 0.5f else (value - Min) / (Max - Min)
+        if (!ratio.isFinite()) throw System.ArgumentException("A chart scale must return a finite fraction.")
+        return Start + (End - Start) * ratio
+    }
+}
 
-    private val triggers = mutableListOf<Trigger>()
+data class ChartPoint(
+    val Index: Int,
+    val Series: Int,
+    val X: Float,
+    val Y: Float,
+    val XScale: ChartScale,
+    val YScale: ChartScale,
+)
 
-    fun on(selector: String, kind: EventKind, render: System.Func3<Int, Int, String?>) {
-        triggers.add(Trigger(selector, kind, render))
+class ChartCircle {
+    var X: Float? = null
+    var Y: Float? = null
+    var Radius: Float = 3f
+    var Color: ColorRgba? = null
+    var Hidden: Boolean = false
+}
+
+class ChartCrosshair {
+    var ScaleX: System.Func2<Float, Float>? = null
+    var ScaleY: System.Func2<Float, Float>? = null
+    var Circles: System.Func2<ChartPoint, Array<ChartCircle>>? = null
+    var SnapMode: ChartSnapMode = shadcn.ChartSnapMode.X
+    var X: System.Func2<Int, Float>? = null
+    var Y: System.Func3<Int, Int, Float>? = null
+    var YCount: Int = 0
+    var Color: System.Func3<Int, Int, ColorRgba>? = null
+    var GetCircles: System.Func3<Int, Int, ChartCircle>? = null
+    var Id: System.Func2<Int, String>? = null
+    var ColorKeys: Array<String> = emptyArray()
+    var Tooltip: ChartTooltip? = null
+    var Template: System.Func2<Int, String>? = null
+    var StrokeColor: ColorRgba? = null
+    var StrokeWidth: Float = 1f
+    var CircleRadius: Float = 3f
+    var ShowHorizontalLine: Boolean = false
+    var SnapToData: Boolean = true
+    var HideWhenFarFromPointer: Boolean = false
+    var HideWhenFarFromPointerDistance: Float = 40f
+    var ForceShowAt: Int = -1
+    var SkipRangeCheck: Boolean = false
+    var VisibilityThreshold: Float = Float.NEGATIVE_INFINITY
+    var Duration: Int = 0
+    var RadiusFor: System.Func2<Int, Float>? = null
+    var OnCrosshairMove: System.Action3<Int, Float, Float>? = null
+}
+
+class ChartTooltip {
+    internal val Events: Array<EventKind>
+        get() = triggers.map { it.kind }.distinct().toTypedArray()
+
+    internal val HasRules: Boolean
+        get() = triggers.isNotEmpty()
+
+    var FollowCursor: Boolean = false
+    var Trigger: System.Func2<Int, Boolean>? = null
+    var Content: System.Func2<Int, String>? = null
+    var AllowHover: Boolean = false
+    var ShowDelay: Int = 0
+    var HideDelay: Int = 80
+    var HorizontalShift: Float = 8f
+    var VerticalShift: Float = 8f
+    var HorizontalPlacement: Side = shadcn.Side.Right
+    var VerticalPlacement: Side = shadcn.Side.Top
+    var HideLabel: Boolean = false
+    var HideIndicator: Boolean = false
+    var Indicator: String? = null
+    var LabelFormatter: System.Func2<String, String>? = null
+    var RenderItem: System.Func3<Int, Float, String>? = null
+
+    private class TooltipRule(val selector: String, val kind: EventKind, val render: System.Func3<Int, Int, String?>)
+
+    private val triggers = mutableListOf<TooltipRule>()
+
+    fun On(selector: String, kind: EventKind, render: System.Func3<Int, Int, String?>) {
+        triggers.add(TooltipRule(selector, kind, render))
     }
 
-    fun handles(kind: EventKind) = triggers.any { it.kind == kind }
+    internal fun Handles(kind: EventKind): Boolean = triggers.any { it.kind == kind }
 
-    fun events() = triggers.map { it.kind }.distinct().toTypedArray()
-
-    fun hasRules() = triggers.isNotEmpty()
-
-    fun match(kind: EventKind, row: Int, series: Int, key: String, id: String?): String? {
+    internal fun Match(kind: EventKind, row: Int, series: Int, key: String, id: String?): String? {
         for (rule in triggers) {
             if (rule.kind != kind) continue
             val selector = rule.selector
@@ -54,8 +131,41 @@ class ChartTooltipState {
     }
 }
 
-class ChartContainerState {
-    fun ChartContainer.highlightedId(): String? =
+class ChartContainer : ShadControl() {
+    var Config: Array<ChartSeries> = emptyArray()
+    var LegendProps: ChartLegend = ChartLegend()
+
+    internal val SeriesCount: Int
+        get() = Math.Max(Config.size, 1)
+
+    var Labels: Array<String> = emptyArray()
+    var Values: FloatArray = floatArrayOf()
+    var Height: Float = 132f
+    var ShowValues: Boolean = false
+    var Cursor: Boolean = true
+    var Series: String? = null
+    var SeriesColor: ColorRgba? = null
+    var ValueFormatter: System.Func2<Int, String>? = null
+    var HighlightChanged: System.Action1<Int>? = null
+    var Legend: Boolean = true
+    var OnSelect: System.Action1<Int>? = null
+    protected override val Tag: ElementTag
+        get() = ElementTag.Div
+
+    var Crosshair: ChartCrosshair = ChartCrosshair()
+    var Tooltip: ChartTooltip? = ChartTooltip()
+    var HighlightedIndex: Int = -1
+        internal set
+
+    internal val GuideCount: Int
+        get() = guideCount()
+
+    val HighlightedId: String?
+        get() = highlightedId()
+
+    internal fun Highlight(index: Int, e: RoutedEvent?) = highlight(index, e)
+
+    private fun highlightedId(): String? =
         if (HighlightedIndex < 0) null else Crosshair.Id?.invoke(HighlightedIndex) ?: Labels[HighlightedIndex]
 
     private var _barRows: Array<NodeId> = emptyArray()
@@ -96,7 +206,7 @@ class ChartContainerState {
     private var _elapsed = 0.0
     private var _pointing = false
 
-    fun ChartContainer.prepareScales() {
+    internal fun PrepareScales() {
         val guide = Crosshair
         val xs = (0 until Values.size).map { i -> guide.X?.invoke(i) ?: i.toFloat() }.toFloatArray()
         if (xs.any { v -> !(v).isFinite() }) throw System.ArgumentException("X values must be finite.")
@@ -117,12 +227,7 @@ class ChartContainerState {
         }
     }
 
-    private fun ChartContainer.markers(
-        ctx: ClrRef<ComponentMountContext>,
-        parent: NodeId,
-        before: NodeId,
-        d: ClrRef<DisposableBag>,
-    ) {
+    private fun markers(ctx: ClrRef<ComponentMountContext>, parent: NodeId, before: NodeId, d: ClrRef<DisposableBag>) {
         for (j in 0 until _dots.size) {
             _dots[j] = ctx.value.CreateElement(ElementTag.Div, PartId(if (j == 0) "point" else "point-${j}"))
             val node = _dots[j]
@@ -132,7 +237,7 @@ class ChartContainerState {
         }
     }
 
-    fun ChartContainer.createCursor(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
+    internal fun CreateCursor(ctx: ClrRef<ComponentMountContext>, d: ClrRef<DisposableBag>) {
         Interop.Position(HostArena, _plot, PositionType.Relative)
         _vertical = CreateChild(ctx, _plot, PartId("vertical"))
         _horizontal = CreateChild(ctx, _plot, PartId("horizontal"))
@@ -155,8 +260,8 @@ class ChartContainerState {
         HighlightedIndex = _target
     }
 
-    fun ChartContainer.onMounted() {
-        BaseChartContainerOnMounted()
+    protected override fun OnMounted() {
+        super.OnMounted()
         WatchAnimationFrames({ ms ->
             if (_timer > 0.0) {
                 _timer -= ms
@@ -171,7 +276,7 @@ class ChartContainerState {
         }
     }
 
-    fun ChartContainer.highlight(indexInput: Int, e: RoutedEvent?) {
+    private fun highlight(indexInput: Int, e: RoutedEvent?) {
         var index = indexInput
         if (!Cursor || Disabled) return
         _pointing =
@@ -220,7 +325,7 @@ class ChartContainerState {
         if (_timer <= 0.0) applyHighlight()
     }
 
-    private fun ChartContainer.applyHighlight() {
+    private fun applyHighlight() {
         val changed = HighlightedIndex != _target
         if (changed) {
             _fromX = _lastX
@@ -232,7 +337,7 @@ class ChartContainerState {
         if (changed) HighlightChanged?.invoke(HighlightedIndex)
     }
 
-    private fun ChartContainer.locate(node: NodeId, left: Float, top: Float) {
+    private fun locate(node: NodeId, left: Float, top: Float) {
         var layout by byref(LayoutStyleTable.Edit(HostArena, node))
         layout.InsetLeft = LayoutLength.Px(left)
         layout.InsetTop = LayoutLength.Px(top)
@@ -240,7 +345,7 @@ class ChartContainerState {
         HostArena.MarkDirty(node, DirtyFlags.Layout)
     }
 
-    private fun ChartContainer.verticalScale(): shadcn.ChartScale {
+    private fun verticalScale(): shadcn.ChartScale {
         val offset = if (ShowValues) 20 else 0
         return shadcn.ChartScale(
             _ymin,
@@ -251,7 +356,7 @@ class ChartContainerState {
         )
     }
 
-    fun ChartContainer.drawCursor(theme: ShadTheme) {
+    internal fun DrawCursor(theme: ShadTheme) {
         val guide = Crosshair
         val tip = guide.Tooltip ?: Tooltip
         var i = if (guide.ForceShowAt >= 0) guide.ForceShowAt else HighlightedIndex
@@ -377,13 +482,12 @@ class ChartContainerState {
         }
     }
 
-    fun ChartContainer.guideCount(): Int =
-        if (Crosshair.Y != null && Crosshair.YCount > 0) Crosshair.YCount else SeriesCount
+    private fun guideCount(): Int = if (Crosshair.Y != null && Crosshair.YCount > 0) Crosshair.YCount else SeriesCount
 
-    fun ChartContainer.projectY(value: Float): Float =
+    internal fun ProjectY(value: Float): Float =
         if (_maximum == _minimum) Height else Height * (1f - (value - _minimum) / (_maximum - _minimum))
 
-    fun ChartContainer.seriesInk(series: Int, theme: ShadTheme): ColorRgba =
+    internal fun SeriesInk(series: Int, theme: ShadTheme): ColorRgba =
         if (Config.size == 0) SeriesColor ?: theme.Primary
         else
             (if (theme.IsDark) Config[series].DarkColor else null)
@@ -396,7 +500,7 @@ class ChartContainerState {
                         else -> theme.Charts.Chart1
                     }))
 
-    fun ChartContainer.compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
+    protected override fun Compose(ctx: ClrRef<ComponentMountContext>, root: NodeId, d: ClrRef<DisposableBag>) {
         if (Config.size > 0) {
             if (Config.any { s -> s.Values.size != Labels.size })
                 throw System.ArgumentException("Each series needs a value per label.")
@@ -482,7 +586,7 @@ class ChartContainerState {
         CreateCursor(ctx, d)
     }
 
-    fun ChartContainer.update(t: ShadTheme) {
+    protected override fun Update(theme: ShadTheme) {
         if (Values.size != _columns.size || Labels.size != Values.size || Values.any { v -> !(v).isFinite() })
             throw System.ArgumentException("Use finite values. Rebuild the chart when the label count changes.")
         if (
@@ -495,8 +599,8 @@ class ChartContainerState {
         _maximum = Math.Max(0f, values.maxOrNull() ?: 0f)
         _minimum = Math.Min(0f, values.minOrNull() ?: 0f)
         PrepareScales()
-        val color = SeriesColor ?: t.Primary
-        region(RootNode, t, 56f)
+        val color = SeriesColor ?: theme.Primary
+        region(RootNode, theme, 56f)
         StyleNode(_plot) { s -> s.FlexRow().Height(Height + 24f + (if (ShowValues) 20f else 0f)) }
         ShowNode(_legend, Legend && (Config.size > 0 || Series != null || HasSlot("legend") || HasSlot("legend-item")))
         StyleNode(_legend) { s ->
@@ -511,8 +615,8 @@ class ChartContainerState {
             if (_keys[k].IsNone) continue
             ShowNode(_keys[k], !HasSlot("legend-item-${k}"))
             if (!LegendProps.HideIcon && HasSlot("legend-icon-${k}"))
-                StyleNode(_keys[k]) { s -> s.Width(12f).Height(12f).Color(SeriesInk(k, t)) }
-            else StyleNode(_keys[k]) { s -> s.Width(8f).Height(8f).Background(SeriesInk(k, t)).BorderRadius(2f) }
+                StyleNode(_keys[k]) { s -> s.Width(12f).Height(12f).Color(SeriesInk(k, theme)) }
+            else StyleNode(_keys[k]) { s -> s.Width(8f).Height(8f).Background(SeriesInk(k, theme)).BorderRadius(2f) }
             SetPartText(_legends[k], LegendProps.FormatLabel?.invoke(Config[k].Label) ?: Config[k].Label)
         }
         if (!_swatch.IsNone) ShowNode(_swatch, !LegendProps.HideIcon)
@@ -522,13 +626,13 @@ class ChartContainerState {
             val col = _columns[i]
             ApplyControlState(col, SemanticsRole.Button, Labels[i], null, Values[i].toString())
             StyleNode(col) { s ->
-                s.FlexColumn().Gap(4f).FlexGrow(1f).Width(0f).AlignCenter().BorderRadius(t.controlRadius)
+                s.FlexColumn().Gap(4f).FlexGrow(1f).Width(0f).AlignCenter().BorderRadius(theme.controlRadius)
                 s.Declaration.JustifyContent = Optional<UByte>(true, 2u)
                 if (_columns.size > 1 && !ShowValues)
                     s.Declaration.AlignItems =
                         Optional<UByte>(true, ((if (i == 0) 1 else if (i == _columns.size - 1) 3 else 2)).toUByte())
-                if (Cursor && IsNodeHovered(col)) s.Background(t.Muted)
-                focusRing(s, t, col)
+                if (Cursor && IsNodeHovered(col)) s.Background(theme.Muted)
+                focusRing(s, theme, col)
             }
             HostArena.SetText(_values[i], ValueFormatter?.invoke(i) ?: Interop.Format(Values[i], "0.##"))
             ShowNode(_values[i], ShowValues)
@@ -541,9 +645,9 @@ class ChartContainerState {
                     .Width(CssLength.Percent(71f))
                     .Height(20f)
                     .FontSize(12f)
-                    .Color(t.MutedForeground)
+                    .Color(theme.MutedForeground)
             }
-            textStyle(_values[i], t.Foreground, 12f, 500)
+            textStyle(_values[i], theme.Foreground, 12f, 500)
             if (Config.size == 0)
                 StyleNode(_bars[i]) { s ->
                     s.Width(CssLength.Percent(71f)).BorderRadius(2f).Background(color)
@@ -556,17 +660,17 @@ class ChartContainerState {
                 }
                 for (k in 0 until Config.size) {
                     StyleNode(_grouped[i][k]) { s ->
-                        s.Width(0f).FlexGrow(1f).BorderRadius(2f).Background(SeriesInk(k, t))
+                        s.Width(0f).FlexGrow(1f).BorderRadius(2f).Background(SeriesInk(k, theme))
                         BarGeometry(s, Datum(i, k))
                         Config[k].Style?.invoke(i, s)
                     }
                 }
             }
         }
-        DrawCursor(t)
+        DrawCursor(theme)
     }
 
-    fun ChartContainer.barGeometry(style: InlineStyleBuilder, value: Float) {
+    internal fun BarGeometry(style: InlineStyleBuilder, value: Float) {
         val zero = ProjectY(0f)
         val end = ProjectY(value)
         style.Height(Math.Abs(zero - end))
@@ -574,9 +678,25 @@ class ChartContainerState {
             Optional<EdgeInsets>(true, EdgeInsets(0f, 0f, Math.Max(0f, Height - Math.Max(zero, end)), 0f))
     }
 
-    fun ChartContainer.seriesCount(): Int = Math.Max(Config.size, 1)
+    internal fun Datum(i: Int, series: Int): Float = if (Config.size == 0) Values[i] else Config[series].Values[i]
+}
 
-    fun ChartContainer.datum(i: Int, series: Int): Float = if (Config.size == 0) Values[i] else Config[series].Values[i]
+class ChartSeries {
+    var Key: String = ""
+    var Label: String = ""
+    var Values: FloatArray = floatArrayOf()
+    var Color: ColorRgba? = null
+    var DarkColor: ColorRgba? = null
+    var Style: System.Action2<Int, InlineStyleBuilder>? = null
+}
 
-    fun ChartContainer.tag(): ElementTag = ElementTag.Div
+class ChartLegend {
+    var NameKey: String? = null
+    val Attributes: PartAttributes = PartAttributes()
+    var OnSelect: System.Action1<Int>? = null
+    var HideIcon: Boolean = false
+    var Top: Boolean = false
+    var Vertical: Boolean = false
+    var Gap: Float = 6f
+    var FormatLabel: System.Func2<String, String>? = null
 }
