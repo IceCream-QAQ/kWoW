@@ -8,10 +8,10 @@
 
 | 模块 | NuGet 包 | 使用方式 |
 | --- | --- | --- |
-| [shadcn](../src/shadcn) | [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# 工程用 `using shadcn;`。直接依赖 WowUI.Hosting 和 WowUI.Lucide.Icons |
+| [shadcn](../src/shadcn) | [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# 工程用 `using shadcn;`。直接使用原生控件，无需 kWoW DSL |
 | [shadcn.kwow](../src/shadcn.kwow) | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
 
-两个包都已在 NuGet.org 发布 `0.1.0-preview.1`，目标为 .NET 11 和 WowUI 0.2.1。原生包可以单独安装，无需 Kotlin、DotKt、Ant Design 或浏览器。绑定包传递依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`。
+两个包都已在 NuGet.org 发布 `0.1.0-preview.1`，目标为 .NET 11 和 WowUI 0.2.1。该版本的原生包可以单独安装，无需 Kotlin 运行时。当前源码版的原生包和绑定包都依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`。
 
 内置图标由 [WowUI.Lucide.Icons](../src/shadcn/Icons.cs) 绘制。图标跟随主题颜色，尺寸使用逻辑像素。按钮负责焦点、点击和可访问名称。自定义 `indicator`、`close-icon`、`calendar-prev-icon` 等插槽会替换对应的默认图标。Kotlin 调用方可以继续显式传入自定义分隔符和按钮文字。
 
@@ -347,14 +347,22 @@ control.Unmount(arena);
 
 桌面应用在宿主构建时调用 `builder.UseShadcn()`，或使用 `builder.UseShadcn(() => ShadTheme.Create(ShadStyle.Vega, ShadColor.Blue))`。
 
-原生包不引入 `DotKt.Stdlib`。如果 C# 还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`，此时 NuGet 会一并安装运行时标准库。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。参见 [C# 读取 Kotlin 计算属性](nuget.md#c-调用-kotlin-绑定)。
+如果 C# 还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。参见 [C# 读取 Kotlin 计算属性](nuget.md#c-调用-kotlin-绑定)。
 
 通过 `Ui.Component(control).Bind(...)` 绑定参数时，WowUI 会在信号更新后自动调用 `OnParametersUpdated()`。直接修改已挂载实例的属性时，手动调用一次该方法即可刷新。
 
+## 组件实现与兼容性
+
+当前源码将 [78 组组件](shadcn-components.md) 的节点构建、交互、状态及样式计算放在 [Kotlin](../src/shadcn/Kotlin) 中。`WowUI.Shadcn` 仍是独立的原生组件包。C# 使用 `shadcn` 命名空间，kWoW 的 [`shadcn.kwow` 绑定](../src/shadcn.kwow) 继续通过同一套公开 API 访问组件。
+
+- `shadcn.dll` 保留原有类型、继承关系、属性、委托和虚方法。C# 负责 CLR 互操作，包括按引用写入 WowUI 布局、调用受保护的虚方法、处理 `Task` 与取消令牌，以及宿主注册。
+- `shadcn.impl.dll` 由 DotKt 编译，和 `shadcn.dll` 一起装入同一个包。NuGet 会还原 `DotKt.Stdlib` 0.9.44。手工部署时也要复制这些运行时依赖。
+- [Contracts](../src/shadcn/Contracts/Shadcn.Contracts.csproj) 从同一份 C# 声明生成仅用于编译的引用程序集，让 Kotlin 能访问宿主。实际的 `shadcn.dll` 只向实现程序集开放内部成员。引用程序集不进入 NuGet 包。
+
 ## 来源与范围
 
-组件以 C# 实现 WowUI 的 `WowComponent`，事件、布局、焦点和绘制由 WowUI 执行。视觉参考来自 [shadcn/ui 官方 React 项目](https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry)，固定在 `00d00f6a6c`。范围对应这一版注册表中的 [8 种风格](https://github.com/shadcn-ui/ui/blob/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry/styles.tsx) 和 [24 套配色](https://github.com/shadcn-ui/ui/blob/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry/themes.ts)。
+组件继承 WowUI 的 `WowComponent`，事件分发、布局、焦点和绘制由 WowUI 执行。视觉参考来自 [shadcn/ui 官方 React 项目](https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry)，固定在 `00d00f6a6c`。范围对应这一版注册表中的 [8 种风格](https://github.com/shadcn-ui/ui/blob/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry/styles.tsx) 和 [24 套配色](https://github.com/shadcn-ui/ui/blob/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/apps/v4/registry/themes.ts)。
 
-[Styles.cs](../src/shadcn/Styles.cs) 和各控件把相应样式表映射为原生布局与样式。字体由系统提供，实际字形、抗锯齿、动效等与浏览器会有差别。组件范围以 Vue 参考库 0.7.1 的 78 组为准，参见[桌面实现的约定](shadcn-components.md#桌面实现的约定)。
+[Styles.kt](../src/shadcn/Kotlin/Styles.kt) 和各控件把相应样式表映射为原生布局与样式。字体由系统提供，实际字形、抗锯齿、动效等与浏览器会有差别。组件范围以 Vue 参考库 0.7.1 的 78 组为准，参见[桌面实现的约定](shadcn-components.md#桌面实现的约定)。
 
 [颜色生成脚本](../scripts/generate-shadcn-colors.mjs) 把官方 OKLCH 值转换为 8 位 sRGB，超出范围的通道会裁剪。同步时将上游 `apps/v4/registry/themes.ts` 保存到本机，运行 `node scripts/generate-shadcn-colors.mjs /path/to/themes.ts`，检查 [Palettes.g.cs](../src/shadcn/Palettes.g.cs) 的差异。生成结果随仓库提交，常规构建无需 Node.js。随原生包分发的 [MIT 许可](../src/shadcn/SHADCN-LICENSE.txt) 适用于源自 shadcn/ui 的部分。
