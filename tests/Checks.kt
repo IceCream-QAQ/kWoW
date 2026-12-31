@@ -98,6 +98,7 @@ fun main() {
     counter()
     todo()
     componentChecks()
+    layoutChecks()
     windowChecks()
     catalogChecks()
     moduleChecks()

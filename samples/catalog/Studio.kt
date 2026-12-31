@@ -35,9 +35,20 @@ internal class Studio : Demo(
                         it.Text = if (sunset) p.t("暮色", "Dusk") else p.t("白昼", "Daylight")
                     }
                 }
-                Dynamic {
-                    Svg(coast(sunset, altitude.toInt(), boat, weather == "fog"), 460).id("coast")
-                }
+                ZStack {
+                    Dynamic {
+                        Svg(coast(sunset, altitude.toInt(), boat, weather == "fog"), 460).id("coast")
+                    }
+                    VStack {
+                        Spacer()
+                        If({ weather == "fog" }) {
+                            Text(p.t("薄雾 · 注意低能见度", "Mist · Low visibility"))
+                                .id("fog-banner").padding(16, 12).fontWeight(600)
+                                .foregroundColor(Color.white).background(Color("#15344880"))
+                                .backdropBlur(10f)
+                        }
+                    }
+                }.size(460, 249)
             }.width(498).padding(18).background(p.panel).border(p.edge).cornerRadius(12)
             panel(p, p.t("场景设置", "Scene controls")) {
                 HStack(spacing = 10) {

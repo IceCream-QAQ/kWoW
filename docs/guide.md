@@ -54,6 +54,10 @@ class Welcome : View() {
 
 - `VStack`、`HStack` 采用 Flexbox。`Spacer()` 和 `.expanded()` 利用剩余空间。`Grid(columns = 3, spacing = 8)` 生成等宽轨道，`ZStack` 将子项放在同一个网格单元里。
 - `ScrollView` 设置纵向滚动和横向裁剪。给它指定高度或让它在有界容器内 `.expanded()`。
+- `onScrollBoundsChanged { bounds, clamped -> ... }` 在布局后提供视口、内容尺寸和最大滚动距离。内容缩短导致当前位置被限制时，`clamped` 为真。监听随节点销毁解除。
+- `width(CssLength.Vw(50f))` 使用视口宽度的 50%。`width` 和 `height` 都接受 `WowUI.Style.CssLength`。使用 `layout("max-width", "480px")` 等写法可在挂载时调用 WowUI 的扩展布局解析器，属性或值无效时会报错。
+- `fontFamily("Menlo, Consolas, monospace")` 指定回退字体，`fontWeight(600)` 设置字重，`lineHeight(1.5f)` 设置行高倍数。文字的测量和绘制使用同一套排版设置。
+- 在半透明元素上使用 `backdropBlur(10f)` 或 `backdropBlur { radius }` 模糊背后的图像。图鉴首页的「薄雾」天气使用了这个效果。
 - `style { ... }` 和 `styleWhen { ... }` 接收 WowUI 的 `InlineStyleBuilder`。动态样式在静态样式基础上重新计算。同一属性同时出现时，以动态值为准。
 - `id("save")` 设置节点的调试名称，`ref()` 创建随卸载清空的 `NodeRef`。可用 `onTapGesture`、`onHover`、`onFocusChange` 或 `on(EventKind.KeyDown) { ... }` 处理路由事件。
 - `TextField(::draft)` 支持基本输入、退格和双向同步。`onSubmit { ... }` 响应回车。需要占位符、清空按钮或完整编辑模型时，使用 `AntInput`。

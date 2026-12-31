@@ -15,6 +15,7 @@ import WowUI.AntDesign.AntImagePreviewGroup as NativeGroup
 import WowUI.AntDesign.AntUploadDragger as NativeDragger
 import WowUI.AntDesign.AntTour as NativeTour
 import WowUI.AntDesign.AntTooltip as NativeTooltip
+import WowUI.Style.StyleResolver
 import WowUI.AntDesign.AntImage as NativeImage
 import WowUI.AntDesign.AntForm as NativeForm
 import System.DateOnly
@@ -74,6 +75,7 @@ private fun WowUIDesktopSession.studioChecks(gallery: AntCatalog, probe: Gallery
     check(select.SelectOption(1))
     RenderFrame(16.0)
     check(Arena.GetText(element("ant-select-selection")) == "薄雾")
+    check(StyleResolver.GetComputedStyle(Arena, element("fog-banner")).BackdropBlurRadius == 10f)
     click("show-code")
     check(Arena.find(Context.Root, "code").IsNone)
     click("show-code")

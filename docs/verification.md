@@ -16,6 +16,7 @@
 ## 升级到 WowUI 0.2.1
 
 - **浮层**　kWoW 为控件指定当前窗口的浮层管理器，由 [Ant Design](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.AntDesign/Components/Basic/AntComponentBase.cs#L230-L265) 在打开浮层时读取根节点尺寸。回归测试将窗口从 1184 × 824 放大到 1240 × 872，再打开右侧抽屉。抽屉右边缘和高度均与新窗口一致。
+- **视口单位**　在同时使用动态样式的节点上，内联样式重算会把 `50vw` 解析为 0。kWoW 把依赖视口的宽高交给 `LayoutLength.FromCss`，在实际布局阶段求值。测试窗口由 480 调整为 600 逻辑像素后，面板宽度由 240 跟随变为 300。
 
 ## 复现
 
@@ -25,6 +26,7 @@
 | --- | --- |
 | [Checks.kt](../tests/Checks.kt) | 鼠标命中、键盘输入、回车提交、负数样式、原地更新、按稳定键保留行状态、分支删除 |
 | [ComponentChecks.kt](../tests/ComponentChecks.kt) | 默认与命名插槽、原生节点、叠层布局、批量写入、动态重建、取消订阅、双窗口调度器 |
+| [LayoutChecks.kt](../tests/LayoutChecks.kt) | 视口尺寸、扩展 CSS、字体继承、动态背景模糊、滚动范围和内容收缩后的偏移修正 |
 | [CatalogChecks.kt](../tests/CatalogChecks.kt) | SVG 图层、Ant 输入和开关、样式绑定、语言切换、路由往返、图标筛选与翻页 |
 | [ModuleChecks.kt](../tests/ModuleChecks.kt) | Ant 表单与进度联动、语言回退和复数、路由类型约束、查询参数、重定向和未找到页面 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
