@@ -22,7 +22,7 @@ if (!toggle.Checked) throw new InvalidOperationException();
 toggle.Unmount(arena);
 ```
 
-For desktop applications, register the design system with `ShadHosting.INSTANCE.UseShadcn(builder)`. Access the default theme through `ShadTheme.Companion.Light` or create one with `ShadTheme.Companion.Create(ShadStyle.Vega, ShadColor.Blue, false, ShadColor.Neutral)`.
+For desktop applications, register the design system with `ShadHosting.INSTANCE.UseShadcn(builder)`. Access the default theme through `ShadTheme.Companion.Light` or create one with `ShadTheme.Companion.Create(ShadStyle.Vega, ShadColor.Blue, false, ShadColor.Neutral)`. Use `WithColor`, `WithRadius` and `WithCharts` to derive custom themes.
 
 The controls are exported directly by Kotlin in `shadcn.dll`. This preview changes the CLR API from 0.1.0-preview.1. Rebuild consuming applications and keep the bundled `shadcn.interop.dll` with the main assembly. The date callbacks and panel size reader use named CLR delegates so that C# retains nullable value types.
 

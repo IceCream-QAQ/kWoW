@@ -73,6 +73,65 @@ internal data class Palette(
     val SidebarRing: ColorRgba,
 )
 
+@kotlin.clr.ClrEnum
+enum class ColorToken(value: Int) {
+    Background(0),
+    Foreground(1),
+    Card(2),
+    CardForeground(3),
+    Popover(4),
+    PopoverForeground(5),
+    Primary(6),
+    PrimaryForeground(7),
+    Secondary(8),
+    SecondaryForeground(9),
+    Muted(10),
+    MutedForeground(11),
+    Accent(12),
+    AccentForeground(13),
+    Destructive(14),
+    Border(15),
+    Input(16),
+    Ring(17),
+    Sidebar(18),
+    SidebarForeground(19),
+    SidebarPrimary(20),
+    SidebarPrimaryForeground(21),
+    SidebarAccent(22),
+    SidebarAccentForeground(23),
+    SidebarBorder(24),
+    SidebarRing(25),
+}
+
+internal fun Palette.withColor(token: ColorToken, value: ColorRgba): Palette = when (token) {
+    ColorToken.Background -> copy(Background = value)
+    ColorToken.Foreground -> copy(Foreground = value)
+    ColorToken.Card -> copy(Card = value)
+    ColorToken.CardForeground -> copy(CardForeground = value)
+    ColorToken.Popover -> copy(Popover = value)
+    ColorToken.PopoverForeground -> copy(PopoverForeground = value)
+    ColorToken.Primary -> copy(Primary = value)
+    ColorToken.PrimaryForeground -> copy(PrimaryForeground = value)
+    ColorToken.Secondary -> copy(Secondary = value)
+    ColorToken.SecondaryForeground -> copy(SecondaryForeground = value)
+    ColorToken.Muted -> copy(Muted = value)
+    ColorToken.MutedForeground -> copy(MutedForeground = value)
+    ColorToken.Accent -> copy(Accent = value)
+    ColorToken.AccentForeground -> copy(AccentForeground = value)
+    ColorToken.Destructive -> copy(Destructive = value)
+    ColorToken.Border -> copy(Border = value)
+    ColorToken.Input -> copy(Input = value)
+    ColorToken.Ring -> copy(Ring = value)
+    ColorToken.Sidebar -> copy(Sidebar = value)
+    ColorToken.SidebarForeground -> copy(SidebarForeground = value)
+    ColorToken.SidebarPrimary -> copy(SidebarPrimary = value)
+    ColorToken.SidebarPrimaryForeground -> copy(SidebarPrimaryForeground = value)
+    ColorToken.SidebarAccent -> copy(SidebarAccent = value)
+    ColorToken.SidebarAccentForeground -> copy(SidebarAccentForeground = value)
+    ColorToken.SidebarBorder -> copy(SidebarBorder = value)
+    ColorToken.SidebarRing -> copy(SidebarRing = value)
+}
+
 internal fun surface(color: ShadColor, dark: Boolean): Palette = when (color) {
     ShadColor.Neutral -> if (dark) Palette(
         Background = C(0xFF0A0A0Au),

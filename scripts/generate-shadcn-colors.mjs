@@ -65,7 +65,12 @@ const code = [
     "private fun C(packed: UInt) = ColorRgba.FromPacked(packed)", "",
     "internal data class Palette(",
     ...fields.map(name => "    val " + name + ": ColorRgba,"), ")","",
-
+    "@kotlin.clr.ClrEnum", "enum class ColorToken(value: Int) {",
+    ...fields.map((name, i) => "    " + name + "(" + i + "),"),
+    "}", "",
+    "internal fun Palette.withColor(token: ColorToken, value: ColorRgba): Palette = when (token) {",
+    ...fields.map(name => "    ColorToken." + name + " -> copy(" + name + " = value)"),
+    "}", ""
 ]
 const value = input => packed(input).replace(")", "u)")
 for (const base of [true, false]) {

@@ -87,6 +87,14 @@ foreach (var type in controls)
     using var instance = Activator.CreateInstance(type) as ShadComponent
         ?? throw new InvalidOperationException($"Cannot construct {type.Name}");
 }
+var palette = ShadTheme.Companion.Create(ShadStyle.Vega, ShadColor.Blue, false, ShadColor.Neutral);
+var customPalette = palette.WithColor(ColorToken.Primary, palette.Background).WithRadius(6f);
+if (!typeof(Variant).IsEnum || palette.Style != ShadStyle.Vega || palette.Color != ShadColor.Blue ||
+    customPalette.Radius != 6f || ShadTheme.Companion.Light.Style != ShadStyle.Nova ||
+    customPalette.Primary.Packed != palette.Background.Packed || palette.Primary.Packed == palette.Background.Packed)
+    throw new InvalidOperationException("Kotlin theme defaults or enum representation changed");
+Action<WowUI.Hosting.IWowUIBuilder> configure = builder => ShadHosting.INSTANCE.UseShadcn(builder, () => palette);
+GC.KeepAlive(configure);
 using var calendar = new RangeCalendar();
 var selectionCount = 0;
 calendar.RangeChanged = (DateOnly? start, DateOnly? end) =>

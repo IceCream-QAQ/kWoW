@@ -117,6 +117,13 @@ private constructor(
 
     fun WithCharts(color: ShadColor) = ShadTheme(Style, Color, BaseColor, IsDark, chartPalette(color), palette, Radius)
 
+    fun WithCharts(charts: ShadChartColors) = ShadTheme(Style, Color, BaseColor, IsDark, charts, palette, Radius)
+
+    fun WithColor(token: ColorToken, value: ColorRgba) =
+        ShadTheme(Style, Color, BaseColor, IsDark, Charts, palette.withColor(token, value), Radius)
+
+    fun WithRadius(radius: Float) = ShadTheme(Style, Color, BaseColor, IsDark, Charts, palette, radius)
+
     companion object {
         val Light: ShadTheme = Create()
         val Dark: ShadTheme = Create(dark = true)
