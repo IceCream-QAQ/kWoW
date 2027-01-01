@@ -4,6 +4,10 @@ Add typed routes, redirects, navigation links and outlets to [kWoW](https://gith
 
 Reference `WowUI.Kotlin.Router` in a `net11.0` project using `DotKt.Sdk/0.9.44`. Register your routes on the application builder, then put a `RouterOutlet()` in the view.
 
+```sh
+dotnet package add WowUI.Kotlin.Router --version 0.1.0-preview.2
+```
+
 ```kotlin
 import WowUI.Hosting.IWowUIBuilder
 import wowui.kotlin.*

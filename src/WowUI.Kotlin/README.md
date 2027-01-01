@@ -4,6 +4,10 @@ Build reactive [WowUI](https://github.com/joesdu/wow-ui) views with the core [kW
 
 Reference `WowUI.Kotlin` in a `net11.0` project using `DotKt.Sdk/0.9.44`. Desktop projects can reference `WowUI.Kotlin.Hosting` to bring in this package transitively.
 
+```sh
+dotnet package add WowUI.Kotlin --version 0.1.0-preview.2
+```
+
 ```kotlin
 import wowui.kotlin.*
 

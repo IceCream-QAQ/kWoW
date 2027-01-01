@@ -4,6 +4,10 @@ Display Lucide icons in [kWoW](https://github.com/IceCream-QAQ/kWoW) views by na
 
 Reference `WowUI.Kotlin.Icons` in a `net11.0` project using `DotKt.Sdk/0.9.44`.
 
+```sh
+dotnet package add WowUI.Kotlin.Icons --version 0.1.0-preview.2
+```
+
 ```kotlin
 import wowui.kotlin.*
 import wowui.kotlin.icons.*

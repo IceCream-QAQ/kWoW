@@ -4,6 +4,10 @@ Run [kWoW](https://github.com/IceCream-QAQ/kWoW) views in one or more native des
 
 Reference `WowUI.Kotlin.Hosting` in a `net11.0` executable using `DotKt.Sdk/0.9.44`. It brings in `WowUI.Kotlin` and WowUI.Desktop 0.2.1. Compiling Kotlin requires the .NET 11 SDK, .NET 10 runtime (10.0.12 or a later patch) and Java 21+.
 
+```sh
+dotnet package add WowUI.Kotlin.Hosting --version 0.1.0-preview.2
+```
+
 ```kotlin
 import wowui.kotlin.*
 import wowui.kotlin.hosting.*

@@ -4,6 +4,10 @@ Use reactive language changes, fallbacks, named parameters and plural forms in [
 
 Reference `WowUI.Kotlin.Localization` in a `net11.0` project using `DotKt.Sdk/0.9.44`.
 
+```sh
+dotnet package add WowUI.Kotlin.Localization --version 0.1.0-preview.2
+```
+
 ```kotlin
 import wowui.kotlin.*
 import wowui.kotlin.localization.*
