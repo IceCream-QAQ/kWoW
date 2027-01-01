@@ -2,9 +2,9 @@
 
 [项目首页](../README.md) · [NuGet 安装](nuget.md) · [Kotlin DSL](#kotlin-dsl) · [直接使用 C#](#直接使用-c) · [78 组组件索引](shadcn-components.md) · [成员核对表](shadcn-api.md) · [341 项复核](shadcn-341.md) · [渲染对比](shadcn-render.md) · [交互图鉴](../samples/ShadcnGallery.kt) · [覆盖测试](../tests/ShadcnGalleryChecks.kt)
 
-在仓库根目录运行 `./scripts/run.sh shadcn --route=/components` 打开组件图鉴。使用 `--route=/components/overlays` 直接体验对话框、抽屉、通知和分步引导。
+在仓库根目录运行 `dotnet run --project tools/Build -- run shadcn --route=/components` 打开组件图鉴。使用 `--route=/components/overlays` 直接体验对话框、抽屉、通知和分步引导。
 
-运行 `./scripts/run.sh shadcn`，点击窗口右上角的 **Nova · Neutral** 切换风格和配色。也可以用 `./scripts/run.sh shadcn --route=/themes --dark` 直接查看深色主题面板。编辑活动名称时按回车即可保存本次会话的草稿。
+运行 `dotnet run --project tools/Build -- run shadcn`，点击窗口右上角的 **Nova · Neutral** 切换风格和配色。也可以用 `dotnet run --project tools/Build -- run shadcn --route=/themes --dark` 直接查看深色主题面板。编辑活动名称时按回车即可保存本次会话的草稿。
 
 | 模块 | NuGet 包 | 使用方式 |
 | --- | --- | --- |
@@ -380,4 +380,4 @@ control.Unmount(arena);
 
 [Styles.kt](../src/shadcn/Kotlin/Styles.kt) 和各控件把相应样式表映射为原生布局与样式。字体由系统提供，实际字形、抗锯齿、动效等与浏览器会有差别。组件范围以 Vue 参考库 0.7.1 的 78 组为准，参见[桌面实现的约定](shadcn-components.md#桌面实现的约定)。
 
-[颜色生成脚本](../scripts/generate-shadcn-colors.mjs) 把官方 OKLCH 值转换为 8 位 sRGB，超出范围的通道会裁剪。同步时将上游 `apps/v4/registry/themes.ts` 保存到本机，运行 `node scripts/generate-shadcn-colors.mjs /path/to/themes.ts`，检查 [Palettes.g.kt](../src/shadcn/Kotlin/Palettes.g.kt) 的差异。生成结果随仓库提交，常规构建无需 Node.js。随原生包分发的 [MIT 许可](../src/shadcn/SHADCN-LICENSE.txt) 适用于源自 shadcn/ui 的部分。
+[Kotlin 配色生成器](../tools/Build/Shadcn/Colors.kt) 把官方 OKLCH 值转换为 8 位 sRGB，超出范围的通道会裁剪。同步时将上游 `apps/v4/registry/themes.ts` 保存到本机，运行 `dotnet run --project tools/Build -- shadcn colors /path/to/themes.ts`，检查 [Palettes.g.kt](../src/shadcn/Kotlin/Palettes.g.kt) 的差异。加上 `--check` 可只比较结果。生成文件随仓库提交，常规构建无需 Node.js。随原生包分发的 [MIT 许可](../src/shadcn/SHADCN-LICENSE.txt) 适用于源自 shadcn/ui 的部分。

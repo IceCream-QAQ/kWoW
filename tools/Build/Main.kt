@@ -16,6 +16,7 @@ private val usage =
           check [directory] [--write-checksums]   Validate a package directory
           test-packages                    Offline checks including deliberate package corruption
           version [--tag vX.Y.Z] | ids | availability --version X.Y.Z
+          shadcn colors <themes.ts> [--check] | audit [reference directory] [--check]
         Use --version X.Y.Z for an explicit build version and --packages DIR to select the package directory.
         Only the GitHub Actions delivery job can upload packages.
     """
@@ -142,6 +143,7 @@ private fun dispatch(args: List<String>) {
             require(args.size == 1)
             println(packages.keys.joinToString("\n"))
         }
+        "shadcn" -> shadcn(args.drop(1))
         else -> {
             val plan = options(command, args.drop(1))
             when (command) {
