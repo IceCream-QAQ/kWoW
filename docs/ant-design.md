@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [NuGet 安装](nuget.md) · [开发指南](guide.md) · [图鉴源码](../samples/catalog)
 
-运行 `./scripts/run.sh catalog` 打开图鉴。左侧支持按 Kotlin 函数名或中文控件名搜索，点击结果可在页面顶部查看调用片段。每页都有重置按钮、可折叠代码和本页控件索引。切换页面、主题或语言会保留由页面模型持有的状态。
+运行 `dotnet run --project tools/Build -- run catalog` 打开图鉴。左侧支持按 Kotlin 函数名或中文控件名搜索，点击结果可在页面顶部查看调用片段。每页都有重置按钮、可折叠代码和本页控件索引。切换页面、主题或语言会保留由页面模型持有的状态。
 
 下表覆盖 [WowUI.AntDesign 0.2.1](https://github.com/joesdu/wow-ui/tree/c75cf9f8facfec4cf363bb0f5d126acf7ec26062/src/WowUI.AntDesign) 中 102 个公开、非抽象的 `WowComponent` 子类。泛型类型按声明计一次，复合组件的面板、表单项和宿主分别计入。Mobile、Charts、X 和 Web3 是独立的包。
 
@@ -23,7 +23,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [海岸工作室](../samples/catalog/Studio.kt)
 
-`./scripts/run.sh catalog --route=/studio`
+`dotnet run --project tools/Build -- run catalog --route=/studio`
 
 调整右侧控件，看看灯塔、帆船和海面的变化。
 
@@ -38,7 +38,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [按钮与排版](../samples/catalog/Basics.kt)
 
-`./scripts/run.sh catalog --route=/basics`
+`dotnet run --project tools/Build -- run catalog --route=/basics`
 
 试用不同层级的文字与操作，点击任一按钮可查看响应。
 
@@ -56,7 +56,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [布局与栅格](../samples/catalog/Basics.kt)
 
-`./scripts/run.sh catalog --route=/layout`
+`dotnet run --project tools/Build -- run catalog --route=/layout`
 
 拖动分隔条调整面板宽度，对比 24 栅格和瀑布流。
 
@@ -73,7 +73,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [窗口与页面](../samples/catalog/Basics.kt)
 
-`./scripts/run.sh catalog --route=/window`
+`dotnet run --project tools/Build -- run catalog --route=/window`
 
 在嵌入式窗口中收起侧栏，切换局部控件尺寸。
 
@@ -90,7 +90,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [导航与步骤](../samples/catalog/Navigation.kt)
 
-`./scripts/run.sh catalog --route=/navigation`
+`dotnet run --project tools/Build -- run catalog --route=/navigation`
 
 点击菜单或锚点切换站点，体验不同的操作入口。
 
@@ -106,7 +106,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [输入与联想](../samples/catalog/Inputs.kt)
 
-`./scripts/run.sh catalog --route=/inputs`
+`dotnet run --project tools/Build -- run catalog --route=/inputs`
 
 输入城市名获得建议，输入 @ 提及成员。密码和验证码仅用于演示。
 
@@ -123,7 +123,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [选择与评分](../samples/catalog/Choices.kt)
 
-`./scripts/run.sh catalog --route=/choices`
+`dotnet run --project tools/Build -- run catalog --route=/choices`
 
 选择巡检时段、任务与标记颜色，观察下方的绑定值。
 
@@ -140,7 +140,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [日期与时间](../samples/catalog/Choices.kt)
 
-`./scripts/run.sh catalog --route=/dates`
+`dotnet run --project tools/Build -- run catalog --route=/dates`
 
 选择出发时间，再调整日历和巡检范围。
 
@@ -154,7 +154,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [表单与上传](../samples/catalog/Inputs.kt)
 
-`./scripts/run.sh catalog --route=/forms`
+`dotnet run --project tools/Build -- run catalog --route=/forms`
 
 填写站名并提交校验。附件使用本地示例数据，不会上传文件。
 
@@ -167,7 +167,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [卡片与标签](../samples/catalog/Cards.kt)
 
-`./scripts/run.sh catalog --route=/cards`
+`dotnet run --project tools/Build -- run catalog --route=/cards`
 
 点击关注标签、展开折叠面板，查看站点信息。
 
@@ -187,7 +187,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [图片与媒体](../samples/catalog/Media.kt)
 
-`./scripts/run.sh catalog --route=/media`
+`dotnet run --project tools/Build -- run catalog --route=/media`
 
 点击图片打开预览，使用轮播箭头切换海岸时刻。
 
@@ -201,7 +201,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [表格与列表](../samples/catalog/Records.kt)
 
-`./scripts/run.sh catalog --route=/table`
+`dotnet run --project tools/Build -- run catalog --route=/table`
 
 点击 ID 或气温排序，点击行选择站点。
 
@@ -214,7 +214,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [树形与穿梭](../samples/catalog/Choices.kt)
 
-`./scripts/run.sh catalog --route=/tree`
+`dotnet run --project tools/Build -- run catalog --route=/tree`
 
 展开目录，选择站点，或把检查项目移动到右侧。
 
@@ -226,7 +226,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [统计与加载](../samples/catalog/Feedback.kt)
 
-`./scripts/run.sh catalog --route=/status`
+`dotnet run --project tools/Build -- run catalog --route=/status`
 
 拖动滑块改变进度，切换加载状态对比内容和骨架屏。
 
@@ -242,7 +242,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [弹窗与引导](../samples/catalog/Feedback.kt)
 
-`./scripts/run.sh catalog --route=/overlays`
+`dotnet run --project tools/Build -- run catalog --route=/overlays`
 
 试试悬停、点击和确认。按 Esc 可关闭最上层浮窗。
 
@@ -257,7 +257,7 @@ dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 
 ## [消息与通知](../samples/catalog/Feedback.kt)
 
-`./scripts/run.sh catalog --route=/messages`
+`dotnet run --project tools/Build -- run catalog --route=/messages`
 
 触发短消息、角落通知或应用级对话框。
 

@@ -13,7 +13,7 @@
 | [Kotlin 提醒设置](nuget.md#kotlin-桌面应用) | `WowUI.Kotlin.Hosting`、`WowUI.Kotlin.Shadcn` | 传递引入核心 DSL 和原生控件，无窗口运行三帧后正常退出。 |
 | Kotlin 组件图鉴 | Hosting、Shadcn 绑定、AntDesign、Icons、Router、Localization | 还原全部 8 个包，shadcn 图鉴、浮层页及 Ant Design 日期页均通过无窗口检查。 |
 
-复测公开包时请使用[独立项目示例](nuget.md)。`./scripts/verify.sh --nuget-org` 用于发布前验证，kWoW 的包来自本地构建，第三方依赖来自 NuGet.org。
+复测公开包时请使用[独立项目示例](nuget.md)。`dotnet run --project tools/Build -- verify --nuget-org` 用于发布前验证，kWoW 的包来自本地构建，第三方依赖来自 NuGet.org。
 
 ## 实现边界
 
@@ -35,12 +35,11 @@
 
 ## 复现
 
-在项目根目录运行 `./scripts/verify.sh`。首次还原只需要访问 NuGet.org。NuGet 工作流在 Ubuntu 上只运行无窗口检查，验证组件声明、挂载后的数据和交互状态，以及打包和隔离安装。指定版本、隔离输出目录和标签发布演练见 [NuGet 发布指南](releasing.md)。
+在项目根目录运行 `dotnet run --project tools/Build -- test` 做无窗口回归，或运行 `dotnet run --project tools/Build -- verify` 加上本地打包和隔离安装。首次还原只需要访问 NuGet.org。NuGet 工作流在 Ubuntu 上只运行无窗口检查，验证组件声明、挂载后的数据和交互状态，以及打包和隔离安装。指定版本、隔离输出目录和标签发布演练见 [NuGet 发布指南](releasing.md)。
 
-在有图形桌面和 GPU 的机器上，使用 `./scripts/verify.sh --desktop` 同时检查真实窗口。完成 Release 构建后可以分别复测两种后端。
+在有图形桌面和 GPU 的机器上，使用 `dotnet run --project tools/Build -- verify --desktop` 同时检查真实窗口。完成 Release 构建后可以分别复测两种后端。
 
 ```sh
-source scripts/env.sh
 dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer gpu
 dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 ```
@@ -48,14 +47,14 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 只想验证一个页面并保存图像时，可使用以下命令。
 
 ```sh
-./scripts/run.sh catalog --smoke-test 4 --screenshot artifacts/light.bmp
-./scripts/run.sh catalog --dark --smoke-test 4 --screenshot artifacts/dark.bmp
-./scripts/run.sh catalog --route=/choices --smoke-test 4 --screenshot artifacts/choices.bmp
-./scripts/run.sh catalog --route=/navigation --smoke-test 4 --screenshot artifacts/navigation.bmp
-./scripts/run.sh shadcn --smoke-test 4 --screenshot artifacts/shadcn.bmp
-./scripts/run.sh shadcn --route=/themes --dark --smoke-test 4 --screenshot artifacts/shadcn-themes.bmp
-./scripts/run.sh shadcn --route=/components --smoke-test 4 --screenshot artifacts/shadcn-components.bmp
-./scripts/run.sh shadcn --route=/components/tables --dark --smoke-test 4 --screenshot artifacts/shadcn-tables.bmp
+dotnet run --project tools/Build -- run catalog --smoke-test 4 --screenshot artifacts/light.bmp
+dotnet run --project tools/Build -- run catalog --dark --smoke-test 4 --screenshot artifacts/dark.bmp
+dotnet run --project tools/Build -- run catalog --route=/choices --smoke-test 4 --screenshot artifacts/choices.bmp
+dotnet run --project tools/Build -- run catalog --route=/navigation --smoke-test 4 --screenshot artifacts/navigation.bmp
+dotnet run --project tools/Build -- run shadcn --smoke-test 4 --screenshot artifacts/shadcn.bmp
+dotnet run --project tools/Build -- run shadcn --route=/themes --dark --smoke-test 4 --screenshot artifacts/shadcn-themes.bmp
+dotnet run --project tools/Build -- run shadcn --route=/components --smoke-test 4 --screenshot artifacts/shadcn-components.bmp
+dotnet run --project tools/Build -- run shadcn --route=/components/tables --dark --smoke-test 4 --screenshot artifacts/shadcn-tables.bmp
 ```
 
 以上命令使用 [WowUI 的渲染表面读取接口](https://github.com/joesdu/wow-ui/blob/v0.2.1/src/WowUI.Desktop/WowUIDesktopSession.cs#L883-L956)。后端须支持取帧，无窗口模式无法导出 BMP。请求截图会再渲染一帧，故指定 4 帧时本次实际显示了 5 帧。README 使用这些渲染帧转存的 PNG。
@@ -76,12 +75,12 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [ShadcnMemberChecks.kt](../tests/ShadcnMemberChecks.kt) | 范围滑块、表单校验、取消清空、标签粘贴、浮层首帧定位、问卷回退和重置、跨月、合并单元格、图表悬停、异步上传重试与取消 |
 | [ShadcnRender.kt](../tests/ShadcnRender.kt) | 按[复测说明](../scripts/shadcn/README.md)另行取帧。与实际 Vue 组件做 156 对[明暗画面对比](shadcn-render.md)，并验证浮层尺寸和图片解码 |
 | [AntDesignChecks.kt](../tests/AntDesignChecks.kt) | 从已安装程序集枚举原生类型和 Kotlin 入口，逐页记录挂载类型，核对 102 个用法入口。覆盖搜索、历史、重置、主题、窗口缩放后打开浮层、表单、时间范围、图片解码、预览与表格排序等交互。 |
-| [verify-package.sh](../scripts/verify-package.sh) | 用两个标准 C# 工程分别引用原生包和绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
-| [包清单检查](../packaging/nuget.py) 和 [发布测试](../packaging/test_nuget.py) | 校验包 ID、元数据、依赖、程序集版本、提交号、文档、图标、许可证及 SHA-256。覆盖无效标签、同版本冲突、索引错误、缺包、混入旧包及文件被替换。 |
+| [隔离安装验证](../tools/Build/Consumers.kt) | 用标准 C# 工程分别验证原生包 README、文档示例与绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
+| [包清单检查](../tools/Build/Packages.kt) 和 [发布测试](../tools/Build/PackageTests.kt) | 校验包 ID、元数据、依赖、程序集版本、提交号、文档、图标、许可证及 SHA-256。覆盖无效标签、同版本冲突、索引错误、缺包、混入旧包及文件被替换。 |
 
 ## shadcn 本地打包回归
 
-从仓库根目录运行 `./scripts/verify.sh`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.interop.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查全部 78 个 Kotlin 控件的反射发现和实例化、派生类重写、可空值委托、主题修改、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
+从仓库根目录运行 `dotnet run --project tools/Build -- verify`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.interop.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查全部 78 个 Kotlin 控件的反射发现和实例化、派生类重写、可空值委托、主题修改、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
 
 ## 历史桌面验证记录（Kotlin 直接导出前）
 

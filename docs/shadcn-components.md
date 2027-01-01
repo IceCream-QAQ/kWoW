@@ -4,7 +4,7 @@
 
 以下按 [@icecreamqaq/shadcn v0.7.1 组件目录](https://shadcn.icecreamqaq.com/components/) 的 78 组公开入口整理。名称链接到对应的 Vue 参考页，后两列分别链接到直接导出 C# API 的 Kotlin 类和 kWoW DSL 绑定。计数以组件组为单位，`TabPane`、`TableColumn`、`MenuItem` 等条目声明由父级管理。
 
-运行 `./scripts/run.sh shadcn --route=/components`，从左侧选择页面。右上角可切换风格和配色，左下角控制深色模式。也可以直接运行 `./scripts/run.sh shadcn --route=/components/tables --dark` 查看深色表格页。
+运行 `dotnet run --project tools/Build -- run shadcn --route=/components`，从左侧选择页面。右上角可切换风格和配色，左下角控制深色模式。也可以直接运行 `dotnet run --project tools/Build -- run shadcn --route=/components/tables --dark` 查看深色表格页。
 
 片段省略了外层 `ui` 块、属性声明和业务回调。`::name` 等表示与 `state` 委托属性双向绑定，`...` 表示自定义的插槽内容。需要同名按钮时显式导入 `shadcn.kwow.Button`。
 

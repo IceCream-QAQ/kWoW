@@ -122,7 +122,7 @@ fun main(args: Array<String>) {
 }
 ```
 
-在[控件索引](ant-design.md)里可以找到全部 102 个类型的用法和实现。运行 `./scripts/run.sh catalog` 打开 16 页图鉴，或用 `./scripts/run.sh catalog --route=/dates` 直接打开日期页。原来的明信片与 Lucide 邮戳示例改用 `./scripts/run.sh postcard`。
+在[控件索引](ant-design.md)里可以找到全部 102 个类型的用法和实现。运行 `dotnet run --project tools/Build -- run catalog` 打开 16 页图鉴，或用 `dotnet run --project tools/Build -- run catalog --route=/dates` 直接打开日期页。原来的明信片与 Lucide 邮戳示例改用 `dotnet run --project tools/Build -- run postcard`。
 
 | 需求 | 用法和示例 |
 | --- | --- |
@@ -221,9 +221,9 @@ kWoW 在所有桌面平台上默认使用 WowUI.Gpu。在 `application` 块里�
 所有示例均接受 `--renderer impeller` 和 `--renderer gpu`，也支持上游别名 `--engine`。图鉴支持 `--theme light`、`--theme dark` 和 `--theme dark-compact`。保留了 `--dark` 简写。切换明暗时保留紧凑布局。可组合参数直接检查某一页。
 
 ```sh
-./scripts/run.sh catalog --renderer impeller --theme dark-compact --route=/table
-./scripts/run.sh shadcn --dark --route=/themes
-./scripts/run.sh shadcn --route=/components
+dotnet run --project tools/Build -- run catalog --renderer impeller --theme dark-compact --route=/table
+dotnet run --project tools/Build -- run shadcn --dark --route=/themes
+dotnet run --project tools/Build -- run shadcn --route=/components
 ```
 
 `headless` 会挂载组件并运行首帧，测试结束或抛出异常时释放会话与应用。可以在测试块内使用 `Input` 派发事件，用 `RenderFrame(16.0)` 推进一帧，再从 `Arena` 读取节点。具体见 [Checks.kt](../tests/Checks.kt) 和 [CatalogChecks.kt](../tests/CatalogChecks.kt)。

@@ -8,7 +8,7 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ## shadcn
 
-[78 组组件](docs/shadcn-components.md)覆盖 [@icecreamqaq/shadcn 0.7.1 的组件目录](https://shadcn.icecreamqaq.com/components/)。每组都提供 [WowUI 原生控件](src/shadcn)和 [Kotlin DSL](src/shadcn.kwow)。运行 `./scripts/run.sh shadcn --route=/components` 打开 10 页交互图鉴。右上角可切换 8 种风格和 24 套配色，默认使用 **Nova + Neutral（中性灰）**。
+[78 组组件](docs/shadcn-components.md)覆盖 [@icecreamqaq/shadcn 0.7.1 的组件目录](https://shadcn.icecreamqaq.com/components/)。每组都提供 [WowUI 原生控件](src/shadcn)和 [Kotlin DSL](src/shadcn.kwow)。运行 `dotnet run --project tools/Build -- run shadcn --route=/components` 打开 10 页交互图鉴。右上角可切换 8 种风格和 24 套配色，默认使用 **Nova + Neutral（中性灰）**。
 
 | [组件图鉴](samples/ShadcnGallery.kt) | [表格与图表](docs/shadcn-components.md#表格与图表) |
 | :--- | :--- |
@@ -145,20 +145,20 @@ fun main(args: Array<String>) {
 
 ## 运行示例
 
-克隆本仓库后，在仓库根目录运行以下任一命令。脚本优先使用项目内的 `.tools/dotnet`，也支持已安装的 .NET SDK。
+在仓库根目录用 [Kotlin 构建工具](tools/Build/README.md) 启动示例。首次使用请准备 .NET 11 SDK、.NET 10 运行时和 JDK 21+。如果只安装了仓库本地 SDK，先将 `.tools/dotnet` 目录加入 `PATH`，确保能直接运行 `dotnet --version`。
 
 ```sh
-./scripts/run.sh shadcn
-./scripts/run.sh shadcn --route=/components
-./scripts/run.sh shadcn --route=/components/tables --dark
-./scripts/run.sh shadcn --route=/themes --dark
-./scripts/run.sh catalog
-./scripts/run.sh catalog --dark
-./scripts/run.sh catalog --renderer impeller --theme dark-compact
-./scripts/run.sh catalog --route=/table
-./scripts/run.sh postcard
-./scripts/run.sh counter
-./scripts/run.sh todo
+dotnet run --project tools/Build -- run shadcn
+dotnet run --project tools/Build -- run shadcn --route=/components
+dotnet run --project tools/Build -- run shadcn --route=/components/tables --dark
+dotnet run --project tools/Build -- run shadcn --route=/themes --dark
+dotnet run --project tools/Build -- run catalog
+dotnet run --project tools/Build -- run catalog --dark
+dotnet run --project tools/Build -- run catalog --renderer impeller --theme dark-compact
+dotnet run --project tools/Build -- run catalog --route=/table
+dotnet run --project tools/Build -- run postcard
+dotnet run --project tools/Build -- run counter
+dotnet run --project tools/Build -- run todo
 ```
 
 | 示例 | 可以试试 |
@@ -183,6 +183,13 @@ dotnet run --project samples -- catalog --headless
 
 ## 本地打包与使用
 
-开发本仓库时，`./scripts/verify.sh` 运行无窗口测试，将 `0.1.0-dev` 的 8 个包和 `SHA256SUMS` 写入 `artifacts/packages/`，再用独立项目验证安装。加上 `--nuget-org` 可从官方源重新还原第三方依赖，kWoW 的包仍来自本地构建。真实窗口验证可在有图形桌面的机器上另加 `--desktop`。
+[构建工具](tools/Build/README.md)与组件库分开编译。日常构建、headless 回归和打包只需要 .NET、Java 和 Git。
+
+```sh
+dotnet run --project tools/Build -- test
+dotnet run --project tools/Build -- verify
+```
+
+`test` 运行无窗口测试。`verify` 还会将 `0.1.0-dev` 的 8 个包和 `SHA256SUMS` 写入 `artifacts/packages/`，再用独立项目验证安装。加上 `--nuget-org` 可从官方源重新还原第三方依赖，kWoW 的包仍来自本地构建。真实窗口验证可在有图形桌面的机器上另加 `--desktop`。
 
 [本地包源设置](docs/releasing.md#使用本地开发包) · [NuGet 发布指南](docs/releasing.md) · [开发指南](docs/guide.md) · [构建与验证范围](docs/verification.md) · [Apache 2.0](LICENSE)
