@@ -6,7 +6,7 @@
 
 从[计数器](../README.md#写一个计数器)开始，只需一个使用 `DotKt.Sdk/0.9.44` 的 `net11.0` 可执行项目和 `WowUI.Kotlin.Hosting`。Hosting 会引入核心 DSL。要同时使用 shadcn，可以直接复制[提醒设置项目](nuget.md#kotlin-桌面应用)的 `.csproj` 和 `Main.kt`。
 
-下文的可选模块都使用 NuGet.org 上的 `0.1.0-preview.1`。在同一个项目中按需执行[对应的安装命令](nuget.md#按需安装)。每个包含 `fun main` 的示例都可以单独替换 `Main.kt`，用 `dotnet run -- --headless` 检查挂载。
+下文的可选模块都使用 NuGet.org 上的 `0.1.0-preview.2`。在同一个项目中按需执行[对应的安装命令](nuget.md#按需安装)。每个包含 `fun main` 的示例都可以单独替换 `Main.kt`，用 `dotnet run -- --headless` 检查挂载。
 
 ## 从 kAwA 迁移
 

@@ -8,10 +8,10 @@
 
 ## 使用约定
 
-已有 [Kotlin 桌面项目](../README.md#写一个计数器)可以在 `.csproj` 所在目录安装 [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.1)，然后将 `Main.kt` 替换为[音量设置示例](guide.md#ant-design)。
+已有 [Kotlin 桌面项目](../README.md#写一个计数器)可以在 `.csproj` 所在目录安装 [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.2)，然后将 `Main.kt` 替换为[音量设置示例](guide.md#ant-design)。
 
 ```sh
-dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.1
+dotnet package add WowUI.Kotlin.AntDesign --version 0.1.0-preview.2
 ```
 
 在应用启动时调用 `builder.antDesign()`，在视图文件中导入 `wowui.kotlin.antdesign.*`。表格中的片段展示调用形式，参数、状态属性和回调由所在视图提供。点击控件名可查看封装源码，点击页面标题可查看完整示例。
