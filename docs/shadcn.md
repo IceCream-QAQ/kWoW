@@ -8,10 +8,10 @@
 
 | 模块 | NuGet 包 | 使用方式 |
 | --- | --- | --- |
-| [shadcn](../src/shadcn) | [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | C# 工程用 `using shadcn;`。直接使用原生控件，无需 kWoW DSL |
-| [shadcn.kwow](../src/shadcn.kwow) | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
+| [shadcn](../src/shadcn) | [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.2) | C# 工程用 `using shadcn;`。直接使用原生控件，无需 kWoW DSL |
+| [shadcn.kwow](../src/shadcn.kwow) | [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.2) | 按名称导入，例如 `import shadcn.kwow.Card`。自动引入 `WowUI.Shadcn` 和 `WowUI.Kotlin` |
 
-两个包都已在 NuGet.org 发布 `0.1.0-preview.1`，目标为 .NET 11 和 WowUI 0.2.1。该版本的原生包可以单独安装，无需 Kotlin 运行时。当前源码版的原生包和绑定包都依赖 `DotKt.Stdlib` 0.9.44。编译 Kotlin 时使用同版本的 `DotKt.Sdk`。
+两个包都已在 NuGet.org 发布 `0.1.0-preview.2`，目标为 .NET 11 和 WowUI 0.2.1。NuGet 自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用标准 .NET SDK，Kotlin 工程使用 `DotKt.Sdk/0.9.44`。从 `0.1.0-preview.1` 升级请先阅读[迁移说明](#组件实现与兼容性)。
 
 内置图标由 [WowUI.Lucide.Icons](../src/shadcn/Kotlin/Lifecycle.kt) 绘制。图标跟随主题颜色，尺寸使用逻辑像素。按钮负责焦点、点击和可访问名称。自定义 `indicator`、`close-icon`、`calendar-prev-icon` 等插槽会替换对应的默认图标。Kotlin 调用方可以继续显式传入自定义分隔符和按钮文字。
 
@@ -38,11 +38,11 @@
 新建项目可直接使用[安装指南中的 `Reminder.csproj`](nuget.md#kotlin-桌面应用)。已有 `DotKt.Sdk/0.9.44` 项目可按需添加以下两个包。
 
 ```sh
-dotnet package add WowUI.Kotlin.Hosting --version 0.1.0-preview.1
-dotnet package add WowUI.Kotlin.Shadcn --version 0.1.0-preview.1
+dotnet package add WowUI.Kotlin.Hosting --version 0.1.0-preview.2
+dotnet package add WowUI.Kotlin.Shadcn --version 0.1.0-preview.2
 ```
 
-将下面的代码保存为 `Main.kt`，运行 `dotnet run` 打开设置窗口，或运行 `dotnet run -- --headless` 做无窗口检查。在 `application` 中调用 `builder.shadcn()` 采用默认主题。这里传入读取 `page.dark` 的函数，让主题随开关切换。
+将下面的代码保存为 `Main.kt`，运行 `dotnet run` 打开设置窗口，或运行 `dotnet run -- --headless` 做无窗口检查。在 `application` 中调用 `builder.shadcn()` 采用默认主题。下面的主题回调读取 `page.dark`，随开关切换明暗，并用 `WithRadius(8f)` 设置基础圆角。
 
 ```kotlin
 import shadcn.kwow.Button
@@ -79,7 +79,7 @@ class Preferences : View() {
 fun main(args: Array<String>) {
     val page = Preferences()
     application(args) {
-        builder.shadcn { shadTheme(dark = page.dark) }
+        builder.shadcn { shadTheme(dark = page.dark).WithRadius(8f) }
         window("设置") {
             size(460, 320)
             content { page }
@@ -131,7 +131,7 @@ Collapsible(defaultOpen = true) {
 - 7 种基础色为 Neutral、Stone、Zinc、Mauve、Olive、Mist、Taupe。每种都能作为完整配色使用。
 - 17 种彩色主题为 Amber、Blue、Cyan、Emerald、Fuchsia、Green、Indigo、Lime、Orange、Pink、Purple、Red、Rose、Sky、Teal、Violet、Yellow。选择彩色主题时，会在指定基础色上覆盖相应的色值。
 - 例如 `shadTheme(ShadStyle.Mira, ShadColor.Blue, dark = true, baseColor = ShadColor.Mist)`。示例中可以先点 Mist 再点 Blue。默认图表颜色跟随配色，也可用 `.WithCharts(ShadColor.Orange)` 单独指定。
-- `ShadTheme.Light` 和 `ShadTheme.Dark` 都使用 Nova 与 Neutral。给单个组件设置 `Theme` 可以覆盖窗口主题。源码版可通过 `WithColor` 修改颜色、通过 `WithRadius` 调整基础圆角。
+- `ShadTheme.Light` 和 `ShadTheme.Dark` 都使用 Nova 与 Neutral。给单个组件设置 `Theme` 可以覆盖窗口主题。在 `0.1.0-preview.2` 中可通过 `WithColor` 修改颜色、通过 `WithRadius` 调整基础圆角。
 
 ## 常用控件
 
@@ -310,7 +310,7 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
 
 ## 直接使用 C#
 
-在已有的 `net11.0` 项目中运行 `dotnet package add WowUI.Shadcn --version 0.1.0-preview.1` 即可。新建项目时，也可以直接在空目录中保存以下 `Notifications.csproj` 和 `Program.cs`。
+在已有的 `net11.0` 项目中运行 `dotnet package add WowUI.Shadcn --version 0.1.0-preview.2` 即可。新建项目时，也可以直接在空目录中保存以下 `Notifications.csproj` 和 `Program.cs`。
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -319,7 +319,7 @@ Form(defaultValue = "", modelValue = ::email, asyncSchema = { value, request ->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WowUI.Shadcn" Version="[0.1.0-preview.1]" />
+    <PackageReference Include="WowUI.Shadcn" Version="[0.1.0-preview.2]" />
   </ItemGroup>
 </Project>
 ```
@@ -332,10 +332,13 @@ using WowUI.Core;
 using shadcn;
 
 var arena = new NodeArena();
+var theme = ShadTheme.Companion.Create(ShadStyle.Nova, ShadColor.Neutral, false, ShadColor.Neutral)
+    .WithRadius(8f);
 var enabled = false;
 using var control = new Switch
 {
     Label = "Notifications",
+    Theme = theme,
     CheckedChanged = value => enabled = value
 };
 var node = control.Mount(arena, NodeId.None);
@@ -345,7 +348,7 @@ Console.WriteLine($"回调={enabled}, 开关={control.Checked}");
 control.Unmount(arena);
 ```
 
-使用上面的 `0.1.0-preview.1` 时，桌面应用在宿主构建时调用 `builder.UseShadcn()`。当前源码版的入口见[迁移说明](#组件实现与兼容性)。
+在 WowUI 桌面应用中调用 `ShadHosting.INSTANCE.UseShadcn(builder)` 注册默认主题。要使用上面创建的主题，可传入 `ShadHosting.INSTANCE.UseShadcn(builder, () => theme)`。
 
 如果 C# 还需要 Kotlin 绑定中的公开类型，可以改为引用 `WowUI.Kotlin.Shadcn`。两种方式都无需安装 `DotKt.Sdk`、`DotKt.Toolchain` 或 Java。参见 [C# 读取 Kotlin 计算属性](nuget.md#c-调用-kotlin-绑定)。
 
@@ -353,11 +356,11 @@ control.Unmount(arena);
 
 ## 组件实现与兼容性
 
-源码版由 DotKt 将 [78 组组件](shadcn-components.md) 的 Kotlin 声明和实现直接编译到 `shadcn.dll`。C# 仍然使用 `using shadcn;`。kWoW 仍然导入 [`shadcn.kwow`](../src/shadcn.kwow) 中的 DSL，已有示例可以原样重新编译。
+`0.1.0-preview.2` 使用 DotKt 将 [78 组组件](shadcn-components.md) 的 Kotlin 声明和实现直接编译到 `shadcn.dll`。C# 仍然使用 `using shadcn;`。kWoW 仍然导入 [`shadcn.kwow`](../src/shadcn.kwow) 中的 DSL，已有示例可以原样重新编译。
 
-**从 `0.1.0-preview.1` 升级时，重新编译应用及依赖这些类型的库。** 此预览版调整了 CLR 元数据。普通属性、对象初始化器、事件回调及挂载方式仍然可用。C# 调用方需要留意以下变化。
+**从 `0.1.0-preview.1` 升级时，重新编译应用及依赖这些类型的库。** `0.1.0-preview.2` 调整了 CLR 元数据。普通属性、对象初始化器、事件回调及挂载方式仍然可用。C# 调用方需要留意以下变化。
 
-| 操作 | 源码版 C# 写法 |
+| 操作 | `0.1.0-preview.2` 的 C# 写法 |
 | --- | --- |
 | 注册设计系统 | `ShadHosting.INSTANCE.UseShadcn(builder)` |
 | 默认主题 | `ShadTheme.Companion.Light` 和 `ShadTheme.Companion.Dark` |
