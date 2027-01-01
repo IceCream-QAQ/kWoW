@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [从 NuGet.org 安装](nuget.md) · [发布工作流](../.github/workflows/publish.yml) · [包元数据](../Directory.Build.props) · [发布说明](../packaging/RELEASE_NOTES.md)
 
-公开预览版 `0.1.0-preview.1` 已在 NuGet.org 上架。下面的流程供维护者构建、验证和发布新版本。
+[`0.1.0-preview.2` 的 8 个包](nuget.md)已在 NuGet.org 上架。可查看[本次发布工作流](https://github.com/IceCream-QAQ/kWoW/actions/runs/53008685236)和[公开包验证](verification.md#公开包验证)。下面的流程供维护者构建、验证和发布新版本。
 
 本地脚本没有上传命令。GitHub Actions 手动运行也只构建、测试和保存 GitHub 构建产物。只有向原仓库推送新的版本标签，并且管理员已显式启用对应发布模式，才会进入 NuGet 上传任务。
 
@@ -22,8 +22,8 @@
 [清单和校验器](../packaging/nuget.py)定义批次内容及上传顺序。目标框架为 `net11.0`。上游 WowUI 依赖固定为 `[0.2.1]`。源码构建的 8 个包都依赖 `DotKt.Stdlib` 0.9.44，编译工具不会传给使用者。`WowUI.Shadcn` 包含由 Kotlin 直接导出的 `shadcn.dll` 和 CLR 互操作程序集 `shadcn.interop.dll`。这两个程序集随同一个包交付。
 
 - 日常构建使用 `Directory.Build.props` 中的 `VersionPrefix` 和 `VersionSuffix`，当前组合为 `0.1.0-dev`。进入新的开发周期时更新前缀，并重新生成和检查依赖锁文件。
-- 本地演练和 Actions 手动演练可指定完整版本，例如 `0.1.0-preview.1`。不加 `v`。脚本把同一 `Version` 传给还原、构建、打包和隔离安装，避免只改包文件名。
-- 发布版本由 Git 标签决定。工作流从 `v0.1.0-preview.1` 得到 `0.1.0-preview.1`，从 `v0.1.0` 得到 `0.1.0`。使用三段数字和可选的小写预发布后缀。拒绝开发版标签、前导零、构建元数据和含路径的输入，避免多个标签落在同一 NuGet 版本上。
+- 本地演练和 Actions 手动演练可指定完整版本，例如 `0.1.0-preview.2`。不加 `v`。脚本把同一 `Version` 传给还原、构建、打包和隔离安装，避免只改包文件名。
+- 发布版本由 Git 标签决定。工作流从 `v0.1.0-preview.2` 得到 `0.1.0-preview.2`，从 `v0.1.0` 得到 `0.1.0`。使用三段数字和可选的小写预发布后缀。拒绝开发版标签、前导零、构建元数据和含路径的输入，避免多个标签落在同一 NuGet 版本上。
 - 先更新 [RELEASE_NOTES.md](../packaging/RELEASE_NOTES.md) 和受影响模块的 README，再将改动合入 `master`。包内链接和程序集版本会记录实际构建的 Git 提交。带有本地未提交修改的产物只适合演练。
 
 ## 本地演练
@@ -35,17 +35,17 @@
 ./scripts/verify.sh
 
 # 预览版，从 NuGet.org 还原第三方依赖。可在图形桌面另加 --desktop
-./scripts/verify.sh --version 0.1.0-preview.1 --nuget-org
+./scripts/verify.sh --version 0.1.0-preview.2 --nuget-org
 
 # 校验之前生成的预览包，复测隔离安装
-./scripts/verify-package.sh --version 0.1.0-preview.1 --nuget-org
+./scripts/verify-package.sh --version 0.1.0-preview.2 --nuget-org
 
 # 检查版本规则，模拟缺包、混版、内容变化及校验失败
-python3 -B packaging/test_nuget.py --version 0.1.0-preview.1 \
-  --packages artifacts/releases/0.1.0-preview.1
+python3 -B packaging/test_nuget.py --version 0.1.0-preview.2 \
+  --packages artifacts/releases/0.1.0-preview.2
 
 # 只读冲突检查。此版本已发布，预期会报告冲突并以非零状态退出
-python3 packaging/nuget.py availability --version 0.1.0-preview.1
+python3 packaging/nuget.py availability --version 0.1.0-preview.2
 ```
 
 默认目录是 `artifacts/packages/`。显式传入版本时使用 `artifacts/releases/<版本>/`。两个脚本都接受 `--packages <目录>` 选择同一个独立目录。每个目录只装一批包。发现多余的包时请选一个新目录，脚本不会删除已有文件。
@@ -106,7 +106,7 @@ python3 packaging/nuget.py availability --version 0.1.0-preview.1
 
 ## 放行与恢复
 
-- 推荐首发走 [NuGet 暂存组](https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/)。例如 `0.1.0-preview.1` 对应组名 `kwow-0-1-0-preview-1`。在网站核对 8 个包的验证状态后，由有权限的维护者点 Promote group。暂存包不能用于消费端还原。
+- 本次发布使用 [NuGet 暂存组](https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/)。例如 `0.1.0-preview.2` 对应组名 `kwow-0-1-0-preview-2`。在网站核对 8 个包的验证状态后，由有权限的维护者点 Promote group。暂存包不能用于消费端还原。
 - 直接推送和暂存组公开都不能保证 8 个包同时进入索引。工作流按依赖顺序上传。NuGet 接受上传后还会执行服务端验证，确认全部包可公开还原后再公告。
 - 发布任务会先查询[公开版本索引](https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource)。已发布的同名同版本会被[拒绝覆盖](https://learn.microsoft.com/en-us/nuget/api/package-publish-resource)。若只上传了部分包，先停止后续上传，在 NuGet.org 核对已接收的 ID 和版本。保留原始产物和校验清单，补交缺少的文件，或修正后使用新的统一版本。不要通过移动旧标签重发。
 - 要停用上传，将仓库变量改回 `check`，并取消正在等待审批或运行的交付任务。

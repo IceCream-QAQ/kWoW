@@ -4,16 +4,16 @@
 
 ## 公开包验证
 
-[`0.1.0-preview.1`](https://github.com/IceCream-QAQ/kWoW/tree/v0.1.0-preview.1) 的 8 个包已在 NuGet.org 公开列出。发布后，在仓库外分别建立 4 个 `net11.0` 项目，每个项目从独立的空包缓存和 HTTP 缓存开始，唯一包源为 NuGet.org。4 个项目都完成了 Release 编译和运行，0 警告、0 错误。
+[`0.1.0-preview.2`](https://github.com/IceCream-QAQ/kWoW/tree/v0.1.0-preview.2) 对应提交 [`147bebf`](https://github.com/IceCream-QAQ/kWoW/commit/147bebf9e2e4bda12c67f7177995751424c20a2a)。[发布工作流](https://github.com/IceCream-QAQ/kWoW/actions/runs/53008685236)通过了 78 组 shadcn 和 102 组 Ant Design 的挂载与交互检查。发布后，C# 和 Kotlin 分别从空包缓存及空 HTTP 缓存开始，只使用 NuGet.org 还原。8 个公开包中的 10 个 DLL 与工作流产物逐字节一致。
 
-| 项目 | 直接引用 | 运行结果 |
+| 验证项目 | 直接引用 | 结果 |
 | --- | --- | --- |
-| C# 原生组件 | `WowUI.Shadcn` | 挂载开关，两次点击后恢复初始值。没有 DotKt 依赖 |
-| C# 调用绑定 | `WowUI.Kotlin.Shadcn` | `ProgressScope.percent` 返回 `25`。DotKt 相关依赖只有 `DotKt.Stdlib` 0.9.44 |
-| Kotlin 最小应用 | Hosting、Shadcn 绑定 | 挂载 shadcn 按钮，点击后计数从 0 变为 1 |
-| Kotlin 组件测试 | Hosting、Shadcn 绑定、AntDesign、Icons、Localization、Router | 还原全部 8 个包，78 组 shadcn 和 102 组 Ant Design 均通过挂载检查，交互测试通过 |
+| [C# 原生控件](nuget.md#c-使用原生控件) | `WowUI.Shadcn` | 可实例化 78 个控件。开关点击、派生类重写和可空委托通过。自动还原 `DotKt.Stdlib` 0.9.44，无需 DotKt 编译工具和 kWoW DSL。 |
+| [C# 调用绑定](nuget.md#c-调用-kotlin-绑定) | `WowUI.Kotlin.Shadcn` | `ProgressScope.percent` 返回 `25`，示例输出 `25%`。 |
+| [Kotlin 提醒设置](nuget.md#kotlin-桌面应用) | `WowUI.Kotlin.Hosting`、`WowUI.Kotlin.Shadcn` | 传递引入核心 DSL 和原生控件，无窗口运行三帧后正常退出。 |
+| Kotlin 组件图鉴 | Hosting、Shadcn 绑定、AntDesign、Icons、Router、Localization | 还原全部 8 个包，shadcn 图鉴、浮层页及 Ant Design 日期页均通过无窗口检查。 |
 
-以上是发布后的无窗口验证。`./scripts/verify.sh --nuget-org` 用于发布前的本地包验证，只有第三方依赖从 NuGet.org 获取。复测公开包时请使用[独立项目示例](nuget.md)。
+复测公开包时请使用[独立项目示例](nuget.md)。`./scripts/verify.sh --nuget-org` 用于发布前验证，kWoW 的包来自本地构建，第三方依赖来自 NuGet.org。
 
 ## 实现边界
 
@@ -79,20 +79,15 @@ dotnet tests/bin/Release/net11.0/Tests.dll --desktop --renderer impeller
 | [verify-package.sh](../scripts/verify-package.sh) | 用两个标准 C# 工程分别引用原生包和绑定包，检查依赖并调用公开类型，再验证 Kotlin 的 Hosting、shadcn 绑定、图鉴和主题面板。默认复用本机包源，传入 `--nuget-org` 可使用空缓存从 NuGet.org 还原外部依赖。 |
 | [包清单检查](../packaging/nuget.py) 和 [发布测试](../packaging/test_nuget.py) | 校验包 ID、元数据、依赖、程序集版本、提交号、文档、图标、许可证及 SHA-256。覆盖无效标签、同版本冲突、索引错误、缺包、混入旧包及文件被替换。 |
 
-## shadcn 源码版回归
+## shadcn 本地打包回归
 
 从仓库根目录运行 `./scripts/verify.sh`。默认流程只跑无窗口验证，并在本机打包、从空缓存还原消费项目。`WowUI.Shadcn` 应包含 `shadcn.dll` 和 `shadcn.interop.dll`，自动还原 `DotKt.Stdlib` 0.9.44。C# 工程使用 `Microsoft.NET.Sdk`，检查全部 78 个 Kotlin 控件的反射发现和实例化、派生类重写、可空值委托、主题修改、变更拦截和重复挂载。绑定包仍由同一套图鉴及交互测试覆盖。
 
-## 迁移前的桌面与打包验证记录
+## 历史桌面验证记录（Kotlin 直接导出前）
 
 macOS 15.4 arm64，.NET SDK 11.0.101，应用运行时 11.0.1，编译工具运行时 10.0.16，Java 21。11 份锁文件中涉及的 17 个上游 WowUI 包均为 0.2.1，NuGet 元数据都指向同一提交。本仓库的 8 个包单独管理版本。
 
-DotKt 0.9.44 升级验证使用两个独立的 `Microsoft.NET.Sdk` 项目。它们从本地目录读取 kWoW 产物，用空缓存从 NuGet.org 获取第三方依赖，都没有配置 DotKt SDK。原生包测试实际挂载并点击 `Switch`。绑定包测试在 C# 中读取 `ProgressScope.percent` 并校验结果。
-
-| 唯一的直接包引用 | 还原的 DotKt 包 | 输出目录中的 Kotlin 标准库 |
-| --- | --- | --- |
-| `WowUI.Shadcn` | 无 | 无 |
-| `WowUI.Kotlin.Shadcn` | `DotKt.Stdlib 0.9.44` | `DotKt.Stdlib.dll` |
+下表记录迁移前的桌面渲染结果。当前预览版的发布验证范围见[公开包验证](#公开包验证)。
 
 | 示例 | 无窗口后端 | WowUI.Gpu Metal 双线程 | 首帧节点数 |
 | --- | --- | --- | ---: |
