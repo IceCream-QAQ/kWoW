@@ -2,7 +2,7 @@
 
 用 Kotlin 写 [WowUI](https://github.com/joesdu/wow-ui) 桌面应用。C# 项目也可以独立使用原生 shadcn 控件。
 
-**[从 NuGet.org 安装 0.1.0-preview.1](docs/nuget.md)** · [C# 快速开始](#c-快速开始) · [Kotlin 计数器](#写一个计数器) · [8 个包](#模块) · [运行源码示例](#运行示例)
+**[从 NuGet.org 安装 0.1.0-preview.2](docs/nuget.md)** · [C# 快速开始](#c-快速开始) · [Kotlin 计数器](#写一个计数器) · [8 个包](#模块) · [运行源码示例](#运行示例)
 
 kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`View` 定义组件，`ui` 组合原生节点，`state` 和 `computed` 分别使用 WowUI 的 `Signal` 和 `Computed`。界面与事件处理用 Kotlin 编写，[DotKt](https://github.com/tmyt/dotkt) 将它们编译为 .NET 程序集，WowUI 负责布局、输入和绘制。
 
@@ -43,19 +43,19 @@ kWoW 沿用 [kAwA](https://github.com/IceCream-QAQ/kAwA) 的声明式写法。`V
 
 ## 从 NuGet.org 安装
 
-8 个包的公开预览版为 **`0.1.0-preview.1`**，面向 `net11.0`，依赖 WowUI 0.2.1。可以在仓库外直接创建项目。从 IDE 安装时勾选「包括预发行版」。[安装指南](docs/nuget.md)列出了每个包的命令和依赖关系。
+8 个包的公开预览版为 **`0.1.0-preview.2`**，面向 `net11.0`，依赖 WowUI 0.2.1。可以在仓库外直接创建项目。从 IDE 安装时勾选「包括预发行版」。[安装指南](docs/nuget.md)列出了每个包的命令和依赖关系。
 
 ### C# 快速开始
 
-只需 .NET 11 SDK。标准 C# 项目直接引用 [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1)，无需安装 Kotlin 编译器或 Java。
+标准 C# 项目只需 .NET 11 SDK 和 [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.2)。[78 组组件](src/shadcn/Kotlin)由 Kotlin 直接导出到 `shadcn.dll`。NuGet 自动还原 `DotKt.Stdlib` 0.9.44，C# 端无需安装 Kotlin 编译器或 Java。
 
 ```sh
 dotnet new console -n SwitchDemo -f net11.0
 cd SwitchDemo
-dotnet package add WowUI.Shadcn --version 0.1.0-preview.1
+dotnet package add WowUI.Shadcn --version 0.1.0-preview.2
 ```
 
-用下面的代码替换 `Program.cs`，运行 `dotnet run`。程序在内存中挂载开关，模拟一次点击后输出 `True`。
+用下面的代码替换 `Program.cs`，运行 `dotnet run`。示例在内存里挂载开关，派发一次点击后，`CheckedChanged` 回调会输出 `True`。
 
 ```csharp
 using System;
@@ -63,16 +63,20 @@ using WowUI.Core;
 using shadcn;
 
 var arena = new NodeArena();
-using var toggle = new Switch { Label = "接收提醒" };
+using var toggle = new Switch
+{
+    Label = "接收提醒",
+    Theme = ShadTheme.Companion.Light.WithRadius(8f),
+    CheckedChanged = enabled => Console.WriteLine(enabled)
+};
 var node = toggle.Mount(arena, NodeId.None);
 arena.DispatchEvent(node, EventKind.Click);
-Console.WriteLine(toggle.Checked);
 toggle.Unmount(arena);
 ```
 
-**源码版的运行时依赖**　当前仓库的 [78 组组件](src/shadcn/Kotlin) 由 Kotlin 直接导出到 `shadcn.dll`，C# 继续使用 `using shadcn;`。从公开版升级时请重新编译应用，并按[迁移说明](docs/shadcn.md#组件实现与兼容性)调整主题和回调。本地构建的 `WowUI.Shadcn` 会由 NuGet 自动引入 `DotKt.Stdlib` 0.9.44。上面安装的公开版 `0.1.0-preview.1` 仍使用原有的 C# 实现。
+**从 `0.1.0-preview.1` 升级**　请重新编译应用和引用这些组件的类库。C# 桌面应用改用 `ShadHosting.INSTANCE.UseShadcn(builder)` 注册默认主题。主题工厂和可空委托的变化见[迁移说明](docs/shadcn.md#组件实现与兼容性)。
 
-如果 C# 需要访问 Kotlin 绑定层的公开类型，请改用 [WowUI.Kotlin.Shadcn](docs/nuget.md#c-调用-kotlin-绑定)。它会传递引入 `DotKt.Stdlib` 0.9.44，C# 项目仍使用 `Microsoft.NET.Sdk`。
+如果 C# 需要访问 Kotlin 绑定层的类型，例如 `ProgressScope`，请引用 [WowUI.Kotlin.Shadcn](docs/nuget.md#c-调用-kotlin-绑定)。它会自动引入原生包。
 
 ### 写一个计数器
 
@@ -85,7 +89,7 @@ toggle.Unmount(arena);
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-preview.1]" />
+    <PackageReference Include="WowUI.Kotlin.Hosting" Version="[0.1.0-preview.2]" />
   </ItemGroup>
 </Project>
 ```
@@ -102,8 +106,10 @@ class Counter : View() {
     override fun body() = ui {
         VStack(spacing = 16) {
             Text { "已点击 $count 次" }.font(Font.title).bold()
-            Button("加一") { count++ }.height(40)
-                .foregroundColor(Color.white).background(Color.blue).cornerRadius(8)
+            HStack(spacing = 8) {
+                Button("加一") { count++ }
+                Button("清零") { count = 0 }
+            }
         }.padding(24).fillWidth()
     }
 }
@@ -120,22 +126,22 @@ fun main(args: Array<String>) {
 
 `body()` 在挂载时构建界面。`Text { ... }` 在 WowUI 的绑定中读取计数，点击按钮后原地更新文字。`Text("已点击 $count 次")` 只读取构建时的值。要动态增删子树，用 `If`、`ForEachReactive` 或 `Dynamic`。[开发指南](docs/guide.md) 说明了这些写法的更新范围。
 
-要换成 shadcn 控件，保留 Hosting，另加 `WowUI.Kotlin.Shadcn` 并在应用入口调用 `builder.shadcn()`。参见[可直接运行的 Kotlin 提醒设置示例](docs/nuget.md#kotlin-桌面应用)。
+要在计数器中使用 shadcn，保留 Hosting 并在项目目录运行 `dotnet package add WowUI.Kotlin.Shadcn --version 0.1.0-preview.2`。显式导入 `shadcn.kwow.Button` 和 `shadcn.kwow.shadcn`，在 `application` 中调用 `builder.shadcn()`。完整示例见 [Kotlin 提醒设置](docs/nuget.md#kotlin-桌面应用)。
 
 ## 模块
 
-在项目目录中[按需添加包](docs/nuget.md#按需安装)。要给上面的计数器添加图标支持，可运行 `dotnet package add WowUI.Kotlin.Icons --version 0.1.0-preview.1`。下表的包名链接到 NuGet.org，导入语句链接到源码。
+在项目目录中[按需添加包](docs/nuget.md#按需安装)。要给上面的计数器添加图标支持，可运行 `dotnet package add WowUI.Kotlin.Icons --version 0.1.0-preview.2`。下表的包名链接到 NuGet.org，导入语句链接到源码。
 
 | NuGet 包 | 导入与源码 | 主要功能 |
 | --- | --- | --- |
-| [WowUI.Kotlin](https://www.nuget.org/packages/WowUI.Kotlin/0.1.0-preview.1) | [`wowui.kotlin.*`](src/WowUI.Kotlin) | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
-| [WowUI.Kotlin.Hosting](https://www.nuget.org/packages/WowUI.Kotlin.Hosting/0.1.0-preview.1) | [`wowui.kotlin.hosting.*`](src/WowUI.Kotlin.Hosting) | 桌面窗口、多窗口和无窗口测试 |
-| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.1) | [C# `using shadcn;`](src/shadcn) | 原生组件、交互行为、风格与配色，可独立于 kWoW DSL 使用 |
-| [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.1) | [`shadcn.kwow.*`](src/shadcn.kwow) | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
-| [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.1) | [`wowui.kotlin.antdesign.*`](src/WowUI.Kotlin.AntDesign) | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
-| [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.1) | [`wowui.kotlin.icons.*`](src/WowUI.Kotlin.Icons) | Lucide 原生图标、名称查询和响应式替换 |
-| [WowUI.Kotlin.Router](https://www.nuget.org/packages/WowUI.Kotlin.Router/0.1.0-preview.1) | [`wowui.kotlin.router.*`](src/WowUI.Kotlin.Router) | 路由表、参数、重定向、链接和页面出口 |
-| [WowUI.Kotlin.Localization](https://www.nuget.org/packages/WowUI.Kotlin.Localization/0.1.0-preview.1) | [`wowui.kotlin.localization.*`](src/WowUI.Kotlin.Localization) | 语言回退、命名参数、复数和动态切换 |
+| [WowUI.Kotlin](https://www.nuget.org/packages/WowUI.Kotlin/0.1.0-preview.2) | [`wowui.kotlin.*`](src/WowUI.Kotlin) | 组件、状态、生命周期、布局、样式、输入、插槽和列表 |
+| [WowUI.Kotlin.Hosting](https://www.nuget.org/packages/WowUI.Kotlin.Hosting/0.1.0-preview.2) | [`wowui.kotlin.hosting.*`](src/WowUI.Kotlin.Hosting) | 桌面窗口、多窗口和无窗口测试 |
+| [WowUI.Shadcn](https://www.nuget.org/packages/WowUI.Shadcn/0.1.0-preview.2) | [C# `using shadcn;`](src/shadcn) | 原生组件、交互行为、风格与配色，可独立于 kWoW DSL 使用 |
+| [WowUI.Kotlin.Shadcn](https://www.nuget.org/packages/WowUI.Kotlin.Shadcn/0.1.0-preview.2) | [`shadcn.kwow.*`](src/shadcn.kwow) | shadcn 组件的类型化 DSL、插槽和双向绑定，传递引入原生包 |
+| [WowUI.Kotlin.AntDesign](https://www.nuget.org/packages/WowUI.Kotlin.AntDesign/0.1.0-preview.2) | [`wowui.kotlin.antdesign.*`](src/WowUI.Kotlin.AntDesign) | 全部 102 个桌面 Ant Design 控件、窗口浮层、表单和主题 |
+| [WowUI.Kotlin.Icons](https://www.nuget.org/packages/WowUI.Kotlin.Icons/0.1.0-preview.2) | [`wowui.kotlin.icons.*`](src/WowUI.Kotlin.Icons) | Lucide 原生图标、名称查询和响应式替换 |
+| [WowUI.Kotlin.Router](https://www.nuget.org/packages/WowUI.Kotlin.Router/0.1.0-preview.2) | [`wowui.kotlin.router.*`](src/WowUI.Kotlin.Router) | 路由表、参数、重定向、链接和页面出口 |
+| [WowUI.Kotlin.Localization](https://www.nuget.org/packages/WowUI.Kotlin.Localization/0.1.0-preview.2) | [`wowui.kotlin.localization.*`](src/WowUI.Kotlin.Localization) | 语言回退、命名参数、复数和动态切换 |
 
 ## 运行示例
 
