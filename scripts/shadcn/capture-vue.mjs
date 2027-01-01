@@ -2,12 +2,14 @@
 import { createRequire } from "node:module"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { readFileSync, mkdirSync, writeFileSync, readdirSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(process.env.VUE_ROOT ?? ".tools/shadcn-comparison")
 const out = resolve("artifacts/shadcn-render")
 const req = createRequire(resolve(root, "package.json"))
+const all = process.argv.slice(2)
+if (!all.length || !all.every(name => /^[a-zA-Z0-9]+$/.test(name))) throw Error("Use the build tool's shadcn capture-vue command")
 const { chromium } = req("playwright-core")
 const { build } = req("esbuild")
 const js = await build({
@@ -26,10 +28,6 @@ const browser = await chromium.launch({
     args: ["--disable-background-networking", "--no-first-run"]
 })
 const folder = resolve(out, "vue")
-mkdirSync(folder, { recursive: true })
-const requested = process.argv.slice(2)
-const all = requested.length ? requested : readdirSync(resolve(out, "native")).filter(f => /^light-.*\.bmp$/.test(f)).map(f => f.slice(6,-4))
-if (!all.length) throw Error("Capture the WowUI reference set first")
 try {
     const context = await browser.newContext({ viewport: { width: 480, height: 420 }, deviceScaleFactor: 2, locale: "zh-CN", timezoneId: "Asia/Shanghai", reducedMotion:"reduce" })
     await context.route("**/*", route => {

@@ -17,6 +17,8 @@ private val usage =
           test-packages                    Offline checks including deliberate package corruption
           version [--tag vX.Y.Z] | ids | availability --version X.Y.Z
           shadcn colors <themes.ts> [--check] | audit [reference directory] [--check]
+          shadcn compare [before|wow] | report
+          shadcn capture-native | capture-vue [components...] | check-report
         Use --version X.Y.Z for an explicit build version and --packages DIR to select the package directory.
         Only the GitHub Actions delivery job can upload packages.
     """
@@ -79,6 +81,7 @@ private fun pipeline(command: String, plan: Options) {
     Dotnet.run(listOf("build", "kWoW.slnx", "-c", "Release", "--no-restore") + common)
     if (command == "build") return
     if (command != "pack") {
+        checkShadcnTools()
         val tests = "tests/bin/Release/$framework/Tests.dll"
         val samples = "samples/bin/Release/$framework/Samples.dll"
         Dotnet.run(listOf(tests))

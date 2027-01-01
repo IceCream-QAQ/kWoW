@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { resolve } from "node:path"
-import { grouped } from "./audit.mjs"
+const groupCount = Number(process.argv[2])
+assert.ok(groupCount > 0, "Use the build tool's shadcn check-report command")
 
 const req = createRequire(resolve(process.env.VUE_ROOT ?? ".tools/shadcn-comparison", "package.json"))
 const { chromium } = req("playwright-core")
@@ -17,12 +18,12 @@ try {
     page.on("pageerror", error=>errors.push(error.message))
     await page.setContent(readFileSync("artifacts/shadcn-comparison.html","utf8"))
     const menu = page.locator("#menu button")
-    assert.equal(await menu.count(), grouped.length)
+    assert.equal(await menu.count(), groupCount)
     await page.locator("#stage img").evaluateAll(images=>Promise.all(images.map(image=>image.decode())))
     await page.screenshot({path:"artifacts/shadcn-review.png"})
     await page.selectOption("#scope","specific")
     const subset=await menu.count()
-    assert.ok(subset>0 && subset<=grouped.length)
+    assert.ok(subset>0 && subset<=groupCount)
     await page.selectOption("#scope","partial")
     assert.ok(await menu.count()<subset)
     assert.ok(await page.locator("#members code").count()>0)
